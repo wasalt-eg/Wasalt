@@ -685,7 +685,7 @@ function build(){menu.textContent='';
    b.onclick=()=>open(s);grid.append(b)}
   menu.append(h,grid)}}
 const pw=document.createElement('section');pw.id='pwsec';
-pw.innerHTML='<h2>اللغة / Language</h2><button type="button" onclick="setLang(\'ar\')">العربية</button> <button type="button" onclick="setLang(\'en\')">English</button><h2>تغيير كلمة السر</h2><input id="pwo" type="password" placeholder="كلمة السر الحالية"><input id="pwn" type="password" placeholder="الجديدة (6 على الأقل)"><button type="button" id="pwb">غيّرها</button><p id="pwm" aria-live="polite"></p>';
+pw.innerHTML='<h2>اللغة / Language</h2><button type="button" onclick="setLang(\'ar\')">العربية</button> <button type="button" onclick="setLang(\'en\')">English</button><h2>تغيير كلمة السر</h2><input id="pwo" type="password" placeholder="كلمة السر الحالية"><input id="pwn" type="password" placeholder="الجديدة (6 على الأقل)"><button type="button" id="pwb">غيّرها</button><p id="pwm" aria-live="polite"></p><h2>ربط الجيميل</h2><input id="lkm" type="email" dir="ltr" placeholder="الجيميل بتاعك"><input id="lkp" type="password" placeholder="الباسورد بتاعك"><button type="button" id="lkb">اربط الجيميل</button><p id="lks" aria-live="polite"></p>';
 document.querySelector('main').append(pw);
 const say=t=>document.getElementById('pwm').textContent=t;
 document.getElementById('pwb').onclick=async()=>{
@@ -954,13 +954,10 @@ const pray=()=>{T=null;next.textContent='';times.textContent='بيحمّل…';
  json('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city.value.trim())+'&country=Egypt&method=5').then(d=>{T=d.timings;times.textContent='';for(const k in NM)mk('div',NM[k]+': '+t12(T[k]),times);left()}).catch(()=>times.textContent='ماتحمّلتش، اتأكد من النت واسم المدينة.')};
 city.onchange=()=>{localStorage.setItem('city',city.value);S.city=city.value;save();pray()};pray();setInterval(left,30000);
 
-const zk=card(new Date().getHours()<15?'🌤️ أذكار الصباح':'🌙 أذكار المساء'),am=new Date().getHours()<15;
-S.zk=S.zk&&S.zk.d===key()+am?S.zk:{d:key()+am,n:[]};
+const zk=card('🌤️ أذكار الصباح'); let zkAt; const zkDraw=()=>{const h=new Date().getHours(),am=h>=4&&h<15; if(zkAt===key()+am)return; zkAt=key()+am; zk.querySelectorAll('button.zk').forEach(b=>b.remove()); zk.previousElementSibling.textContent=am?'🌤️ أذكار الصباح':'🌙 أذكار المساء'; S.zk=S.zk&&S.zk.d===zkAt?S.zk:{d:zkAt,n:[]};
 [[am?'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور':'اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],['رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًا',3],['سبحان الله وبحمده',100],['أستغفر الله وأتوب إليه',100]].forEach(([t,n],i)=>{
  const b=mk('button','',zk);b.type='button';b.className='zk';const show=()=>{const c=S.zk.n[i]||0;b.textContent=t+'  ('+c+' / '+n+')'+(c>=n?' ✅':'')};
- b.onclick=()=>{S.zk.n[i]=Math.min(n,(S.zk.n[i]||0)+1);save();show()};show()});
-
-const tm=card('⏱️ تايمر على مزاجك'),mi=mk('input',undefined,tm);mi.type='number';mi.min=1;mi.max=180;mi.value=S.w;mi.setAttribute('aria-label','عدد الدقايق');
+ b.onclick=()=>{S.zk.n[i]=Math.min(n,(S.zk.n[i]||0)+1);save();show()};show()});}; zkDraw(); setInterval(zkDraw,60000); const tm=card('⏱️ تايمر على مزاجك'),mi=mk('input',undefined,tm);mi.type='number';mi.min=1;mi.max=180;mi.value=S.w;mi.setAttribute('aria-label','عدد الدقايق');
 const clk=mk('div','',tm);clk.className='big';
 const go=mk('button','ابدأ',tm);go.type='button';go.className='main';const rs=mk('button','من الأول',tm);rs.type='button';
 const apply=()=>{const m=Math.min(180,Math.max(1,Math.round(+mi.value)||25));mi.value=S.w=m;$('w').value=m;save();set(false)};
@@ -1105,6 +1102,18 @@ const ae=document.getElementById('ae');
 const sync=()=>{const up=!document.getElementById('an').hidden;f.hidden=up;ae.hidden=!up;if(!up)ae.value='';ap.type=up?'tel':'text';ap.placeholder=up?'01xxxxxxxxx':'رقم الموبايل أو الجيميل'};
 sw.addEventListener('click',sync);sync();
 })();
+</script>
+<script>
+(()=>{const b=document.getElementById('lkb');if(!b)return;const g=i=>document.getElementById(i),say=t=>g('lks').textContent=t;
+b.onclick=async()=>{const m=g('lkm').value.trim().toLowerCase(),w=g('lkp').value,u=window.firebase&&firebase.auth().currentUser;
+if(!u)return say('مش متصل دلوقتي، جرّب تاني.');
+if(!u.email.endsWith('@wasalt.app'))return say('حسابك مربوط بالفعل بـ '+u.email);
+if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m))return say('راجع الجيميل.');
+b.disabled=true;
+try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,w));await u.verifyBeforeUpdateEmail(m);
+say('بعتنا لينك تأكيد على '+m+' (بص في الـ Spam كمان). دوس عليه، وبعدين سجّل خروج وادخل بالجيميل بنفس الباسورد.')}
+catch(e){say(/password|credential/.test(e.code)?'الباسورد غلط.':e.code==='auth/email-already-in-use'?'الجيميل ده مستخدم في حساب تاني.':'ماتربطش: '+(e.code||e.message))}
+b.disabled=false}})();
 </script>
 </body>
 </html>
