@@ -269,9 +269,9 @@ document.addEventListener('DOMContentLoaded',()=>{const main=document.querySelec
   try{const p=(await db.doc('users/'+u.uid).get({source:'server'})).data();if(!p||p.blocked)return out();askName(u,p);
    ready=true;db.doc('data/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache)return;remote=d.data()?.s;got=true;push()});const SD='day_'+u.uid,td=new Date().toDateString();if(localStorage.getItem(SD)!==td){await db.doc('users/'+u.uid).update({lastSeen:now()});localStorage.setItem(SD,td)}
    const box=el('dialog'),txt=el('p'),ok=el('button','تمام'),queue=[];box.id='msgd';box.style.cssText='width:min(92%,380px);border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';txt.style.whiteSpace='pre-wrap';box.append(el('h2','📩 رسالة'),txt,ok);document.body.append(box);
-   let cur=null;const next=()=>{if(cur||!queue.length)return;cur=queue.shift();txt.textContent=cur.text;box.showModal()};
+   let cur=null;const next=()=>{if(cur||!queue.length)return;cur=queue.shift();txt.textContent=cur.text;localStorage.setItem(cur.key,cur.stamp);box.showModal()};
    box.addEventListener('close',()=>{if(cur)localStorage.setItem(cur.key,cur.stamp);cur=null;next()});ok.onclick=()=>box.close();
-   for(const path of ['ann/all','msg/'+u.uid])db.doc(path).onSnapshot(d=>{const m=d.data();if(!m||!m.text)return;const key='seen_'+u.uid+'_'+path,stamp=String(m.at)+(m.daily?new Date().toDateString():'');if(localStorage.getItem(key)!==stamp){queue.push({text:m.text,key,stamp});next()}},()=>{});
+   for(const path of ['ann/all','msg/'+u.uid])db.doc(path).onSnapshot(d=>{const m=d.data();if(!m||!m.text)return;const key='seen_'+u.uid+'_'+path,stamp=String(m.at);if(localStorage.getItem(key)!==stamp){queue.push({text:m.text,key,stamp});next()}},()=>{});
    if(!(await db.doc('admins/'+u.uid).get()).exists){localStorage.removeItem('adm_'+u.uid);return}
    localStorage.setItem('adm_'+u.uid,'1');window.unlockColors&&window.unlockColors();
    const css=el('style');css.textContent=`#adm{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:12px;box-sizing:border-box;overflow:auto;background:var(--card);color:var(--ink)}
@@ -280,6 +280,16 @@ document.addEventListener('DOMContentLoaded',()=>{const main=document.querySelec
 const ad=el('section'),op=el('button','🛡️ افتح لوحة المدير');op.className='main';ad.append(el('h2','لوحة المدير'),op);main.append(ad);panels.push(ad);sh();
 const dg=el('dialog');dg.id='adm';dg.innerHTML='<button type="button" data-x>✖ قفل</button><h2>🛡️ لوحة المدير</h2><div class="st"></div><h3>الشعب</h3><div class="brs"></div><h3>📢 رسالة</h3><textarea rows="3" maxlength="500" placeholder="اكتب الرسالة هنا"></textarea><label><input type="checkbox"> تظهر كل يوم</label><div class="bt"><button type="button" data-all>ابعت للكل</button></div><p role="status"></p><h3>👥 الحسابات</h3><input type="search" placeholder="دوّر بالاسم أو الرقم" aria-label="بحث"><select aria-label="فلتر"><option value="all">كل الحسابات</option><option value="new">جديدة (آخر 7 أيام)</option><option value="today">دخلوا النهارده</option><option value="off">غايبين من أسبوع</option><option value="az">أزهر</option><option value="gen">عام</option><option value="bl">موقوفين</option></select><select aria-label="ترتيب"><option value="created">الأحدث تسجيلًا</option><option value="seen">آخر دخول</option><option value="name">بالاسم</option></select><div class="bt"><button type="button" data-csv>⬇️ نزّل القايمة</button></div><b class="cnt"></b><div class="ls"></div>';document.body.append(dg);
 const q1=s=>dg.querySelector(s),ta=q1('textarea'),dc=q1('input[type=checkbox]'),res=q1('p'),find=q1('input[type=search]'),[flt,srt]=dg.querySelectorAll('select'),lsb=q1('.ls');
+setTimeout(()=>{if(dc){dc.checked=false;(dc.closest('label')||dc).style.display='none'}
+const b=document.createElement('button');b.type='button';b.textContent='👥 ابعت لطلبة محددين';ta.after(b);
+b.onclick=()=>{const text=ta.value.trim();if(!text){alert('اكتب الرسالة الأول.');return}
+const d=document.createElement('dialog');d.className='pick';d.innerHTML='<button type="button">اقفل</button><h3>اختار الطلبة</h3><input type="search" placeholder="دوّر بالاسم أو الرقم"><label><input type="checkbox" class="all"> تحديد الكل</label><div></div><button type="button" class="main go">ابعت</button>';
+const [x,,q,,box,go]=d.children,all=d.querySelector('.all'),rows=users.map(u=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=u.id;l.append(c,' '+(u.name||'')+' - '+(u.phone||''));box.append(l);return l});
+const shown=()=>rows.filter(l=>!l.hidden).map(l=>l.firstChild),count=()=>go.textContent='ابعت ('+box.querySelectorAll(':checked').length+')';
+q.oninput=()=>{rows.forEach(l=>l.hidden=!l.textContent.includes(q.value.trim()));all.checked=false};all.onchange=()=>{shown().forEach(c=>c.checked=all.checked);count()};box.onchange=count;x.onclick=()=>d.close();d.onclose=()=>d.remove();
+go.onclick=async()=>{const ids=[...box.querySelectorAll(':checked')].map(c=>c.value);if(!ids.length)return alert('اختار طالب على الأقل.');if(!confirm('تبعت الرسالة لـ '+ids.length+' طالب؟'))return;go.disabled=true;
+const at=Date.now(),r=await Promise.allSettled(ids.map(id=>db.doc('msg/'+id).set({text,daily:false,at}))),bad=r.filter(v=>v.status==='rejected').length;alert(bad?'ماوصلتش لـ '+bad+' طالب، جرّب تاني.':'اتبعتت ✅');d.close()};
+document.body.append(d);count();d.showModal()}},0);
 const send=async(path,who)=>{const text=ta.value.trim();if(!text){res.textContent='اكتب الرسالة الأول.';ta.scrollIntoView({block:'center'});return}if(!confirm('تبعت الرسالة لـ '+who+'؟'))return;res.textContent='ثواني…';try{await db.doc(path).set({text,daily:dc.checked,at:Date.now()});res.textContent='اتبعتت ✅'}catch(e){res.textContent='ماتبعتتش: '+e.code}alert(res.textContent)};
 let users=[],unsub=null,list=[];const WEEK=7*864e5,tm=v=>v&&v.toDate?v.toDate().getTime():0,fmt=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
 const isToday=t=>t&&new Date(t).toDateString()===new Date().toDateString();
@@ -2007,6 +2017,28 @@ const money=()=>{const m=key().slice(0,7),l=S.exp2||[];q('fd9').textContent='م�
 q('fd8').onclick=()=>{const t=q('fd6').value.trim(),v=+q('fd7').value;if(!t||!(v>0))return q('fdm').textContent='اكتب البند والمبلغ.';(S.exp2=S.exp2||[]).push({t,v,d:key()});q('fd6').value=q('fd7').value='';save();money()};money();
 setTimeout(()=>{run();ob.observe(document.body,{childList:true,subtree:true,characterData:true})},300);
 });
+</script>
+<style>
+.xbtn{position:sticky!important;top:0;z-index:5;display:block!important;width:40px!important;height:40px!important;min-height:40px;flex:none;padding:0!important;margin:0 auto 6px 0!important;margin-inline:auto 0!important;border-radius:50%!important;background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--a)!important;font-size:18px}
+dialog.pick{width:min(94%,420px);max-height:85vh;overflow:auto;border-radius:18px;background:var(--card);color:var(--ink);border:2px solid var(--a)}
+dialog.pick label{display:block;padding:8px 0}dialog.pick label[hidden]{display:none}dialog.pick input[type=checkbox]{width:auto}
+#wel{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--ink);direction:rtl;text-align:center}
+#wel header{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card)}#wel header b{margin-inline-end:auto;font-size:22px;color:var(--a)}
+#wel button{width:auto;border:2px solid var(--a);border-radius:12px;padding:8px 14px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#wel button.f{background:var(--a);color:var(--bg)}
+#wel .hero{padding:56px 20px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 28%,var(--bg)),var(--bg))}#wel h1{font-size:30px;line-height:1.6;margin:0 0 12px}
+#wel .c{max-width:420px;margin:14px auto;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--a);text-align:right}#wel .c b{font-size:28px;color:var(--a)}
+#wel footer{padding:28px;background:var(--card);margin-top:24px}
+</style>
+<script>
+(()=>{const fix=()=>document.querySelectorAll('button:not(.xbtn)').forEach(b=>{const t=b.textContent.trim(),d=b.closest('dialog');if(!(t==='اقفل'||t==='Close'||(t==='تمام'&&d&&d.id==='msgd')))return;const box=d||b.parentElement;b.classList.add('xbtn');b.textContent='✕';b.setAttribute('aria-label','اقفل');box.prepend(b)});
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();
+let seen;try{seen=localStorage.getItem('welcomed')||localStorage.getItem('sess')}catch(e){}if(seen)return;
+const w=document.createElement('div');w.id='wel';
+const card=(n,t,p)=>'<div class="c"><b>'+n+'</b><h3>'+t+'</h3><p>'+p+'</p></div>';
+w.innerHTML='<header><b>Wasalt</b><button data-m="in">تسجيل الدخول</button><button class="f" data-m="up">إنشاء حساب</button></header><div class="hero"><h1>منصة واحدة فيها كل اللي<br>محتاجه عشان توصل</h1><p>نظّم يومك وذاكر وتابع تقدمك، أيًّا كانت مرحلتك.</p><button class="f" data-m="up">ابدأ دلوقتي</button></div><h2>وصلت بتساعدك إزاي؟</h2>'+card(1,'نظّم يومك','مهام وجدول وخطة واضحة لحد الامتحان.')+card(2,'ذاكر بتركيز','تايمر وكروت مراجعة ودفتر أغلاط.')+card(3,'تابع تقدمك','ذاكرت قد إيه، ونقطك، والتزامك.')+card(4,'ماتنساش وردك','ورد القرآن وورد اليوم في نفس المكان.')+'<footer><h2>Wasalt</h2><p>معمولة عشان تساعدك توصل لهدفك.</p></footer>';
+document.body.append(w);
+w.onclick=e=>{const m=e.target.dataset.m;if(!m)return;try{localStorage.setItem('welcomed','1')}catch(x){}w.remove();const an=document.getElementById('an');if(an&&(!an.hidden)!==(m==='up'))document.getElementById('asw').click()};
+})();
 </script>
 </body>
 </html>
