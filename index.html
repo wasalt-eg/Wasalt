@@ -151,9 +151,10 @@ body.adaby section.sci{display:none!important}</style><link rel="manifest" href=
 <section><h2>📋 ملخص آخر 7 أيام</h2><div id="sum"></div></section>
 <section><h2>🏫 مواعيد دروسي</h2><form id="xf"><select id="xs" aria-label="المادة"><option>عربي</option><option>إنجليزي</option><option>كيمياء</option><option>أحياء</option><option>فيزيا</option></select><select id="xd" aria-label="اليوم"><option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاتنين</option><option value="2">التلات</option><option value="3">الأربع</option><option value="4">الخميس</option><option value="5">الجمعة</option></select><input id="xt" type="time" aria-label="الساعة"><button>ضيف</button></form><ul id="xl"></ul></section>
 <section id="rsec"><h2>🌙 مذاكرة رمضان</h2><label>قبل الفطار <input type="time" id="r1"></label> <label>بعد التراويح <input type="time" id="r2"></label></section>
-<section><h2>📷 كلمات جديدة</h2>
+<section><style>label.row:has(#cam){cursor:pointer;justify-content:center;border:2px solid var(--a);border-radius:99px;padding:10px;font-weight:700}</style><h2>📷 كلمات جديدة</h2>
 <input id="un" placeholder="مثلًا: Unit 1 - Lesson 1 و 2" aria-label="اسم المجموعة">
-<label>صوّر جدول الكلمات <input type="file" id="ph" accept="image/*" multiple></label><div id="pm2" role="status"></div>
+<label class="row">📷 افتح الكاميرا وصوّر الجدول<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
+<label>أو اختار صور من المعرض <input type="file" id="ph" accept="image/*" multiple></label><div id="pm2" role="status"></div>
 <textarea id="words" rows="8" dir="auto" placeholder="apple = تفاحة" aria-label="الكلمات، كل كلمة في سطر"></textarea>
 <div class="row"><button id="sv" class="main">احفظ المجموعة</button></div></section>
 <section><h2>🎤 سمّع</h2><select id="grp" aria-label="المجموعة"></select>
@@ -564,14 +565,14 @@ async function shrink(f){const b=await createImageBitmap(f),k=Math.min(2,2200/Ma
 const loadOCR=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.append(t)});
 function lineToPair(l){const w=l.words||[],pick=(re,strip,dir)=>w.filter(x=>re.test(x.text)).sort((a,b)=>dir*(a.bbox.x0-b.bbox.x0)).map(x=>x.text.replace(strip,'')).join(' ').trim();
  const en=pick(/[A-Za-z]{2,}|^(a|I)$/,/[^A-Za-z'’\- ()]/g,1),ar=pick(/[\u0621-\u064A]{2,}|^و$/,/[^\u0621-\u0652،]/g,-1);return en?en+' = '+ar:''}
-$('ph').onchange=async()=>{const files=[...$('ph').files];if(!files.length)return;$('ph').disabled=true;let wk;
+$('ph').onchange=$('cam').onchange=async e=>{const inp=e.target,files=[...inp.files];if(!files.length)return;$('ph').disabled=$('cam').disabled=true;let wk;
  try{$('pm2').textContent='بجهّز قارئ الصور (أول مرة بتاخد شوية)…';await loadOCR();wk=await Tesseract.createWorker(['eng','ara']);let found=0;
   for(let i=0;i<files.length;i++){$('pm2').textContent='بقرا الصورة '+(i+1)+' من '+files.length+'…';
    const {data}=await wk.recognize(await shrink(files[i])),out=(data.lines||[]).map(lineToPair).filter(Boolean);found+=out.length;
    if(out.length)$('words').value+=($('words').value?'\n':'')+out.join('\n')}
   $('pm2').textContent=found?'طلّعت '+found+' سطر. راجعهم وكمّل أي معنى ناقص، وبعدين احفظ.':'مالقيتش كلمات، صوّر من قريب وفي نور كويس.'}
  catch(e){$('pm2').textContent='معرفتش أقرا الصورة، اتأكد من النت وجرّب تاني.'}
- finally{if(wk)await wk.terminate();$('ph').value='';$('ph').disabled=false}};
+ finally{if(wk)await wk.terminate();inp.value='';$('ph').disabled=$('cam').disabled=false}};
 for(const [p] of [['f'],['d']])$(p+'k').addEventListener('change',e=>{if(e.target.value==='تسميع'&&$(p+'s').value==='إنجليزي')location.hash='tasmee'});
 groups();
 $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),out=$('sol');
