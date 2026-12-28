@@ -1102,7 +1102,7 @@ const subs=[...$i('ls').options].map(o=>'<option>'+o.textContent+'</option>').jo
 // تنبيه الصلاة (والمنصة مفتوحة)
 const N={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
 let T,tk='';
-const check=async()=>{try{if(S.noAdhan)return;const city=S.city||localStorage.getItem('city')||'Cairo',k=city+key()+JSON.stringify([S.pt,S.ll]);
+const check=async()=>{try{if(S.noAdhan||S.rl==='c')return;const city=S.city||localStorage.getItem('city')||'Cairo',k=city+key()+JSON.stringify([S.pt,S.ll]);
  if(k!==tk){const r=await fetch((S.ll?'https://api.aladhan.com/v1/timings?latitude='+S.ll[0]+'&longitude='+S.ll[1]+'&method=5':'https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country='+'Egypt'+'&method=5'));T={...(await r.json()).data.timings,...S.pt};tk=k}
  const d=new Date(),m=d.getHours()*60+d.getMinutes();
  for(const p in N){const [h,n]=T[p].split(':').map(Number),diff=m-(h*60+parseInt(n)),id=key()+p;
@@ -1581,6 +1581,66 @@ firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbt
 firebase.auth().onAuthStateChanged(async u=>{if(!u||!u.email||u.email.endsWith('@wasalt.app'))return;
  try{const db=firebase.firestore(),p=((await db.doc('users/'+u.uid).get()).data()||{}).phone;
   if(/^01[0-9]{9}$/.test(p))await db.doc('logins/'+p).set({email:u.email,uid:u.uid})}catch(e){}})})();
+</script>
+<style>.nx{display:none!important}
+#land{position:fixed;inset:0;z-index:9999;overflow:auto;display:grid;place-items:center;background:var(--card);color:var(--ink);text-align:center;padding:24px}
+#land>div{max-width:420px;display:grid;gap:12px}#land h1{color:var(--a);font-size:3rem;margin:0}#land ul{list-style:none;padding:0;margin:0;line-height:2}#land button{min-height:54px}</style>
+<script>(()=>{
+const g=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
+const sel=(id,label,o)=>{const s=el('select');s.id=id;s.setAttribute('aria-label',label);s.append(new Option(label,''),...o.map(([v,t])=>new Option(t,v)));return s};
+const SX=[['m','طالب'],['f','طالبة']],RL=[['i','مسلم'],['c','مسيحي']];
+if(!me){
+ const a=sel('sx','طالب ولا طالبة؟',SX),b=sel('rl','الديانة',RL),ab=g('ab');ab.after(a,b);
+ const sync=()=>{a.hidden=b.hidden=g('an').hidden};sync();new MutationObserver(sync).observe(g('an'),{attributes:true});
+ document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
+  if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار طالب/طالبة والديانة الأول.');return}
+  localStorage.setItem('new_prof',JSON.stringify({sx:a.value,rl:b.value,p:(document.querySelector('input[type=tel]')||{}).value||''}))},true);
+ const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم مذاكرة طلاب الثانوية وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
+ const [up,inn]=l.querySelectorAll('button');up.onclick=()=>{if(g('an').hidden)g('asw').click();l.remove()};inn.onclick=()=>{if(!g('an').hidden)g('asw').click();l.remove()};
+ document.body.append(l);return}
+const R=/القرآن|قرآن|أذكار|الأذكار|الصلاة|صلاة|رمضان|تسبيح|السبحة|ختمة|دعاء|﴿|🕌/;
+function apply(){const c=S.rl==='c';
+ document.querySelectorAll('.nx').forEach(x=>x.classList.remove('nx'));if(!c)return;
+ document.querySelectorAll('main section,#hub>*').forEach(x=>{const h=x.querySelector('h2,h3');if(h&&R.test(h.textContent))x.classList.add('nx')});
+ document.querySelectorAll('button,p,small,li,b,span,h2,h3,label,div,option').forEach(x=>{if(!x.closest('#me,textarea')&&!x.children.length&&R.test(x.textContent))x.classList.add('nx')});
+ ['today','ram','rsec','quran','peek'].forEach(i=>{const x=g(i);if(x)x.classList.add('nx')})}
+addEventListener('load',()=>{
+ let n=null;try{n=JSON.parse(localStorage.getItem('new_prof'))}catch(e){}
+ const fresh=n&&(!n.p||n.p===me.phone);if(fresh){S.sx=n.sx;S.rl=n.rl;save()}localStorage.removeItem('new_prof');
+ const card=el('div','', 'hc');card.id='me';card.append(el('h3','👤 بياناتي'));
+ [['الاسم',me.name],['الموبايل',me.phone],['الشعبة',me.br]].forEach(([k,v])=>{if(v)card.append(el('p',k+': '+v))});
+ const a=sel('msx','طالب ولا طالبة؟',SX),b=sel('mrl','الديانة',RL);
+ const fill=()=>{a.value=S.sx||'';b.value=S.rl||''};fill();
+ a.onchange=()=>{S.sx=a.value;save()};b.onchange=()=>{S.rl=b.value;save();apply()};
+ card.append(a,b);(g('hub')||document.querySelector('main')).append(card);
+ const pop=(title,body,btn,ok)=>{const d=el('dialog'),x=el('button',btn);d.style.cssText='max-width:90%;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center;white-space:pre-line';
+  x.onclick=()=>{if(ok&&!ok())return;d.close();d.remove()};d.append(el('h2',title),...body,x);document.body.append(d);d.showModal()};
+ if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان. هنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر المذاكرة\n📚 أقسام تساعدك تذاكر وتتابع نفسك\n\n'+(S.sx==='f'?'ابدئي':'ابدأ')+' بحاجة صغيرة النهارده 💚')],'يلا نبدأ');
+ else setTimeout(()=>{if(S.sx&&S.rl){fill();return}const x=sel('qx','طالب ولا طالبة؟',SX),y=sel('qr','الديانة',RL);
+  pop('سؤالين مرة واحدة',[x,y],'حفظ',()=>{if(!x.value||!y.value)return false;S.sx=x.value;S.rl=y.value;save();fill();apply();return true})},5000);
+ apply();setInterval(apply,1500)});
+})();
+</script>
+<script>(()=>{
+if(!localStorage.getItem('sess'))return;
+const M={};('تقدر تحب تشوف تكمل تبعت تسمح تجيب تشارك تنظم تفضل تذاكر تتابع تسجل تختار تعمل تكتب تدخل تضيف تغير ترجع تعدل تترجمه تكتبه تقفله تشغله تعرفه تخلص هتخلص هتلاقي هتقدر هتوصل هتفرق:هتفرق هتذاكر هتعمل بتذاكر بتاخد '+
+'افتح امسح شوف انسخ اختار ارجع وافق اعمل احفظ اسمع اكتب ادخل راجع ابعت امشي اتأكد استخدم جرب اربط اقفل ارفع حط استنى تأكد قوم ذاكر خلص اشرح اشرب اتمشى افرد اكتشف ترجم سيب دوس ضيف خد ابدأ:ابدئي صلي:صلي ركز ركّز كمل غير:غير '+
+'احفظه:احفظيه اكتبه:اكتبيه واشرحه:واشرحيه ضيفه:ضيفيه حطه:حطيه سيبه:سيبيه افتحها:افتحيها راجعها:راجعيها ازرعها:ازرعيها تقراه:تقريه تعدله:تعدليه فاجئني:فاجئيني واشرحلي:واشرحيلي '+
+'ودوس واختار واعمل واكتب وحط وادخل وكمل وتأكد وارجع وتشوف وتتابع وتفضل وتكبر:وتكبر متخمنش:متخمنيش متعملش:متعمليش ماتبعتش:ماتبعتيش ماتربطش:ماتربطيش '+
+'محتاج:محتاجة عايز:عايزة فاطر:فاطرة متصل:متصلة متأخر:متأخرة إنت:إنتي أنت:أنتي').split(' ').forEach(x=>{const [k,v]=x.split(':');M[k]=v||k+'ي'});
+['غير','هتفرق','وتكبر'].forEach(k=>delete M[k]);
+const D=/[\u064B-\u0652]/g,fem=t=>S.sx!=='f'||!t||t.includes('﴿')?t:t.replace(/[\u0621-\u0652]+/g,w=>M[w]||M[w.replace(D,'')]||w);
+const skip=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,option,[contenteditable]')||(p.closest('ul,ol')&&!p.closest('button'))};
+const text=n=>{if(skip(n))return;const v=fem(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v};
+function walk(r){if(r.nodeType===3)return text(r);if(r.nodeType!==1)return;
+ const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())text(n);
+ [r,...r.querySelectorAll('[placeholder],[title]')].forEach(e=>['placeholder','title'].forEach(a=>{const o=e.getAttribute(a);if(o){const v=fem(o);if(v!==o)e.setAttribute(a,v)}}))}
+['alert','confirm','prompt'].forEach(f=>{const o=window[f].bind(window);window[f]=(m,...a)=>o(fem(String(m??'')),...a)});
+new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?text(m.target):m.addedNodes.forEach(walk))).observe(document.body,{subtree:true,childList:true,characterData:true});
+let last=S.sx;walk(document.body);
+setInterval(()=>{if(S.sx===last)return;const was=last;last=S.sx;if(was==='f')setTimeout(()=>location.reload(),2500);else walk(document.body)},1000);
+})();
 </script>
 </body>
 </html>
