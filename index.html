@@ -561,7 +561,13 @@ $('cbg').oninput=$('cac').oninput=()=>{S.mine=[$('cbg').value,$('cac').value];sk
 document.querySelectorAll('button[data-skin]').forEach(b=>b.onclick=()=>skin(b.dataset.skin));
 skin(S.skin||'light');book();
 $('grp').onchange=()=>clearQuiz();
-async function shrink(f){const b=await createImageBitmap(f),k=Math.min(2,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(b,0,0,c.width,c.height);return c}
+function clean(d,W,H){const g=new Uint8Array(W*H),I=new Float64Array((W+1)*(H+1)),o=new Uint8Array(W*H),R=20,p=d.data;
+ for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){const i=y*W+x;g[i]=.3*p[i*4]+.6*p[i*4+1]+.1*p[i*4+2];row+=g[i];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=Math.max(0,x-R),b=Math.min(W,x+R),c=Math.max(0,y-R),e=Math.min(H,y+R),m=(I[e*(W+1)+b]-I[c*(W+1)+b]-I[e*(W+1)+a]+I[c*(W+1)+a])/((b-a)*(e-c));o[y*W+x]=g[y*W+x]<m*.85?1:0}
+ const kill=new Uint8Array(W*H),scan=(n,len,at,min)=>{for(let k=0;k<n;k++)for(let j=0,s=0;j<=len;j++)if(j===len||!o[at(k,j)]){if(j-s>min)for(let t=s;t<j;t++)kill[at(k,t)]=1;s=j+1}};
+ scan(H,W,(y,x)=>y*W+x,W*.15);scan(W,H,(x,y)=>y*W+x,Math.max(120,H*.08));
+ for(let i=0;i<W*H;i++){const v=o[i]&&!kill[i]?0:255;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(2,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.drawImage(b,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);clean(d,c.width,c.height);x.putImageData(d,0,0);return c}
 const loadOCR=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.append(t)});
 function lineToPair(l){const w=l.words||[],pick=(re,strip,dir)=>w.filter(x=>re.test(x.text)).sort((a,b)=>dir*(a.bbox.x0-b.bbox.x0)).map(x=>x.text.replace(strip,'')).join(' ').trim();
  const en=pick(/[A-Za-z]{2,}|^(a|I)$/,/[^A-Za-z'’\- ()]/g,1),ar=pick(/[\u0621-\u064A]{2,}|^و$/,/[^\u0621-\u0652،]/g,-1);return en?en+' = '+ar:''}
@@ -570,7 +576,10 @@ $('ph').onchange=$('cam').onchange=async e=>{const inp=e.target,files=[...inp.fi
   for(let i=0;i<files.length;i++){$('pm2').textContent='بقرا الصورة '+(i+1)+' من '+files.length+'…';
    const {data}=await wk.recognize(await shrink(files[i])),out=(data.lines||[]).map(lineToPair).filter(Boolean);found+=out.length;
    if(out.length)$('words').value+=($('words').value?'\n':'')+out.join('\n')}
-  $('pm2').textContent=found?'طلّعت '+found+' سطر. راجعهم وكمّل أي معنى ناقص، وبعدين احفظ.':'مالقيتش كلمات، صوّر من قريب وفي نور كويس.'}
+  const list=parse($('words').value);
+  if(found&&list.length){const n=$('un').value.trim()||'كلمات '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});$('un').value=n;S.words[n]=list;save();groups(n);clearQuiz();
+   $('pm2').textContent='✅ جهّزت '+list.length+' كلمة للتسميع. دوس «ابدأ التسميع». لو فيه غلط صلّحه تحت ودوس «احفظ المجموعة».';setTimeout(()=>$('start').scrollIntoView({behavior:'smooth',block:'center'}),100)}
+  else $('pm2').textContent=found?'قريت الإنجليزي بس من غير المعاني. اكتبها جنب كل كلمة واحفظ.':'مالقيتش كلمات، صوّر من قريب وفي نور كويس.'}
  catch(e){$('pm2').textContent='معرفتش أقرا الصورة، اتأكد من النت وجرّب تاني.'}
  finally{if(wk)await wk.terminate();inp.value='';$('ph').disabled=$('cam').disabled=false}};
 for(const [p] of [['f'],['d']])$(p+'k').addEventListener('change',e=>{if(e.target.value==='تسميع'&&$(p+'s').value==='إنجليزي')location.hash='tasmee'});
@@ -623,7 +632,7 @@ $('tdays').textContent='فاضل '+Math.max(0,gap(key(),S.final))+' يوم';
 const due=(S.days[key()]||[]).filter(x=>!x.d);
 $('tlist').replaceChildren(...(due.length?due.map(x=>x.t):['لسه محطتش مهام للنهارده']).map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
 $('tgo').onclick=()=>$('today').hidden=true;
-const secs=[...document.querySelectorAll('section')],pages=['home','tasks','music','plan','tools','tools','tools','tasks','plan','plan','tasks','tools','syll','syll','tasks','tasks','tasks','tasmee','tasmee','solve','book','tools','plan','tasks'];
+const secs=[...document.querySelectorAll('section')],pages=['home','tasks','music','plan','tools','tools','tools','tasks','plan','plan','tasks','tools','syll','syll','tasks','tasks','tasks','plan','tasmee','tasmee','solve','book','tools','plan','tasks'];
 function route(){
  const p=pages.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  secs.forEach((s,i)=>s.hidden=pages[i]!==p);
@@ -690,10 +699,10 @@ const groups=[['يومك',['tasks','home','plan']],['مذاكرتك',['syll','ta
 const all=()=>[...document.querySelectorAll('main>section')];
 const pageOf=s=>{const i=secs.indexOf(s);return i<0?'tools':pages[i]};
 const now=()=>location.hash.slice(1)||'home';
-let only=null;
+let only=null,saved=null;try{saved=JSON.parse(sessionStorage.getItem('nav'))}catch(e){}
 const isSet=s=>s.id==='pwsec'||/الألوان|حسابي|نسخة احتياطية/.test((s.querySelector('h2')||{}).textContent||'');
 const match=s=>only==='set'?isSet(s):s===only;
-const apply=()=>{if(only&&(only==='set'?'tools':pageOf(only))!==now())only=null;all().forEach(s=>s.classList.toggle('sel',match(s)));document.body.classList.toggle('one',!!only);scrollTo(0,0)};
+const apply=()=>{if(only&&(only==='set'?'tools':pageOf(only))!==now())only=null;all().forEach(s=>s.classList.toggle('sel',match(s)));document.body.classList.toggle('one',!!only);scrollTo(0,0);try{sessionStorage.setItem('nav',JSON.stringify([now(),only==='set'?'set':only?all().indexOf(only):-1]))}catch(e){}};
 const open=s=>{only=s;menu.hidden=true;const p=s==='set'?'tools':pageOf(s);history[history.state&&history.state.w?'replaceState':'pushState']({w:1},'','#'+p);dispatchEvent(new HashChangeEvent('hashchange'))};
 const menu=document.createElement('div');menu.id='menu';menu.hidden=true;
 function build(){menu.textContent='';
@@ -734,7 +743,11 @@ const x=document.createElement('button');x.id='mx';x.type='button';x.textContent
 x.onclick=()=>{if(!menu.hidden){menu.hidden=true;return}mark(hb);home()};
 document.body.append(menu,bar,x);
 addEventListener('hashchange',()=>{if(history.state&&history.state.w)menu.hidden=true;apply()});
-document.addEventListener('DOMContentLoaded',()=>{mark(hb);history.replaceState(null,'','#tasks');dispatchEvent(new HashChangeEvent('hashchange'))});
+document.addEventListener('DOMContentLoaded',()=>{
+const cam=document.getElementById('cam').closest('section'),quizSec=document.getElementById('grp').closest('section');quizSec.querySelector('h2').after(...cam.children);cam.remove();
+const [page,i]=saved||['tasks',-1];only=i==='set'?'set':all()[i]||null;
+mark(bar.children[!only?0:only==='set'?4:page==='tasks'?2:page==='home'?3:1]);
+history.replaceState(null,'','#'+page);dispatchEvent(new HashChangeEvent('hashchange'))});
 })();
 </script>
 <style>.xs:not(.sel){display:none!important}.xs progress{height:12px}#find{width:100%;display:block;margin:8px auto}#menu button[hidden]{display:none}</style>
