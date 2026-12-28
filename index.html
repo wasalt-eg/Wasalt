@@ -1810,7 +1810,7 @@ html[data-sh=calm] :is(main>section,.hc){border:0!important;border-radius:0!impo
 html[data-sh=note] :is(main>section,.hc){border:2px solid var(--ink)!important;border-radius:4px 20px 6px 18px!important;box-shadow:5px 5px 0 var(--ink)!important}html[data-sh=note] :is(main button,#menu button){border:2px dashed var(--ink)!important;border-radius:4px!important}html[data-sh=note] body{font-family:cursive!important}
 html[data-sh=glass] :is(main>section,.hc){background:color-mix(in srgb,var(--card) 60%,transparent)!important;border:1px solid #fff6!important;border-radius:28px!important;box-shadow:0 8px 24px #0005!important;backdrop-filter:blur(10px)}html[data-sh=glass] :is(main button,#menu button){border:1px solid #fff6!important;border-radius:18px!important}html[data-sh=glass] body{background-image:radial-gradient(circle at 10% 10%,#38bdf855,transparent 45%),radial-gradient(circle at 90% 70%,#c084fc55,transparent 45%)!important;background-attachment:fixed!important}
 html[data-sh=game] :is(main>section,.hc){border:3px solid var(--a)!important;border-radius:8px!important;border-bottom-width:9px!important}html[data-sh=game] :is(main button,#menu button){border:0!important;border-radius:6px!important;background:var(--a)!important;color:var(--bg)!important;font-weight:900!important;box-shadow:0 5px 0 #0008!important}
-#stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stg>div{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}#stg button{width:100%;margin:4px 0 0}#stg .on{border-color:var(--a)}#sfab{position:fixed;left:0;top:70%;z-index:6;margin:0;padding:10px 8px;border-radius:0 16px 16px 0;border:2px solid var(--a);background:var(--card);font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink)}
+#stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stg>div{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}#stg button{width:100%;margin:4px 0 0}#stg .on{border-color:var(--a)}#sfab{position:fixed;left:0;top:70%;z-index:6;margin:0;padding:14px 12px;border-radius:0 18px 18px 0;border:2px solid var(--a);background:var(--card);font-size:18px;font-weight:700;white-space:nowrap;color:var(--ink)}
 </style>
 <script>addEventListener('load',()=>setTimeout(()=>{
 (()=>{
@@ -1838,5 +1838,61 @@ setInterval(()=>{const seen=sec.offsetParent!==null;if(!seen){if(Object.keys(try
 apply();draw();
 })();
 },100));</script>
+<style>.pm{display:flex;flex-wrap:wrap;gap:6px}.pm button{margin:0;padding:8px;font-size:13px;max-width:100%}.pl label{display:flex;gap:8px;align-items:center}.pl input[type=checkbox]{width:auto}.xs .pn{width:100%;box-sizing:border-box}</style>
+<script>addEventListener('load',()=>setTimeout(()=>{(()=>{
+if(!localStorage.getItem('sess'))return;
+const P=S.plus=S.plus||{};P.map=P.map||{};P.full=P.full||{};
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const btn=(x,f)=>{const b=el('button',x);b.type='button';b.onclick=f;return b};
+const add=(h,html)=>{const s=el('section');s.className='xs';s.innerHTML='<h2>'+h+'</h2>'+html;document.querySelector('main').append(s);return s.lastElementChild};
+const subs=()=>[...document.getElementById('ls').options].map(o=>o.getAttribute('value')||o.textContent);
+const les=n=>(S.les||{})[n]||[];
+const fill=sel=>{subs().forEach(n=>sel.append(el('option',n)))};
+const avg=n=>{const g=(S.gr||[]).filter(x=>x.s===n).slice(-3);return g.length?g.reduce((a,x)=>a+x.v/(x.m||100),0)/g.length:.5};
+const col=(n,t)=>P.map[n+'|'+t]||0;
+const num=ph=>{const i=el('input');i.type='number';i.min=0;i.inputMode='numeric';i.placeholder=ph;i.className='pn';return i};
+
+// 1 خطة الإنقاذ
+const r=add('🚑 خطة إنقاذ المتراكم','<div></div>');
+const list=el('div'),days=num('عايز تخلصهم في كام يوم؟'),out=el('div');list.className='pl';
+let pick=new Set(),rsig='';
+const rlist=()=>{const all=subs().flatMap(n=>les(n).filter(x=>!x.d).map(x=>[n,x.t]));const sig=JSON.stringify(all);if(sig===rsig)return;rsig=sig;list.textContent=all.length?'علّم على الدروس اللي فاتتك:':'ضيف دروسك الأول من قسم المنهج.';
+ all.forEach(([n,t])=>{const l=el('label'),c=el('input');c.type='checkbox';const k=n+'|'+t;c.checked=pick.has(k);c.onchange=()=>c.checked?pick.add(k):pick.delete(k);l.append(c,n+': '+t);list.append(l)})};
+const plan=()=>{out.textContent='';(P.plan||[]).forEach((d,i)=>{out.append(el('b','اليوم '+(i+1)));d.forEach(t=>out.append(el('div','• '+t)))})};
+r.append(list,days,btn('اعمل الخطة',()=>{const d=Math.floor(+days.value);if(!pick.size||d<1){alert('علّم على الدروس واكتب عدد الأيام');return}
+ const q=[...pick].map(k=>k.split('|')).sort((a,b)=>(col(...b)===1)-(col(...a)===1)||avg(a[0])-avg(b[0]));
+ const per=Math.ceil(q.length/d);P.plan=[];for(let i=0;i<q.length;i+=per)P.plan.push(q.slice(i,i+per).map(x=>x.join(': ')));save();plan()}),out);plan();
+
+// 2 محاكي الامتحان
+const x=add('⏳ محاكي الامتحان','<div></div>');
+const es=el('select'),em=num('مدة الامتحان بالدقايق'),clk=el('p'),sc=num('درجتك'),mx=num('الدرجة النهائية'),res=el('div');fill(es);clk.style.fontSize='2rem';res.hidden=true;
+const fmt=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
+let used=0;
+const stop=()=>{if(!P.ex)return;used=Math.min(P.ex.len,Math.round((Date.now()-P.ex.at)/1000));es.value=P.ex.s;clk.textContent='أخدت '+fmt(used)+(used>=P.ex.len?' (الوقت خلص)':' وفاضل '+fmt(P.ex.len-used));delete P.ex;res.hidden=false;save()};
+res.append(sc,mx,btn('سجّل الدرجة',()=>{const v=+sc.value,m=+mx.value;if(sc.value===''||m<=0||v<0||v>m){alert('راجع الدرجة');return}S.gr.push({s:es.value,v,m});save();grades();sc.value=mx.value='';res.hidden=true}));
+x.append(es,em,btn('ابدأ الامتحان',()=>{const m=+em.value;if(m<=0)return;P.ex={s:es.value,len:m*60,at:Date.now()};res.hidden=true;save()}),btn('خلصت',stop),clk,res);
+setInterval(()=>{if(!P.ex)return;const left=P.ex.len-Math.round((Date.now()-P.ex.at)/1000);if(left<=0){stop();alert('وقت الامتحان خلص')}else clk.textContent=fmt(left)},500);
+
+// 3 خريطة المنهج
+const mp=add('🗺️ خريطة المنهج','<div></div>');
+const C=['','#c62828','#f9a825','#2e7d32'];let msig='';
+const map=()=>{const sig=JSON.stringify([subs().map(les),P.map]);if(sig===msig)return;msig=sig;mp.textContent='دوس على الدرس: 🔴 ضعيف، 🟡 متوسط، 🟢 تمام.';
+ subs().forEach(n=>{if(!les(n).length)return;const d=el('div');d.className='pm';les(n).forEach(l=>{const c=col(n,l.t),b=btn(l.t,()=>{P.map[n+'|'+l.t]=(c+1)%4;save();map()});if(c){b.style.background=C[c];b.style.color=c===2?'#000':'#fff'}d.append(b)});mp.append(el('h3',n),d)})};
+
+// 4 أبدأ بإيه
+const w=add('🎯 أبدأ بإيه؟','<div></div>');const say=el('p');
+w.append(btn('اختار لي',()=>{const all=subs().flatMap(n=>les(n).filter(l=>!l.d||col(n,l.t)===1).map(l=>({n,t:l.t,w:(col(n,l.t)===1?0:col(n,l.t)===2?1:2)+avg(n)})));
+ if(!all.length){say.textContent='ضيف دروسك الأول من قسم المنهج.';return}
+ const a=all.sort((p,q)=>p.w-q.w)[0],g=document.getElementById('go');say.textContent='ابدأ بـ '+a.n+': '+a.t+' ⏱️ التايمر شغال';if(g.textContent!=='وقّف')g.click()}),say);
+
+// 5 حاسبة الهدف
+const h=add('🧮 حاسبة الهدف','<div></div>');const tg=num('المجموع اللي نفسك فيه'),rows=el('div'),ans=el('div');tg.value=P.goal||'';
+subs().forEach(n=>{const i=num('الدرجة النهائية لمادة '+n);i.value=P.full[n]||'';i.oninput=()=>{P.full[n]=+i.value;save()};rows.append(el('div',n),i)});
+h.append(tg,rows,btn('احسب',()=>{P.goal=+tg.value;save();ans.textContent='';const tot=subs().reduce((a,n)=>a+(P.full[n]||0),0);
+ if(!(P.goal>0)||subs().some(n=>!(P.full[n]>0))||P.goal>tot){ans.textContent='اكتب الدرجة النهائية لكل مادة، ومجموع هدف ما يزيدش عنهم.';return}
+ subs().forEach(n=>ans.append(el('div',n+': '+Math.ceil(P.goal*P.full[n]/tot*2)/2+' من '+P.full[n])))}),ans);
+
+setInterval(()=>{rlist();map()},1000);rlist();map();
+})()},150));</script>
 </body>
 </html>
