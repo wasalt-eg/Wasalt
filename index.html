@@ -1602,9 +1602,23 @@ if(!me){
  document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
   if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار طالب/طالبة والديانة الأول.');return}
   localStorage.setItem('new_prof',JSON.stringify({sx:a.value,rl:b.value,p:(document.querySelector('input[type=tel]')||{}).value||''}))},true);
- const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم وقتك ومذاكرتك كطالب، وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
- const [up,inn]=l.querySelectorAll('button');up.onclick=()=>{if(g('an').hidden)g('asw').click();l.remove()};inn.onclick=()=>{if(!g('an').hidden)g('asw').click();l.remove()};
- document.body.append(l);return}
+ const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم وقتك ومذاكرتك كطالب، وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><button type="button">🔗 ابعت المنصة لصاحبك</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
+ const [up,inn,shr]=l.querySelectorAll('button');
+  shr.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّم وقتك ومذاكرتك';
+   if(navigator.share)navigator.share({title:'Wasalt',text,url}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url))};up.onclick=()=>{if(g('an').hidden)g('asw').click();l.remove()};inn.onclick=()=>{if(!g('an').hidden)g('asw').click();l.remove()};
+   // الأماكن الفاضية على الشاشات العريضة
+  const css=el('style');css.textContent='#land aside{display:none}@media(min-width:900px){#land aside{display:flex;flex-direction:column;gap:14px;position:fixed;top:50%;transform:translateY(-50%);width:min(250px,calc(50vw - 220px));max-height:92vh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid currentColor;border-radius:20px;text-align:center}#land aside h3{margin:0}#land aside p{margin:0;text-align:start}#land aside label{display:flex;gap:8px;text-align:start}#qr{background:#fff;border-radius:12px;padding:8px;align-self:center;width:130px}#qr img{display:block;width:100%}}';
+  const demo=document.createElement('aside');demo.style.right='24px';
+  demo.innerHTML='<h3>جرّب بنفسك</h3><div style="font-size:2.6rem;font-weight:bold" dir="ltr">25:00</div><button type="button">ابدأ التايمر</button><label><input type="checkbox"> مذاكرة درس</label><label><input type="checkbox"> حل 10 أسئلة</label><label><input type="checkbox"> مراجعة سريعة</label>';
+  const tm=demo.querySelector('div'),go=demo.querySelector('button');let left=1500,iv=0;
+  go.onclick=()=>{if(iv){clearInterval(iv);iv=0;go.textContent='كمّل';return}go.textContent='وقّف';
+   iv=setInterval(()=>{if(left)left--;tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')},1000)};
+  const info=document.createElement('aside');info.style.left='24px';
+  info.innerHTML='<h3>ابدأ في 3 خطوات</h3><p>1. اعمل حساب.</p><p>2. ضيف مهامك.</p><p>3. شغّل التايمر وذاكر.</p><div id="qr" hidden></div><small hidden>صوّر الكود وافتح المنصة على موبايلك</small>';
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  sc.onload=()=>{const q=qrcode(0,'M');q.addData(location.origin+location.pathname);q.make();const b=info.querySelector('#qr');b.innerHTML=q.createImgTag(4,0);b.hidden=info.querySelector('small').hidden=false};
+  l.append(css,demo,info,sc);
+document.body.append(l);return}
 const R=/القرآن|قرآن|أذكار|الأذكار|الصلاة|صلاة|رمضان|تسبيح|السبحة|ختمة|دعاء|﴿|🕌/;
 function apply(){const c=S.rl==='c';
  document.querySelectorAll('.nx').forEach(x=>x.classList.remove('nx'));if(!c)return;
