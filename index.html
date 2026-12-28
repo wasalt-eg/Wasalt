@@ -219,7 +219,7 @@ if(me&&/الابتدائي|الإعدادي|أدبي|^جامعي|الأعمال|
 if(!window.firebase){say('مفيش اتصال بالنت، افتح تاني.');g('af').onsubmit=e=>e.preventDefault();return}
 firebase.initializeApp({apiKey:"AIzaSyD9UkE6ENc2gMMmAJcAR_4VJK5-OV67slw",authDomain:"wasalt-54c4f.firebaseapp.com",projectId:"wasalt-54c4f",appId:"1:994771896813:web:1125ede9eaf446b7797fe4"});
 const au=firebase.auth(),db=firebase.firestore(),now=()=>firebase.firestore.FieldValue.serverTimestamp();
-db.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true});
+db.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const out=async()=>{localStorage.removeItem('sess');await au.signOut();location.hash='';location.reload()};
 const retry=async f=>{try{return await f()}catch(e){if(!/unavailable|network|offline/i.test(e.code+' '+e.message))throw e;await new Promise(r=>setTimeout(r,1500));return f()}};
 async function start(u,profile){const dq=retry(()=>db.doc('data/'+u.uid).get());dq.catch(()=>{});const p=profile||(await retry(()=>db.doc('users/'+u.uid).get())).data();
