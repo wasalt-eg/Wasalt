@@ -196,7 +196,7 @@ document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text
 (()=>{const g=i=>document.getElementById(i),say=t=>g('am').textContent=t;
 const title=()=>{const t=localStorage.getItem('appname')||'Wasalt';document.querySelector('h1').textContent=t;document.title=t};title();
 let mode='in',busy=false;
-function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
+function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('ae').hidden=!up;g('ap').type=up?'tel':'text';g('ap').required=!up;g('ap').placeholder=up?'رقم التليفون (أو سيبه واكتب الجيميل)':'رقم التليفون أو الجيميل';g('ae').placeholder='الجيميل';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
 g('ay').onchange=()=>{const z=g('ay').value==='az';g('ab').innerHTML=(z?['علمي','أدبي']:['علمي علوم','علمي رياضة','أدبي']).map(v=>'<option value="'+(z?'أزهر ':'')+v+'">'+v+'</option>').join('')};g('ay').onchange();
 g('asw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
 if(!me){draw();g('auth').hidden=false}else if(!location.hash)location.hash='tasks';
@@ -211,11 +211,11 @@ async function start(u,profile){const p=profile||(await db.doc('users/'+u.uid).g
  const d=(await db.doc('data/'+u.uid).get()).data();if(d){localStorage.setItem('desk_'+u.uid,d.s);localStorage.setItem('base_'+u.uid,d.s)}
  await db.doc('users/'+u.uid).update({lastSeen:now()});
  localStorage.setItem('sess',JSON.stringify({uid:u.uid,name:p.name,br:p.br}));location.hash='tasks';location.reload()}
-g('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=g('ap').value.trim(),n=g('an').value.trim(),w=g('aw').value,mail=(mode==='up'?g('ae').value:p.includes('@')?p:'').trim().toLowerCase(),m=mail||p+'@wasalt.app'; if((mode==='up'||!mail)&&!/^01[0-9]{9}$/.test(p))return say('اكتب رقم موبايل صح (11 رقم).');if(mail&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail))return say('راجع الجيميل.');if(mode==='up'&&!n)return say('اكتب اسمك.');if(mode==='up'&&!g('ag').value)return say('اختار محافظتك.');
+g('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=g('ap').value.trim(),n=g('an').value.trim(),w=g('aw').value,mail=(mode==='up'?g('ae').value:p.includes('@')?p:'').trim().toLowerCase(),m=mail||p+'@wasalt.app'; if(mode==='up'&&!p&&!mail)return say('اكتب رقم الموبايل أو الجيميل.');if((mode==='up'?!!p:!mail)&&!/^01[0-9]{9}$/.test(p))return say('اكتب رقم موبايل صح (11 رقم).');if(mail&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail))return say('راجع الجيميل.');if(mode==='up'&&!n)return say('اكتب اسمك.');if(mode==='up'&&!g('ag').value)return say('اختار محافظتك.');
  busy=true;say('ثواني…');
  try{if(mode==='up'){localStorage.setItem('gov_new',g('ag').value);const u=(await au.createUserWithEmailAndPassword(m,w)).user,pr={name:n,phone:p,br:g('ab').value,blocked:false};
    await db.doc('users/'+u.uid).set({...pr,created:now(),lastSeen:now()});await start(u,pr)}
-  else await start((await au.signInWithEmailAndPassword(m,w)).user)}
+  else{let c;try{c=await au.signInWithEmailAndPassword(m,w)}catch(x){if(mail||!/credential|password|user-not/.test(x.code))throw x;let l=null;try{l=(await db.doc('logins/'+p).get()).data()}catch(e){}if(!l)throw x;c=await au.signInWithEmailAndPassword(l.email,w)}await start(c.user)}}
  catch(x){busy=false;say(x.code==='auth/email-already-in-use'?'الرقم أو الجيميل ده له حساب، سجّل دخول.':x.code==='blocked'?'الحساب ده موقوف.':/credential|password|user-not/.test(x.code)?'البيانات أو الباسورد غلط. لو عملت الحساب بالجيميل ادخل بيه.':'حصلت مشكلة: '+(x.code||x.message))}};
 if(!me)return;
 let ready=false,got=false,remote;const BK='base_'+me.uid;
@@ -1542,7 +1542,8 @@ firebase.auth().onAuthStateChanged(async x=>{if(!x)return;
  const load=async()=>{p.textContent='بيحمّل…';try{const q=await db.collection('users').get(),now=Date.now();let on=0;ul.textContent='';
   q.docs.map(d=>d.data()).map(d=>[d.name,d.lastSeen&&d.lastSeen.toMillis?d.lastSeen.toMillis():0]).sort((a,b)=>b[1]-a[1]).forEach(([n,t])=>{const live=now-t<150000;if(live)on++;ul.append(el('li',(live?'🟢 ':'⚪ ')+n+(live?'':t?' · آخر ظهور '+new Date(t).toLocaleString('ar-EG'):'')))});
   p.textContent='متصلين: '+on}catch(e){p.textContent='ماتحمّلتش، جرّب تاني.'}};
- ad.querySelector('button').onclick=load;load()});
+ ad.querySelector('button').onclick=load;load();
+  let n=0;const mv=setInterval(()=>{const dg=document.getElementById('adm');if(dg){ad.className='';const s=dg.querySelector('.st');s?s.after(ad):dg.append(ad);clearInterval(mv)}else if(++n>120)clearInterval(mv)},500)});
 })();
 </script>
 <script>
@@ -1575,5 +1576,11 @@ firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbt
 </style>
 <style>button#mbtn{position:fixed!important;left:6px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:60vw!important;min-height:36px!important;margin:0!important;padding:4px 12px!important;font-size:13px!important;border-radius:18px!important}
 @media (min-width:700px) and (min-height:500px){button#mbtn{bottom:46px!important}}</style>
+<script>
+(()=>{if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
+firebase.auth().onAuthStateChanged(async u=>{if(!u||!u.email||u.email.endsWith('@wasalt.app'))return;
+ try{const db=firebase.firestore(),p=((await db.doc('users/'+u.uid).get()).data()||{}).phone;
+  if(/^01[0-9]{9}$/.test(p))await db.doc('logins/'+p).set({email:u.email,uid:u.uid})}catch(e){}})})();
+</script>
 </body>
 </html>
