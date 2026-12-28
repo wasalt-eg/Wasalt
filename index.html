@@ -1922,16 +1922,16 @@ add('تغيير نوع الحساب',async()=>{const adm=()=>document.documentEl
   ok.disabled=true;msg.textContent='ثواني…';
   try{await ref.update(adm()?{br}:{br,brChanged:true});localStorage.setItem('sess',JSON.stringify({...me,br}));location.reload()}
   catch(e){ok.disabled=false;msg.textContent='التغيير ماتحفظش، جرّب تاني. ('+(e.code||e.message)+')'}}});
-function plan(){const d=dlg('<h2>نظّم يومك</h2><label>بتصحى <input type="time" id="lw" value="07:00"></label><label>بتنام <input type="time" id="ls2" value="23:00"></label><label>الشغل من <input type="time" id="la" value="09:00"></label><label>لحد <input type="time" id="lb" value="17:00"></label><label>يوم الإجازة <select id="lo"><option value="5">الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option></select></label><label>أهدافك (افصل بفاصلة) <input id="lg" value="رياضة، تعلم مهارة، وقت للعيلة، ورد القرآن"></label>');
+function plan(){const d=dlg('<h2>نظّم يومك</h2><label>وظيفتك <input id="lj" maxlength="30" placeholder="مثلًا: محاسبة، مدرّس، ربة منزل"></label><label>بتصحى <input type="time" id="lw" value="07:00"></label><label>بتنام <input type="time" id="ls2" value="23:00"></label><label>الشغل من <input type="time" id="la" value="09:00"></label><label>لحد <input type="time" id="lb" value="17:00"></label><label>يوم الإجازة <select id="lo"><option value="5">الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option></select></label><label>أهدافك (افصل بفاصلة) <input id="lg" value="رياضة، تعلم مهارة، وقت للعيلة، ورد القرآن"></label>');
  const v=id=>d.querySelector('#'+id).value,min=t=>+t.slice(0,2)*60+ +t.slice(3),hm=m=>t12(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
  if(S.life)for(const k in S.life)d.querySelector('#'+k).value=S.life[k];
- d.querySelector('[data-ok]').onclick=()=>{const c={};['lw','ls2','la','lb','lo','lg'].forEach(k=>c[k]=v(k));
+ d.querySelector('[data-ok]').onclick=()=>{const c={};['lw','ls2','la','lb','lo','lg','lj'].forEach(k=>c[k]=v(k));
   if(Object.values(c).slice(0,4).some(x=>!x))return d.querySelector('p').textContent='كمّل كل المواعيد.';
   const w=min(c.lw),after=x=>{const m=min(x);return m<w?m+1440:m},end=after(c.ls2),goals=c.lg.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
   for(let n=0;n<30;n++){const day=new Date();day.setDate(day.getDate()+n);const k=day.toLocaleDateString('en-CA'),list=(S.days[k]||[]).filter(x=>!x.life||x.d),off=day.getDay()===+c.lo;
    const put=(a,t,sub)=>{const text=hm(a)+' | '+t;if(!list.some(x=>x.t===text))list.push({t:text,s:sub||'صحة',d:false,life:1})};
    put(w,'صحيان وفطار وترتيب اليوم');let at=w+60;
-   if(!off){put(after(c.la),'الشغل لحد '+hm(after(c.lb)),'شغل');at=after(c.lb)+60}
+   if(!off){put(after(c.la),'الشغل'+(c.lj.trim()?' ('+c.lj.trim()+')':'')+' لحد '+hm(after(c.lb)),'شغل');at=after(c.lb)+60}
    goals.forEach(g=>{if(at+45<=end-30){put(at,g,/رياض|جيم/.test(g)?'رياضة':/قرآن|صلا|ورد/.test(g)?'عبادة':/عيل|أسر|أهل/.test(g)?'عيلة':'تعلم');at+=60}});
    put(end-30,'مراجعة يومك وتجهيز بكرة');S.days[k]=list}
   S.life=c;save();refresh();d.remove();location.hash='tasks'}}
@@ -1954,6 +1954,55 @@ sec.addEventListener('change',e=>{if(e.target.type==='color'||e.target===sc)publ
 let stop;firebase.auth().onAuthStateChanged(u=>{if(stop)stop();if(!u)return;
  stop=firebase.firestore().doc('ann/theme').onSnapshot(d=>{localStorage.setItem('gskin',JSON.stringify(d.data()||{}));if(!document.documentElement.classList.contains('adm'))skin('olive')},()=>{})});
 })();
+</script>
+<style>
+html body #dchip#dchip,html body #tbox#tbox,html body #sfab#sfab,html body button#mbtn#mbtn{display:none!important}
+#more{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:7;width:72px;height:48px;margin:0;padding:0;font-size:36px;font-weight:700;line-height:1;border-radius:14px;border:2px solid var(--a);background:var(--card);color:var(--ink)}
+#morelist{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:8px;z-index:7;display:grid;gap:8px;width:min(230px,75vw);padding:10px;border-radius:16px;border:2px solid var(--a);background:var(--card);box-shadow:0 8px 24px #0008}
+#morelist[hidden]{display:none}#morelist button{width:100%;margin:0;min-height:48px;font-size:16px}
+</style>
+<script>
+(()=>{try{if(!localStorage.getItem('sess'))return}catch(e){return}
+const more=document.createElement('button'),list=document.createElement('div');more.id='more';more.type='button';more.textContent='⋯';more.setAttribute('aria-label','المزيد');list.id='morelist';list.hidden=true;document.body.append(more,list);
+document.addEventListener('DOMContentLoaded',()=>{if(!document.body.classList.contains('life'))return;const f=document.createElement('button');f.id='fdopen';f.hidden=true;f.onclick=()=>{document.querySelectorAll('#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes('أدوات مجالك'));if(m)m.click()};document.body.append(f)});
+const items=[['fdopen',()=>'🧰 أدوات مجالك'],['dchip',()=>document.body.classList.contains('life')?'🌟 هدفي':'🌟 حلمي'],['tbox',()=>'🌳 شجرتك'],['sfab',()=>'🛍️ متجر وصلت'],['mbtn',b=>b.textContent]];
+more.onclick=e=>{e.stopPropagation();if(!list.hidden){list.hidden=true;return}
+ list.replaceChildren(...items.flatMap(([id,label])=>{const t=document.getElementById(id);if(!t)return[];const b=document.createElement('button');b.type='button';b.textContent=label(t);b.onclick=()=>{list.hidden=true;t.click()};return[b]}));list.hidden=false};
+document.addEventListener('click',e=>{if(!list.contains(e.target))list.hidden=true});
+})();
+</script>
+<style>body.life section.nostudy,body.life a[href="#tasmee"],body.life a[href="#solve"],body.life a[href="#book"],body.life a[href="#syll"]{display:none!important}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+if(!document.body.classList.contains('life'))return;
+document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text==='تسميع'))x.replaceChildren(...['مهمة جديدة','متابعة','اجتماع أو ميعاد','تعلم','رياضة'].map(t=>new Option(t)))});
+const hide=/الامتحان|امتحان|كروت المراجعة|المولية|المنهج|الدرجات|دروس|سمّع|اشرح|الأغلاط|غلطاتي|العد التنازلي|المواد|ورقة|فهمت|حلمك|سباق الكلمات|سؤال لنفسك|هتخلّص امتى|اشرح|تحدي اليوم/;
+const words=[['ذاكرت','ركزت'],['الطالب','المستخدم'],['المذاكرة','التركيز'],['مذاكرة','تركيز'],['ذاكر','ركّز'],['المواد','المجالات'],['المادة','المجال'],['مادة','مجال'],['حلمك','هدفك']];
+const run=()=>{document.querySelectorAll('.hc').forEach(x=>{const h=x.querySelector('h3');if(h&&hide.test(h.textContent))x.style.display='none'});
+ document.querySelectorAll('section').forEach(x=>{const h=x.querySelector('h2');if(h&&hide.test(h.textContent))x.classList.add('sci','nostudy')});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;let t=n.nodeValue;for(const [a,b] of words)t=t.split(a).join(b);if(t!==n.nodeValue)n.nodeValue=t}};
+let wait;const ob=new MutationObserver(()=>{clearTimeout(wait);wait=setTimeout(run,100)});
+const T={'إدارة ومحاسبة':['مراجعة الإيميلات','تحديث الحسابات','إعداد تقرير','متابعة المدفوعات','اجتماع الفريق'],
+ 'تعليم':['تحضير الحصة','تصحيح الأوراق','متابعة مستوى الطلاب','تجهيز الوسائل','التواصل مع أولياء الأمور'],
+ 'طب وتمريض':['مواعيد الشيفت','متابعة الحالات','كتابة التقارير','قراءة علمية','نوم وراحة بعد الشيفت'],
+ 'هندسة وبرمجة':['مهمة أساسية بتركيز','مراجعة الشغل','زيارة موقع أو اجتماع','توثيق','تعلم أداة جديدة'],
+ 'تجارة ومبيعات':['متابعة العملاء','تجهيز الطلبات','جرد المخزون','تحصيل الفلوس','نشر عرض جديد'],
+ 'ربة منزل':['تخطيط أكل اليوم','ترتيب البيت','مشتريات البيت','متابعة الأولاد','وقت لنفسك'],
+ 'عمل حر':['البحث عن عملاء','تسليم الشغل','متابعة الدفعات','تطوير معرض الأعمال','تعلم مهارة'],
+ 'مجال تاني':['أهم 3 مهام النهارده','متابعة المعلق','تعلم حاجة جديدة','رياضة','تخطيط بكرة']};
+const box=document.createElement('section');box.className='xs';
+box.innerHTML='<h2>🧰 أدوات مجالك</h2><label>مجالك <select id="fd1" aria-label="المجال"></select></label><h3>مهام جاهزة (دوس تتضاف للنهارده)</h3><div class="row" id="fd2"></div><h3>متابعة بميعاد</h3><input id="fd3" maxlength="60" placeholder="حاجة أو شخص تتابعه"><input id="fd4" type="date" aria-label="الميعاد"><button type="button" id="fd5">ضيف للجدول</button><h3>مصاريف وفلوس</h3><input id="fd6" maxlength="40" placeholder="البند"><input id="fd7" type="number" inputmode="decimal" placeholder="المبلغ"><button type="button" id="fd8">ضيف</button><p id="fd9"></p><ul id="fd10"></ul><p id="fdm"></p>';
+document.querySelector('main').append(box);
+const q=id=>box.querySelector('#'+id),put=(d,t)=>{addTask(d,{t,s:'شغل'});save();refresh();q('fdm').textContent='اتضافت للمهام ✅'};
+Object.keys(T).forEach(k=>q('fd1').add(new Option(k)));q('fd1').value=T[S.field]?S.field:'مجال تاني';
+const chips=()=>q('fd2').replaceChildren(...T[q('fd1').value].map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>put(key(),t);return b}));
+q('fd1').onchange=()=>{S.field=q('fd1').value;save();chips()};chips();
+q('fd5').onclick=()=>{const t=q('fd3').value.trim(),d=q('fd4').value;if(!t||!d)return q('fdm').textContent='اكتب الحاجة واختار الميعاد.';put(d,'متابعة: '+t);q('fd3').value=''};
+const money=()=>{const m=key().slice(0,7),l=S.exp2||[];q('fd9').textContent='مجموع الشهر ده: '+l.filter(x=>x.d.startsWith(m)).reduce((a,x)=>a+x.v,0)+' جنيه';q('fd10').replaceChildren(...l.slice(-10).reverse().map(x=>row(x.t+': '+x.v,()=>{l.splice(l.indexOf(x),1);save();money()})))};
+q('fd8').onclick=()=>{const t=q('fd6').value.trim(),v=+q('fd7').value;if(!t||!(v>0))return q('fdm').textContent='اكتب البند والمبلغ.';(S.exp2=S.exp2||[]).push({t,v,d:key()});q('fd6').value=q('fd7').value='';save();money()};money();
+setTimeout(()=>{run();ob.observe(document.body,{childList:true,subtree:true,characterData:true})},300);
+});
 </script>
 </body>
 </html>
