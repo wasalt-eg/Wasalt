@@ -350,7 +350,7 @@ function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return l
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
  s.textContent=(x.h?'🔥 ':'')+x.t;const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
- li.append(c,s,q,b);return li})}
+ const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':'10 نقط';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
 function tasks(){$('list').replaceChildren(...rows(key()))}
 function refresh(){tasks();cal()}
 $('f').onsubmit=e=>{e.preventDefault();make('f',key())};
@@ -674,7 +674,11 @@ addEventListener('hashchange',()=>{if(document.body.classList.contains('zen'))ze
 function phases(){const n=Math.max(0,gap(key(),S.final)),a=Math.round(n*.6),b=Math.round(n*.25),f=d=>after(key(),d);
  $('phases').replaceChildren(...[['مذاكرة المنهج',0,a],['مراجعة',a,a+b],['امتحانات كاملة',a+b,n]].map(([t,x,y])=>{const li=document.createElement('li');li.textContent=t+': من '+f(x)+' لحد '+f(y)+' ('+(y-x)+' يوم)';return li}))}
 $('final').addEventListener('change',phases);phases();
-function points(){const p=Object.values(S.days).flat().filter(x=>x.d).length*10;$('pts').textContent=p+' نقطة، مستوى '+(Math.floor(p/100)+1);$('lvl').value=p%100}
+function points(){const qd=S.qd=S.qd||{};if(!S.since){S.since=key();save()}
+let tk=0;for(const [d,l] of Object.entries(S.days)){const n=l.filter(x=>x.d&&x.t!=='ورد القرآن').length;tk+=d<S.since?n:Math.min(n,Math.floor(((S.log||{})[d]||0)/15))}
+const hr=Math.floor(Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60),p=(tk+Object.keys(qd).length+hr)*10;
+const info=document.getElementById('ptInfo');if(info){const n=(S.days[key()]||[]).filter(x=>x.d&&x.t!=='ورد القرآن').length;info.textContent='⭐ اتحسبلك '+Math.min(n,Math.floor(((S.log||{})[key()]||0)/15))+' من '+n+' مهمة خلصتها النهارده. كل مهمة لازم قصادها 15 دقيقة مذاكرة بالتايمر أو ساعة الإيقاف.'}
+$('pts').textContent=p+' نقطة، مستوى '+(Math.floor(p/100)+1);$('lvl').value=p%100}
 const t2=tasks;tasks=()=>{t2();points()};
 $('tdays').textContent='فاضل '+Math.max(0,gap(key(),S.final))+' يوم';
 const due=(S.days[key()]||[]).filter(x=>!x.d);
@@ -1265,6 +1269,7 @@ const add=(h,html)=>{const s=document.createElement('section');s.className='xs';
 const q=(s,x)=>s.querySelector(x);
 
 const TREES=[['lemon','ليمون',0,'🍋','round','#4f8f3a','#ffd83b'],['palm','نخلة',100,'🌴','palm','#3f9b52','#b5651d'],['pine','صنوبر',250,'🌲','pine','#2e7d5b','#9be0c0'],['cherry','كرز ياباني',450,'🌸','round','#f29ac0','#fff'],['jacaranda','جاكرندا',700,'💜','wide','#8e6fd1','#d9c8ff'],['gold','الشجرة الدهبي',1200,'👑','round','#d9a522','#fff3b0'],['olive','زيتون',150,'🫒','wide','#7d8f4e','#3d4a1f'],['orange','برتقال',200,'🍊','round','#2f7d32','#ff9818'],['apple','تفاح',350,'🍎','round','#4c9a2a','#e23b3b'],['mango','مانجا',550,'🥭','wide','#1f6f43','#ffb327'],['ice','شجرة التلج',900,'❄️','pine','#7fc8e8','#ffffff'],['galaxy','شجرة المجرة',1600,'🌌','wide','#3b2a7a','#7df9ff']];TREES.sort((a,b)=>a[2]-b[2]);
+TREES.forEach(t=>t[2]=Math.ceil(t[2]*1.2/10)*10);
 const STG=[[0,'بذرة'],[1,'شتلة'],[5,'صغيرة'],[15,'كبيرة'],[30,'مثمرة 🎉']];
 const stage=h=>STG.reduce((a,x,i)=>h>=x[0]?i:a,0);
 const art=(t,h,dry)=>{const n=stage(h),[, , , ,shape,c0,f0]=t,c=dry?'#9a8456':c0,f=dry?'#6b5a3a':f0,k=[0,.4,.6,.82,1][n];
@@ -1726,10 +1731,17 @@ const box=document.createElement('div');box.id='swBox';box.innerHTML='<div>سا�
 id('go').parentElement.after(box);
 const two=n=>String(n).padStart(2,'0'),swText=()=>{const x=Math.floor((w.a+(w.t?Date.now()-w.t:0))/1000);return two(Math.floor(x/3600))+':'+two(Math.floor(x/60)%60)+':'+two(x%60)},swGo=()=>w.t?'وقّف':w.a?'كمّل':'ابدأ';
 const swDraw=()=>{id('swT').textContent=swText();id('swG').textContent=swGo()};
-const swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
-id('swG').onclick=()=>{if(w.t){w.a+=Date.now()-w.t;w.t=0}else w.t=Date.now();swSave()};
-id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){w={a:0,t:0};swSave()}};
+const credit=()=>{const m=Math.min(240,(Date.now()-w.t)/60000);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+m;save();points()},swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
+id('swG').onclick=()=>{if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}else{if(end){alert('وقّف التايمر الأول عشان الوقت مايتحسبش مرتين.');return}w.t=Date.now()}swSave()};
+id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){if(w.t)credit();w={a:0,t:0};swSave()}};
 swDraw();
+id('go').addEventListener('click',()=>{if(w.t)id('swG').click()},true);
+const note=(el,t)=>{if(el){const n=document.createElement('p');n.textContent=t;el.append(n)}};
+note(box,'⭐ كل ساعة مذاكرة = 10 نقط');note(id('qinfo')?.parentElement,'⭐ الـ10 نقط بتتحسب لما تفتح الورد هنا وتفضل على كل صفحة 45 ثانية على الأقل، وبعدين تدوس إنك خلصت.');
+const pi=document.createElement('p');pi.id='ptInfo';id('list')?.after(pi);
+setInterval(()=>{if(document.hidden)return;const m=innerHeight/2;for(const g of document.querySelectorAll('#qtext .qpage')){const r=g.getBoundingClientRect();if(r.top<m&&r.bottom>m)g.dataset.s=(+g.dataset.s||0)+1}},1000);
+id('qdone')?.addEventListener('click',()=>{const g=[...document.querySelectorAll('#qtext .qpage')];if(g.length>=(S.q?.n||4)&&g.every(x=>+x.dataset.s>=45)){S.qd=S.qd||{};S.qd[key()]=1;save();setTimeout(points)}else alert('الورد هيتسجل، بس من غير نقط: لازم تقرا كل الصفحات هنا.')},true);
+points();setInterval(points,5000);
 const draw=()=>{const v=sw?swText():id('clock').textContent;o.classList.toggle('long',v.length>5);if(v!==last){last=v;id('fsT').replaceChildren(...[...v].map(x=>{const s=document.createElement('span');s.textContent=x;if(x===':')s.className='c';return s}))}id('fsM').textContent=sw?'ساعة الإيقاف':id('mode').textContent;id('fsG').textContent=sw?swGo():id('go').textContent};
 const wake=()=>{o.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>o.classList.add('idle'),3500)};
 const close=()=>{o.hidden=true;if(document.fullscreenElement)document.exitFullscreen()};
