@@ -1673,7 +1673,7 @@ setInterval(()=>{if(S.sx===last)return;const was=last;last=S.sx;if(was==='f')set
 })();
 </script>
 <script>(()=>{
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){localStorage.setItem('inst','1');return}
 let ev=null,bar=null;
 const close=()=>{if(bar)bar.remove();bar=null};
 const show=(text,act)=>{if(bar||sessionStorage.getItem('noinst'))return;
@@ -1681,8 +1681,10 @@ const show=(text,act)=>{if(bar||sessionStorage.getItem('noinst'))return;
  const t=document.createElement('b');t.textContent=text;t.style.flexBasis='100%';bar.append(t);
  if(act){const b=document.createElement('button');b.type='button';b.textContent='ثبّت';b.onclick=act;bar.append(b)}
  const x=document.createElement('button');x.type='button';x.textContent='بعدين';x.onclick=()=>{sessionStorage.setItem('noinst','1');close()};bar.append(x);document.body.append(bar)};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('📲 ثبّت منصة Wasalt على جهازك',async()=>{close();ev.prompt();await ev.userChoice;ev=null})});
-addEventListener('appinstalled',close);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;localStorage.removeItem('inst');close();show('📲 ثبّت منصة Wasalt على جهازك',async()=>{close();ev.prompt();await ev.userChoice;ev=null})});
+addEventListener('appinstalled',()=>{localStorage.setItem('inst','1');close()});
+// لو Chrome ماعرضش التثبيت بنفسه، نشرح الطريقة
+if(/android/i.test(navigator.userAgent)&&/chrome/i.test(navigator.userAgent))addEventListener('load',()=>setTimeout(()=>{if(!ev&&!localStorage.getItem('inst'))show('📲 ثبّت Wasalt: دوس ⋮ فوق ثم «إضافة إلى الشاشة الرئيسية»')},4000));
 if(/iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener('load',()=>show('📲 للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»'));
 })();</script>
 </body>
