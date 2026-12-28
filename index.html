@@ -651,9 +651,9 @@ $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),ou
   out.textContent=r.text+(r.truncated?'\n(الرد اتقطع، جرب سؤال واحد.)':'');lastSol={q:(t||r.text).slice(0,70),text:r.text};$('solacts').hidden=false}
  catch(e){out.textContent='معرفتش أحل دلوقتي، جرب تاني بعد شوية.'}
  $('solve').disabled=false};
-S.final=S.exam=me&&me.br.startsWith('أزهر')?'2027-06-05':me&&/الابتدائي|الإعدادي/.test(me.br)?'2027-05-15':'2027-06-26';save();$('final').value=S.final;if($('exam')){$('exam').value=S.exam;if($('exam').onchange)$('exam').onchange()}
+S.final=S.exam=me&&me.br.startsWith('أزهر')?'2027-06-05':me&&/الابتدائي|الإعدادي/.test(me.br)?(br=>{const g3=br==='الثالث الإعدادي',t1=/^(الأول|الثاني) الابتدائي/.test(br)?'2026-12-29':g3?'2027-01-16':'2027-01-09';return key()<=t1?t1:g3?'2027-05-29':'2027-05-22'})(me.br):'2027-06-26';save();$('final').value=S.final;if($('exam')){$('exam').value=S.exam;if($('exam').onchange)$('exam').onchange()}
 function countdown(){
- const ms=new Date(S.final+'T00:00')-Date.now();
+ const d=new Date(),ms=Date.parse(S.final+'T00:00Z')-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()); // بتوقيت الساعة نفسها، عشان التوقيت الصيفي مايقدّمش اليوم ساعة
  if(ms<=0){$('cdv').textContent=key()===S.final?'النهارده يومك، بالتوفيق!':'الميعاد ده فات';return}
  const s=Math.floor(ms/1000),v=[[Math.floor(s/86400),'يوم'],[Math.floor(s/3600)%24,'ساعة'],[Math.floor(s/60)%60,'دقيقة'],[s%60,'ثانية']];
  $('cdv').replaceChildren(...v.map(([n,t])=>{const d=document.createElement('span'),b=document.createElement('b');b.textContent=n;d.append(b,t);return d}));
