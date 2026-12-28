@@ -177,9 +177,9 @@ body.adaby section.sci{display:none!important}</style><link rel="preconnect" hre
 </main>
 <div id="today" role="dialog" aria-label="ورد اليوم"><div><h2>ورد اليوم</h2><div class="big" id="tdays"></div><ul id="tlist"></ul><button id="tgo" class="main">يلا نبدأ</button></div></div>
 <div id="auth" hidden><form id="af" onsubmit="event.preventDefault();document.getElementById('am').textContent='الدخول ماحمّلش: '+(window.ERR||'حدّث الصفحة')"><h2 id="at"></h2>
-<input id="an" placeholder="اسمك" aria-label="اسمك" maxlength="40"><input id="ap" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم التليفون" required>
+<input id="an" placeholder="اسمك" aria-label="اسمك" maxlength="40"><select id="ay" aria-label="المرحلة"><option value="x" selected disabled>اختار المرحلة</option><option value="pri">المرحلة الابتدائية</option><option value="prep">المرحلة الإعدادية</option><option value="">تالتة ثانوي عام</option><option value="az">تالتة ثانوي أزهري</option><option value="b1">أولى بكالوريا</option><option value="b2">تانية بكالوريا</option><option value="life">حياتي المهنية والشخصية</option><option value="uni">المرحلة الجامعية</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
+<input id="ap" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم التليفون" required>
 <input id="ae" type="email" dir="ltr" placeholder="الجيميل (اختياري، عشان لو نسيت الباسورد)" aria-label="الجيميل"> <input id="aw" type="password" placeholder="الباسورد (6 على الأقل)" aria-label="الباسورد" minlength="6" required>
-<select id="ay" aria-label="المرحلة"><option value="x" selected disabled>اختار المرحلة</option><option value="">تالتة ثانوي عام</option><option value="az">تالتة ثانوي أزهري</option><option value="b1">أولى بكالوريا</option><option value="b2">تانية بكالوريا</option><option value="life">حياتي المهنية والشخصية</option><option value="uni">المرحلة الجامعية</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
 <select id="ag" aria-label="المحافظة"><option value="">اختار محافظتك</option><option value="Cairo">القاهرة</option><option value="Giza">الجيزة</option><option value="Alexandria">الإسكندرية</option><option value="Banha">القليوبية</option><option value="Mansoura">الدقهلية</option><option value="Zagazig">الشرقية</option><option value="Tanta">الغربية</option><option value="Shibin El Kom">المنوفية</option><option value="Damanhur">البحيرة</option><option value="Kafr El Sheikh">كفر الشيخ</option><option value="Damietta">دمياط</option><option value="Port Said">بورسعيد</option><option value="Ismailia">الإسماعيلية</option><option value="Suez">السويس</option><option value="Faiyum">الفيوم</option><option value="Beni Suef">بني سويف</option><option value="Minya">المنيا</option><option value="Asyut">أسيوط</option><option value="Sohag">سوهاج</option><option value="Qena">قنا</option><option value="Luxor">الأقصر</option><option value="Aswan">أسوان</option><option value="Hurghada">البحر الأحمر</option><option value="Kharga">الوادي الجديد</option><option value="Marsa Matruh">مطروح</option><option value="Arish">شمال سيناء</option><option value="El Tor">جنوب سيناء</option></select>
 <span id="note"></span>
 <div id="am" role="status"></div><button class="main" id="ago"></button><button type="button" id="asw"></button></form></div>
@@ -196,6 +196,9 @@ const LIFE='حياتي المهنية والشخصية',B1='أولى بكالو�
 BR[B1]=['عربي','إنجليزي','رياضيات','تاريخ','علوم متكاملة','فلسفة ومنطق','دين','لغة تانية','برمجة'];
 [['الطب وعلوم الحياة','فيزيا','رياضيات'],['الهندسة وعلوم الحاسب','كيمياء','برمجة وذكاء اصطناعي'],['الأعمال','محاسبة','إدارة أعمال'],['الآداب والفنون','علم نفس','لغة تانية']].forEach(([t,...x])=>x.forEach(m=>{const k='تانية بكالوريا - '+t+' ('+m+')';B2.push(k);BR[k]=['عربي','إنجليزي','تاريخ',m,'دين','ثقافة مالية']}));
 BR[LIFE]=['شغل','تعلم','رياضة','عبادة','عيلة','صحة'];
+const PRI=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'].map(g=>g+' الابتدائي'),PREP=['الأول','الثاني','الثالث'].map(g=>g+' الإعدادي');
+PRI.forEach((k,i)=>BR[k]=i<3?['عربي','إنجليزي','رياضيات','دين']:['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','تكنولوجيا المعلومات','دين']);
+PREP.forEach(k=>BR[k]=['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','كمبيوتر','دين']);
 let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const DK=me?'desk_'+me.uid:'desk_guest';
 // بيانات لازم تمشي مع الحساب مش مع الموبايل
@@ -208,11 +211,11 @@ document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text
 (()=>{const g=i=>document.getElementById(i),say=t=>g('am').textContent=t;
 const title=()=>{const t=localStorage.getItem('appname')||'Wasalt';document.querySelector('h1').textContent=t;document.title=t};title();
 let mode='in',busy=false;
-function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('ae').hidden=!up;g('ap').type=up?'tel':'text';g('ap').required=!up;g('ap').placeholder=up?'رقم التليفون':'رقم التليفون أو الجيميل';g('ae').placeholder='الجيميل (اختياري، لو نسيت الباسورد)';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
-g('ay').onchange=()=>{const v=g('ay').value,z=v==='az',l=v==='b1'?[B1]:v==='b2'?B2:v==='life'?[LIFE]:z?['أزهر علمي','أزهر أدبي']:v==='x'?[]:['علمي علوم','علمي رياضة','أدبي'];g('ab').innerHTML=(l.length>1?'<option value="" selected disabled>'+(v==='b2'?'اختار المسار':'اختار الشعبة')+'</option>':'')+l.map(k=>'<option value="'+k+'">'+k.replace(/^أزهر |^تانية بكالوريا - /,'')+'</option>').join('')};g('ay').onchange();
+function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('ae').hidden=!up;g('ap').type=up?'tel':'text';g('ap').required=!up;g('ap').placeholder=up?(g('ay').value==='pri'?'رقم تليفون ولي الأمر':'رقم التليفون'):'رقم التليفون أو الجيميل';g('ae').placeholder='الجيميل (اختياري، لو نسيت الباسورد)';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
+g('ay').addEventListener('change',()=>{const t=g('ay').value==='pri'?'رقم تليفون ولي الأمر':'رقم التليفون';g('ap').placeholder=t;g('ap').setAttribute('aria-label',t)});g('ay').onchange=()=>{const v=g('ay').value,z=v==='az',l=v==='b1'?[B1]:v==='b2'?B2:v==='life'?[LIFE]:z?['أزهر علمي','أزهر أدبي']:v==='x'?[]:v==='pri'?PRI:v==='prep'?PREP:['علمي علوم','علمي رياضة','أدبي'];g('ab').innerHTML=(l.length>1?'<option value="" selected disabled>'+(v==='b2'?'اختار المسار':v==='pri'||v==='prep'?'اختار الصف':'اختار الشعبة')+'</option>':'')+l.map(k=>'<option value="'+k+'">'+k.replace(/^أزهر |^تانية بكالوريا - /,'')+'</option>').join('')};g('ay').onchange();
 g('asw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
 if(!me){draw();g('auth').hidden=false}else if(!location.hash)location.hash='tasks';
-if(me&&/أدبي|^جامعي|الأعمال|الآداب|^حياتي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
+if(me&&/الابتدائي|الإعدادي|أدبي|^جامعي|الأعمال|الآداب|^حياتي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
 if(!window.firebase){say('مفيش اتصال بالنت، افتح تاني.');g('af').onsubmit=e=>e.preventDefault();return}
 firebase.initializeApp({apiKey:"AIzaSyD9UkE6ENc2gMMmAJcAR_4VJK5-OV67slw",authDomain:"wasalt-54c4f.firebaseapp.com",projectId:"wasalt-54c4f",appId:"1:994771896813:web:1125ede9eaf446b7797fe4"});
 const au=firebase.auth(),db=firebase.firestore(),now=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -301,6 +304,7 @@ q1('[data-csv]').onclick=()=>{const safe=v=>'"'+String(v??'').replace(/^[=+\-@]/
 const $=id=>document.getElementById(id);
 let S={w:25,r:5,goal:120,n:{},tasks:[],log:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(DK))||{})}catch(e){}
+if(!S.kidSet&&me&&/الابتدائي|الإعدادي/.test(me.br)){const p=/الابتدائي/.test(me.br);S.w=p?15:25;S.r=5;S.goal=p?60:90;S.kidSet=1}
 const save=()=>{try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}};
 function keep(k,v){S.x={...S.x,[k]:v};save()}
 for(const k in XK){const v=localStorage.getItem(XK[k]);if(v!=null&&(S.x||{})[k]==null)keep(k,v)}
@@ -643,11 +647,11 @@ $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),ou
  if(!f&&!t){out.textContent='صوّر السؤال أو اكتبه الأول.';return}
  $('solve').disabled=true;out.textContent='بفكر…';lastSol=null;$('solacts').hidden=true;$('keep').textContent='احفظ الحل';$('bad').textContent='غلطت فيه، حطه في أغلاطي';
  try{const opts={modelTier:'complex',onText:({text})=>out.textContent=text};if(f)opts.images=[await shrink(f)];
-  const r=await sampler('حل السؤال التالي لطالب مصري واشرحه بعربي بسيط. ابدأ بسطر فيه نص السؤال، وبعدين: الإجابة، ثم الخطوات، ثم السبب. لو فيه اختيارات وضح ليه كل اختيار تاني غلط. لو الصورة مش واضحة أو السؤال ناقص قول كده ومتخمنش. نص عادي من غير markdown أو LaTeX.\n'+t,opts);
+  const r=await sampler('حل السؤال التالي لطالب مصري'+(me&&/الابتدائي|الإعدادي/.test(me.br)?' في الصف '+me.br+' (بسّط على قد سنه)':'')+' واشرحه بعربي بسيط. ابدأ بسطر فيه نص السؤال، وبعدين: الإجابة، ثم الخطوات، ثم السبب. لو فيه اختيارات وضح ليه كل اختيار تاني غلط. لو الصورة مش واضحة أو السؤال ناقص قول كده ومتخمنش. نص عادي من غير markdown أو LaTeX.\n'+t,opts);
   out.textContent=r.text+(r.truncated?'\n(الرد اتقطع، جرب سؤال واحد.)':'');lastSol={q:(t||r.text).slice(0,70),text:r.text};$('solacts').hidden=false}
  catch(e){out.textContent='معرفتش أحل دلوقتي، جرب تاني بعد شوية.'}
  $('solve').disabled=false};
-S.final=S.exam=me&&me.br.startsWith('أزهر')?'2027-06-05':'2027-06-26';save();$('final').value=S.final;if($('exam')){$('exam').value=S.exam;if($('exam').onchange)$('exam').onchange()}
+S.final=S.exam=me&&me.br.startsWith('أزهر')?'2027-06-05':me&&/الابتدائي|الإعدادي/.test(me.br)?'2027-05-15':'2027-06-26';save();$('final').value=S.final;if($('exam')){$('exam').value=S.exam;if($('exam').onchange)$('exam').onchange()}
 function countdown(){
  const ms=new Date(S.final+'T00:00')-Date.now();
  if(ms<=0){$('cdv').textContent=key()===S.final?'النهارده يومك، بالتوفيق!':'الميعاد ده فات';return}
@@ -1153,7 +1157,7 @@ addEventListener('load',()=>{const c=[...document.querySelectorAll('select[aria-
 // حلم الطالب: سؤال أول مرة، وبعدين مربع صغير فوق
 const chip=el('button');chip.type='button';chip.style.cssText='position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:5;max-width:140px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.5;border-radius:12px;border:1px solid var(--a);background:var(--card);color:var(--ink);overflow:hidden;overflow-wrap:anywhere;white-space:pre-line';
 const dlg=el('dialog');dlg.style.cssText='width:min(92%,340px);border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';
-dlg.innerHTML='<h3>🌟 حلمك إيه؟</h3><input type="text" maxlength="40" placeholder="مثلًا: كلية الطب" style="width:100%"><input type="number" inputmode="decimal" min="50" max="100" step="0.1" placeholder="عايز تجيب كام في المية؟" style="width:100%;margin-top:8px"><div class="row"><button type="button" class="main">احفظ</button><button type="button">إلغاء</button></div>';
+dlg.innerHTML='<h3>🌟 حلمك إيه؟</h3><input type="text" maxlength="40" placeholder="'+(me&&/الابتدائي|الإعدادي/.test(me.br)?'مثلًا: أبقى دكتور':'مثلًا: كلية الطب')+'" style="width:100%"><input type="number" inputmode="decimal" min="50" max="100" step="0.1" placeholder="عايز تجيب كام في المية؟" style="width:100%;margin-top:8px"><div class="row"><button type="button" class="main">احفظ</button><button type="button">إلغاء</button></div>';
 chip.id='dchip';document.body.append(chip,dlg);
 const [dn,dp]=dlg.querySelectorAll('input'),[ok,no]=dlg.querySelectorAll('button');
 const dreamShow=()=>{chip.textContent='🌟 '+(S.dream||'حلمي')+(S.target?'\n'+S.target+'%':'');chip.hidden=(location.hash||'#tasks')!=='#tasks'};
@@ -1165,7 +1169,7 @@ addEventListener('hashchange',dreamShow);dreamShow();
 if(me&&!S.dreamAsked&&!S.dream&&!S.target)setTimeout(()=>{if(!document.querySelector('dialog[open]'))dreamOpen()},2500);
 
 // ترتيب المتصدرين (اختياري)
-const bs=el('div');bs.className='hc';bs.innerHTML='<h3>🏆 ترتيب المذاكرة الأسبوعي</h3><label><input type="checkbox" style="width:auto"> أظهر اسمي الأول وساعاتي للطلبة</label><ol></ol><p></p>';($i('hub')||main).append(bs);
+const bs=el('div');bs.className='hc';bs.innerHTML='<h3>🏆 ترتيب المذاكرة الأسبوعي</h3><label><input type="checkbox" style="width:auto"> أظهر اسمي الأول وساعاتي للطلبة</label><ol></ol><p></p>';if(!(me&&/الابتدائي/.test(me.br)))($i('hub')||main).append(bs);
 const on=bs.querySelector('input'),ol=bs.querySelector('ol'),msg=bs.querySelector('p');on.checked=!!S.board;
 const week=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));return d.toLocaleDateString('en-CA')};
 const CK='board_'+me.uid;
@@ -1625,7 +1629,7 @@ let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const sel=(id,label,o)=>{const s=el('select');s.id=id;s.setAttribute('aria-label',label);s.append(new Option(label,''),...o.map(([v,t])=>new Option(t,v)));return s};
 const SX=[['m','ذكر'],['f','أنثى']],RL=[['i','مسلم'],['c','مسيحي']];
 if(!me){
- const a=sel('sx','النوع',SX),b=sel('rl','الديانة',RL),ab=g('ab');ab.after(a,b);
+ const a=sel('sx','النوع',SX),b=sel('rl','الديانة',RL),ab=g('ab');g('ag').after(a,b);
  const sync=()=>{a.hidden=b.hidden=g('an').hidden};sync();new MutationObserver(sync).observe(g('an'),{attributes:true});
  document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
   if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار النوع والديانة الأول.');return}
@@ -1911,9 +1915,9 @@ function add(t,f){const b=document.createElement('button');b.type='button';b.tex
 add('تغيير نوع الحساب',async()=>{const adm=()=>document.documentElement.classList.contains('adm');
  const d=dlg('<h2>نوع حسابك</h2><small>تقدر تغيّره مرة واحدة بس.</small><label>المرحلة <select id="cs"></select></label><label><select id="cb" aria-label="الشعبة"></select></label><input id="cd" placeholder="القسم (لو ليك قسم)" maxlength="30">');
  const q=x=>d.querySelector(x),st=q('#cs'),sb=q('#cb'),dp=q('#cd'),msg=q('p'),ok=q('[data-ok]'),ref=firebase.firestore().doc('users/'+me.uid);
- const F=window.FAC||[],G={'':['تالتة ثانوي عام',['علمي علوم','علمي رياضة','أدبي']],az:['تالتة ثانوي أزهري',['أزهر علمي','أزهر أدبي']],b1:[B1,[B1]],b2:['تانية بكالوريا',B2],uni:['المرحلة الجامعية',F.map(f=>'جامعي - '+f)],life:[LIFE,[LIFE]]};
+ const F=window.FAC||[],G={pri:['المرحلة الابتدائية',PRI],prep:['المرحلة الإعدادية',PREP],'':['تالتة ثانوي عام',['علمي علوم','علمي رياضة','أدبي']],az:['تالتة ثانوي أزهري',['أزهر علمي','أزهر أدبي']],b1:[B1,[B1]],b2:['تانية بكالوريا',B2],uni:['المرحلة الجامعية',F.map(f=>'جامعي - '+f)],life:[LIFE,[LIFE]]};
  st.add(new Option('اختار المرحلة','x'));Object.entries(G).forEach(([k,v])=>st.add(new Option(v[0],k)));
- st.onchange=()=>{const l=(G[st.value]||[0,[]])[1];sb.replaceChildren();if(l.length>1)sb.add(new Option(st.value==='uni'?'اختار الكلية':st.value==='b2'?'اختار المسار':'اختار الشعبة',''));l.forEach(k=>sb.add(new Option(k.replace(/^أزهر |^تانية بكالوريا - |^جامعي - /,''),k)));sb.parentElement.hidden=l.length<2;dp.hidden=st.value!=='uni'};st.onchange();
+ st.onchange=()=>{const l=(G[st.value]||[0,[]])[1];sb.replaceChildren();if(l.length>1)sb.add(new Option(st.value==='uni'?'اختار الكلية':st.value==='b2'?'اختار المسار':st.value==='pri'||st.value==='prep'?'اختار الصف':'اختار الشعبة',''));l.forEach(k=>sb.add(new Option(k.replace(/^أزهر |^تانية بكالوريا - |^جامعي - /,''),k)));sb.parentElement.hidden=l.length<2;dp.hidden=st.value!=='uni'};st.onchange();
  let used=false;ok.disabled=true;
  try{used=!!((await ref.get()).data()||{}).brChanged;ok.disabled=used&&!adm();if(ok.disabled)msg.textContent='غيّرت نوع حسابك قبل كده.'}catch(e){msg.textContent='مفيش اتصال، اقفل وجرّب تاني.'}
  ok.onclick=async()=>{let br=sb.value;if(!br)return msg.textContent='اختار المرحلة والشعبة الأول.';
