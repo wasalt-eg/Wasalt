@@ -1687,5 +1687,46 @@ addEventListener('appinstalled',()=>{localStorage.setItem('inst','1');close()});
 if(/android/i.test(navigator.userAgent)&&/chrome/i.test(navigator.userAgent))addEventListener('load',()=>setTimeout(()=>{if(!ev&&!localStorage.getItem('inst'))show('📲 ثبّت Wasalt: دوس ⋮ فوق ثم «إضافة إلى الشاشة الرئيسية»')},4000));
 if(/iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener('load',()=>show('📲 للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»'));
 })();</script>
+<style>
+[data-ts=digital] :is(#clock,#fsT){font-family:Orbitron,monospace!important}
+[data-ts=classic] :is(#clock,#fsT){font-family:Georgia,serif!important}
+[data-ts=thin] :is(#clock,#fsT){font-family:system-ui,sans-serif!important;font-weight:100!important}
+[data-ts=outline] :is(#clock,#fsT){color:transparent!important;-webkit-text-stroke:2px var(--tc,#4fa3ff);text-shadow:none!important}
+[data-ts=neon] :is(#clock,#fsT){color:#fff!important;text-shadow:0 0 8px var(--tc,#4fa3ff),0 0 30px var(--tc,#4fa3ff)!important}
+[data-tc] #clock{color:var(--tc)}
+[data-ts=cards] #clock{background:var(--tc,#2563eb);color:#fff!important;border-radius:18px;padding:0 14px;display:inline-block;text-shadow:none!important}
+#fs{position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#fs[hidden]{display:none}
+#fsT{direction:ltr;font-size:min(27vw,62vh);font-weight:900;line-height:1.1;color:var(--tc,#fff);font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-ts=cards] #fsT{font-size:min(23vw,52vh);display:flex;gap:.06em}
+[data-ts=cards] #fsT span{background:var(--tc,#2563eb);color:#fff;border-radius:.12em;min-width:.8em;text-align:center}
+[data-ts=cards] #fsT span.c{background:none;min-width:0}
+#fsM{opacity:.6}
+#fsB{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;transition:opacity .3s}
+#fs.idle #fsB{opacity:0;pointer-events:none}
+#fsB :is(button,select){width:auto;margin:0;padding:8px 14px;border-radius:10px;border:1px solid #555;background:#1c1c1c;color:#fff;font:inherit}
+#fsH{width:100%;max-width:360px;height:14px;appearance:none;-webkit-appearance:none;border-radius:9px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#fsH::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #000}
+</style>
+<script>
+(()=>{const id=x=>document.getElementById(x),R=document.documentElement;let c={};try{c=JSON.parse(localStorage.getItem('timerLook'))||{}}catch(e){}
+const o=document.createElement('div');o.id='fs';o.hidden=true;o.dir='rtl';
+o.innerHTML='<div id="fsM"></div><div id="fsT"></div><div id="fsB"><input id="fsH" type="range" max="360" aria-label="لون الأرقام"><button id="fsW">أبيض</button><select id="fsS" aria-label="شكل الأرقام"><option value="">عادي</option><option value="digital">رقمي</option><option value="classic">كلاسيك</option><option value="thin">رفيع</option><option value="outline">مفرّغ</option><option value="neon">نيون</option><option value="cards">كروت</option></select><button id="fsG"></button><button id="fsX">خروج</button></div>';
+document.body.append(o);
+const look=()=>{R.dataset.ts=c.s||'';const on=c.h!=null;R.toggleAttribute('data-tc',on);on?R.style.setProperty('--tc',`hsl(${c.h} 90% 58%)`):R.style.removeProperty('--tc');id('fsS').value=c.s||'';id('fsH').value=c.h??210;try{localStorage.setItem('timerLook',JSON.stringify(c))}catch(e){}};
+let last,t;
+const draw=()=>{const v=id('clock').textContent;if(v!==last){last=v;id('fsT').replaceChildren(...[...v].map(x=>{const s=document.createElement('span');s.textContent=x;if(x===':')s.className='c';return s}))}id('fsM').textContent=id('mode').textContent;id('fsG').textContent=id('go').textContent};
+const wake=()=>{o.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>o.classList.add('idle'),3500)};
+const close=()=>{o.hidden=true;if(document.fullscreenElement)document.exitFullscreen()};
+const b=document.createElement('button');b.type='button';b.textContent='⛶ ملء الشاشة';id('go').parentElement.append(b);
+b.onclick=()=>{o.hidden=false;draw();wake();o.requestFullscreen?.().catch(()=>{})};
+setInterval(()=>{if(!o.hidden)draw()},200);
+o.addEventListener('pointerdown',wake);o.addEventListener('input',wake);
+id('fsH').oninput=e=>{c.h=+e.target.value;look()};id('fsW').onclick=()=>{delete c.h;look()};
+id('fsS').onchange=e=>{c.s=e.target.value;look()};
+id('fsG').onclick=()=>{id('go').click();draw()};id('fsX').onclick=close;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)o.hidden=true});
+addEventListener('hashchange',close);look()})();
+</script>
 </body>
 </html>
