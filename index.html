@@ -216,6 +216,7 @@ async function start(u,profile){const p=profile||(await db.doc('users/'+u.uid).g
  await db.doc('users/'+u.uid).update({lastSeen:now()});
  localStorage.setItem('sess',JSON.stringify({uid:u.uid,name:p.name,br:p.br}));location.hash='tasks';location.reload()}
 g('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=g('ap').value.trim(),n=g('an').value.trim(),w=g('aw').value,mail=(mode==='up'?g('ae').value:p.includes('@')?p:'').trim().toLowerCase(),m=mail||p+'@wasalt.app'; if(mode==='up'&&!p&&!mail)return say('اكتب رقم الموبايل أو الجيميل.');if((mode==='up'?!!p:!mail)&&!/^01[0-9]{9}$/.test(p))return say('اكتب رقم موبايل صح (11 رقم).');if(mail&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail))return say('راجع الجيميل.');if(mode==='up'&&!n)return say('اكتب اسمك.');if(mode==='up'&&!g('ag').value)return say('اختار محافظتك.');
+ if(mode==='up'&&n.split(/\s+/).filter(w=>/\p{L}{2}/u.test(w)).length<2)return say('اكتب اسمك كلمتين على الأقل (الاسم واسم الأب).');
  busy=true;say('ثواني…');
  try{if(mode==='up'){localStorage.setItem('gov_new',g('ag').value);const u=(await au.createUserWithEmailAndPassword(m,w)).user,pr={name:n,phone:p,br:g('ab').value,blocked:false};
    await db.doc('users/'+u.uid).set({...pr,created:now(),lastSeen:now()});await start(u,pr)}
@@ -235,6 +236,16 @@ let lastW=0;const push=async force=>{const c=localStorage.getItem(DK);if(!ready|
   if(!eq(M,L)){if(inUse())return;localStorage.setItem('bak_'+me.uid,c);localStorage.setItem(DK,JSON.stringify(M));localStorage.setItem(BK,remote);location.reload();return}
   if(!R||!eq(M,R)){if(force!==true&&document.visibilityState==='visible'&&Date.now()-lastW<120000)return;lastW=Date.now();remote=c;await db.doc('data/'+me.uid).set({s:c})}
   localStorage.setItem(BK,c)}catch(e){}};
+const two=n=>String(n||'').trim().split(/\s+/).filter(w=>/\p{L}{2}/u.test(w)).length>=2;
+function askName(u,p){if(two(p.name)||document.getElementById('nmd'))return;
+ const d=el('dialog'),i=el('input'),m=el('p'),b=el('button','حفظ الاسم');d.id='nmd';b.type='button';i.maxLength=40;i.value=p.name||'';i.setAttribute('aria-label','الاسم');
+ d.style.cssText='max-width:90%;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';
+ d.append(el('h2','عدّل اسمك'),el('p','لازم الاسم يبقى كلمتين على الأقل (الاسم واسم الأب).'),i,b,m);d.oncancel=e=>e.preventDefault();d.onclose=()=>{if(d.isConnected)d.showModal()};
+ b.onclick=async()=>{const name=i.value.trim();if(!two(name))return m.textContent='اكتب كلمتين على الأقل.';
+  b.disabled=true;m.textContent='ثواني…';
+  try{await db.doc('users/'+u.uid).update({name});localStorage.setItem('sess',JSON.stringify({uid:u.uid,name,br:p.br}));d.remove();location.reload()}
+  catch(e){b.disabled=false;m.textContent='الاسم ماتحفظش، اتأكد من النت وجرّب تاني. ('+(e.code||e.message)+')'}};
+ document.body.append(d);d.showModal()}
 function el(t,x){const e=document.createElement(t);if(x)e.textContent=x;return e}
 document.addEventListener('DOMContentLoaded',()=>{const main=document.querySelector('main'),panels=[];
  const sec=el('section');sec.innerHTML='<h2>حسابي</h2><div id="who"></div><small id="uid" dir="ltr"></small><label>اسم الأبليكيشن <input id="appn" maxlength="24"></label><div class="row"><button id="outb">تسجيل خروج</button></div>';main.append(sec);panels.push(sec);
@@ -242,7 +253,7 @@ document.addEventListener('DOMContentLoaded',()=>{const main=document.querySelec
  g('who').textContent=me.name+' - '+me.br;g('uid').textContent=me.uid;g('appn').value=localStorage.getItem('appname')||'';
  g('appn').oninput=()=>{localStorage.setItem('appname',g('appn').value.trim());keep('appname',g('appn').value.trim());title()};g('outb').onclick=async()=>{await push(true);out()};
  au.onAuthStateChanged(async u=>{if(!u||u.uid!==me.uid){localStorage.removeItem('sess');location.reload();return}
-  try{const p=(await db.doc('users/'+u.uid).get({source:'server'})).data();if(!p||p.blocked)return out();
+  try{const p=(await db.doc('users/'+u.uid).get({source:'server'})).data();if(!p||p.blocked)return out();askName(u,p);
    ready=true;db.doc('data/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache)return;remote=d.data()?.s;got=true;push()});const SD='day_'+u.uid,td=new Date().toDateString();if(localStorage.getItem(SD)!==td){await db.doc('users/'+u.uid).update({lastSeen:now()});localStorage.setItem(SD,td)}
    const box=el('dialog'),txt=el('p'),ok=el('button','تمام'),queue=[];box.id='msgd';box.style.cssText='width:min(92%,380px);border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';txt.style.whiteSpace='pre-wrap';box.append(el('h2','📩 رسالة'),txt,ok);document.body.append(box);
    let cur=null;const next=()=>{if(cur||!queue.length)return;cur=queue.shift();txt.textContent=cur.text;box.showModal()};
