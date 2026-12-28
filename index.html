@@ -1394,8 +1394,31 @@ q(own,'button').onclick=()=>{const [a,b]=own.querySelectorAll('input');if(!a.val
 const card=add('🏆 كارت إنجاز','<canvas width="600" height="600" style="width:100%;border-radius:16px"></canvas><button type="button">شارك أو نزّل</button>');
 const cv=q(card,'canvas');
 const drawCard=()=>{const c=cv.getContext('2d');let m=0;for(let i=0;i<7;i++)m+=+((S.log||{})[key(i)]||0);const done=Object.values(S.les||{}).flat().filter(x=>x.d).length;
- c.fillStyle='#0c0f0c';c.fillRect(0,0,600,600);c.strokeStyle='#8fbf60';c.lineWidth=10;c.strokeRect(20,20,560,560);c.textAlign='center';c.direction='rtl';
- [['Wasalt 🏆',120,64],[JSON.parse(localStorage.getItem('sess')).name||'',200,40],[Math.round(m/6)/10+' ساعة',330,80],['مذاكرة آخر 7 أيام',385,32],[done+' درس خلصان',480,44]].forEach(([t,y,z],i)=>{c.fillStyle=i%2?'#fff':'#e4f25a';c.font='bold '+z+'px sans-serif';c.fillText(t,300,y)})};
+ cv.width=1200;cv.height=850;c.direction='rtl';
+ const g=c.createLinearGradient(0,0,1200,850);g.addColorStop(0,'#1c1c1f');g.addColorStop(.6,'#141416');g.addColorStop(1,'#0c0c0e');c.fillStyle=g;c.fillRect(0,0,1200,850);
+ c.strokeStyle='#ffffff0d';c.lineWidth=14;for(let r=80;r<520;r+=38){c.beginPath();c.arc(0,300,r,0,7);c.stroke()}
+ c.lineWidth=1;for(let x=380;x<760;x+=44){c.beginPath();c.moveTo(x,0);c.lineTo(x,380);c.stroke()}
+ let n=7;const R=()=>(n=(n*16807)%2147483647)/2147483647;
+ const splash=(x,y,rx,ry,col,k,r)=>{c.fillStyle=col;for(let i=0;i<k;i++){const t=R()*7,d=Math.sqrt(R());c.beginPath();c.arc(x+Math.cos(t)*rx*d,y+Math.sin(t)*ry*d,1+R()*r*(1.2-d),0,7);c.fill()}};
+ splash(965,400,215,330,'#c9a22722',500,30);splash(990,450,190,300,'#c9a22744',650,34);
+ c.fillStyle='#3a2f10';c.beginPath();c.moveTo(690,850);for(let x=690;x<=1200;x+=30)c.lineTo(x,850-(x-690)*.45-R()*40);c.lineTo(1200,850);c.fill();
+ const au=c.createLinearGradient(860,0,1100,0);au.addColorStop(0,'#8a5a08');au.addColorStop(.35,'#ffe9a0');au.addColorStop(.65,'#d9a31f');au.addColorStop(1,'#8a5a08');
+ c.strokeStyle=au;c.lineWidth=20;[-1,1].forEach(d=>{c.beginPath();c.ellipse(980+d*112,335,48,66,0,0,7);c.stroke()});
+ c.fillStyle=au;c.beginPath();c.moveTo(865,250);c.lineTo(1095,250);c.bezierCurveTo(1090,420,1030,462,998,470);c.lineTo(998,545);c.lineTo(962,545);c.lineTo(962,470);c.bezierCurveTo(930,462,870,420,865,250);c.fill();
+ c.fillRect(855,235,250,22);c.fillRect(925,545,110,28);c.fillStyle='#2a2a2e';c.fillRect(895,573,170,72);c.fillStyle=au;c.fillRect(925,592,110,34);
+ c.fillStyle='#fff8';c.beginPath();for(let i=0;i<10;i++){const r=i%2?17:42,t=i*Math.PI/5;c.lineTo(980+Math.sin(t)*r,340-Math.cos(t)*r)}c.fill();
+ const F=(z,f='Cairo, sans-serif')=>c.font='900 '+z+'px '+f;
+ const T=(t,y,z,col,x=760,w=690)=>{F(z);c.textAlign='right';c.direction='rtl';c.fillStyle=col;c.fillText(t,x,y,w)};
+ const D=(t,y,z,col)=>{for(let i=9;i>0;i-=1.5)T(t,y+i,z,'#000000',760+i*.4);T(t,y,z,col)};
+ c.textAlign='left';c.direction='ltr';F(46);c.fillStyle='#e9c46a';c.fillText('Wasalt',60,85);[0,1,2].forEach(i=>c.fillRect(230+i*4,50+i*15,46-i*4,9));
+ D('شهادة تقدير',190,92,'#e9c46a');D('إنجاز وتفوق',282,66,'#f5f1e6');T('تُمنح بكل فخر إلى',355,36,'#d8d4c8');
+ F(27);const tag='بطل المذاكرة لهذا الأسبوع',tw=c.measureText(tag).width+30;c.fillStyle='#8a6d1d';c.fillRect(760-tw,378,tw,46);T(tag,411,27,'#fff',745);
+ T(JSON.parse(localStorage.getItem('sess')).name||'',515,66,'#ffffff',760);
+ T('تقديرًا لاجتهادك المتميز والتزامك المستمر',580,31,'#d8d4c8');
+ T('ذاكرت '+Math.round(m/6)/10+' ساعة في آخر ٧ أيام، وخلّصت '+done+' درس',624,28,'#d8d4c8');
+ T('ونتمنى أن يكون هذا النجاح بداية',672,27,'#b9b4a6');T('لإنجازات أعظم.',728,54,'#e9c46a');
+ c.textAlign='center';c.direction='rtl';c.fillStyle='#e9c46a';c.save();c.translate(200,765);c.rotate(-.07);c.font='italic bold 46px Aref Ruqaa, Amiri, Cairo, serif';c.fillText('منصة وصلت',0,0);c.restore();
+ c.font='bold 22px Cairo, sans-serif';c.fillText(new Date().toLocaleDateString('ar-EG'),200,810)};
 q(card,'button').onclick=()=>cv.toBlob(async b=>{const f=new File([b],'wasalt.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}const a=el('a');a.href=URL.createObjectURL(b);a.download='wasalt.png';a.click()});
 
 const tips=['اشرب مية 💧','قوم اتمشى دقيقتين 🚶','بص بعيد عن الشاشة 👀','افرد ضهرك ورقبتك 🧘'];
@@ -1527,12 +1550,12 @@ firebase.auth().onAuthStateChanged(async x=>{if(!x)return;
 if(!window.firebase||!localStorage.getItem('sess'))return;
 const mk=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
 firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbtn'))return;
- const db=firebase.firestore(),btn=mk('button','✉️'),d=mk('dialog'),body=mk('div'),close=mk('button','اقفل');let adm=false;
+ const db=firebase.firestore(),btn=mk('button'),d=mk('dialog'),body=mk('div'),close=mk('button','اقفل');let adm=false;
  try{adm=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}
- btn.id='mbtn';btn.type='button';btn.title='رسالة للمدير';btn.style.cssText='position:fixed;left:6px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px';
+ btn.textContent=adm?'📥 رسايل الطلبة':'✉️ عندك مشكلة أو اقتراح؟ ابعت رسالة';btn.id='mbtn';btn.type='button';btn.title='رسالة للمدير';btn.style.cssText='position:fixed;left:6px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;max-width:72vw;min-height:52px;border-radius:26px;padding:8px 18px;font-size:15px;font-weight:bold;line-height:1.4;box-shadow:0 4px 12px #0008';
  d.style.cssText='width:min(92%,420px);max-height:80vh;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink)';
  d.append(mk('h2',adm?'📥 رسايل الطلبة':'✉️ رسالة للمدير'),body,close);close.onclick=()=>d.close();document.body.append(btn,d);
- if(!adm){const ta=mk('textarea'),go=mk('button','ابعت'),res=mk('p');ta.rows=4;ta.maxLength=500;ta.style.width='100%';ta.placeholder='اكتب فكرتك أو مشكلتك';body.append(ta,go,res);
+ if(!adm){body.append(mk('p','ابعت رسالة لو عندك مشكلة أو اقتراح، وهتوصل للمدير باسمك ورقمك.'));const ta=mk('textarea'),go=mk('button','ابعت'),res=mk('p');ta.rows=4;ta.maxLength=500;ta.style.width='100%';ta.placeholder='اكتب فكرتك أو مشكلتك';body.append(ta,go,res);
   go.onclick=async()=>{const text=ta.value.trim();if(!text)return;go.disabled=true;res.textContent='ثواني…';
    try{const p=(await db.doc('users/'+u.uid).get()).data()||{};await db.collection('inbox').add({uid:u.uid,name:p.name||'',phone:p.phone||'',text,at:Date.now()});ta.value='';res.textContent='وصلت للمدير ✅'}catch(e){res.textContent='ماتبعتتش: '+e.code}go.disabled=false}}
  btn.onclick=async()=>{d.showModal();if(!adm)return;body.textContent='بيحمّل…';
