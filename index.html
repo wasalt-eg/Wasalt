@@ -157,9 +157,10 @@ body.adaby section.sci{display:none!important}</style><link rel="manifest" href=
 <textarea id="words" rows="8" dir="auto" placeholder="apple = تفاحة" aria-label="الكلمات، كل كلمة في سطر"></textarea>
 <div class="row"><button id="sv" class="main">احفظ المجموعة</button></div></section>
 <section><h2>🎤 سمّع</h2><select id="grp" aria-label="المجموعة"></select>
+<label>الاتجاه <select id="way"><option value="mix">منوّع</option><option value="both">الاتنين لكل كلمة</option><option value="ar">إنجليزي ← عربي</option><option value="en">عربي ← إنجليزي</option></select></label>
 <div class="row"><button id="start" class="main">ابدأ التسميع</button><button id="edit">عدّل</button><button id="del">امسح المجموعة</button></div>
-<div id="qdir"></div><div id="qw" class="big" dir="auto"></div><div id="qa" dir="auto"></div>
-<form id="qb" hidden><input id="ty" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="اكتب الإجابة" aria-label="إجابتك"><button id="ok" class="main">صحّح</button><button type="button" id="me" hidden>إجابتي صح</button></form></section>
+<div id="qdir"></div><div id="qw" class="big" dir="auto"></div><div class="row"><button type="button" id="hear" hidden>🔊 اسمع</button></div><div id="qa" dir="auto"></div>
+<form id="qb" hidden><input id="ty" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="اكتب الإجابة" aria-label="إجابتك"><button id="ok" class="main">صحّح</button><button type="button" id="mic" hidden>🎤 قولها بصوتك</button><button type="button" id="me" hidden>إجابتي صح</button></form></section>
 <section><h2>🧠 حل واشرحلي</h2><label>صوّر السؤال <input type="file" id="sq" accept="image/*"></label><textarea id="sqt" rows="3" dir="auto" placeholder="أو اكتب السؤال هنا" aria-label="السؤال"></textarea><div class="row"><button id="solve" class="main">حل</button></div><div id="sol" dir="auto" role="status" style="white-space:pre-wrap;line-height:1.9"></div><div class="row" id="solacts" hidden><button id="keep">احفظ الحل</button><button id="bad">غلطت فيه، حطه في أغلاطي</button></div></section>
 <section><h2>📕 دفتر الأغلاط</h2><ul id="miss"></ul><div class="row"><button id="drill">سمّع أغلاط الكلمات</button></div><h2>💾 حلول محفوظة</h2><div id="sols"></div></section>
 <section><h2>🎨 الألوان</h2><div class="row"><button data-skin="light">أبيض وأخضر</button><button data-skin="matrix">أسود وأخضر</button><button data-skin="gold">أسود ودهبي</button><button data-skin="orange">رمادي وبرتقالي</button></div></section>
@@ -503,7 +504,7 @@ S.words=S.words||{};
 let queue=[],total=0,right=0,sampler=null;
 const parse=t=>t.split('\n').map(l=>{const i=l.indexOf('=');return i<0?null:{en:l.slice(0,i).trim(),ar:l.slice(i+1).trim()}}).filter(x=>x&&x.en&&x.ar);
 function groups(sel){$('grp').replaceChildren(...Object.keys(S.words).map(n=>new Option(n+' ('+S.words[n].length+')',n,false,n===sel)))}
-function clearQuiz(msg){queue=[];$('qw').textContent=msg||'';$('qa').textContent=$('qdir').textContent='';$('qb').hidden=true}
+function clearQuiz(msg){queue=[];$('qw').textContent=msg||'';$('qa').textContent=$('qdir').textContent='';$('qb').hidden=$('hear').hidden=true}
 $('sv').onclick=()=>{const n=$('un').value.trim(),w=parse($('words').value);
  if(!n||!w.length){$('pm2').textContent='اكتب اسم المجموعة، وكل سطر: الإنجليزي = العربي';return}
  S.words[n]=w;save();groups(n);clearQuiz();$('pm2').textContent='اتحفظ '+w.length+' كلمة.'};
@@ -514,11 +515,16 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function ask(){const q=queue[0];
  if(!q){clearQuiz('درجتك: '+right+' من '+total+' ('+Math.round(right/total*100)+'%)');return}
  $('qdir').textContent=(q.dir?'اكتب المعنى بالعربي':'اكتب الكلمة بالإنجليزي')+'، فاضل '+queue.length;
- $('qw').textContent=q.dir?q.w.en:q.w.ar;$('qa').textContent='';$('qb').hidden=false;checked=false;$('me').hidden=true;$('ty').value='';$('ty').readOnly=false;$('ok').textContent='صحّح'}
-$('start').onclick=()=>{const w=S.words[$('grp').value];if(!w)return;
- const mix=shuffle([...w]);const flip=Math.random()<.5;
- queue=shuffle(mix.map((x,i)=>({w:x,dir:x.last===undefined?(i%2===0)===flip:!x.last,first:true})));
- queue.forEach(q=>q.w.last=q.dir);save();total=queue.length;right=0;ask()};
+ $('qw').textContent=q.dir?q.w.en:q.w.ar;$('qa').textContent='';$('qb').hidden=false;$('hear').hidden=false;checked=false;$('me').hidden=true;$('ty').value='';$('ty').readOnly=false;$('ok').textContent='صحّح'}
+function begin(list){queue=list;total=list.length;right=0;ask()}
+const pairs=(w,way)=>shuffle(w.flatMap((x,i)=>(way==='both'?[true,false]:[way==='ar'?true:way==='en'?false:x.last===undefined?i%2===0:!x.last]).map(dir=>({w:x,dir,first:true}))));
+$('start').onclick=()=>{const w=S.words[$('grp').value];if(!w)return;const l=pairs(shuffle([...w]),$('way').value);l.forEach(q=>q.w.last=q.dir);save();begin(l)};
+const speak=(t,lang)=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.85;speechSynthesis.speak(u)};
+window.speak=speak;
+window.quiz=w=>{location.hash='tasmee';setTimeout(()=>{begin(pairs(w,'both'));$('qw').scrollIntoView({block:'center'})},300)};
+$('hear').onclick=()=>{const q=queue[0];if(q)speak(q.dir?q.w.en:q.w.ar,q.dir?'en-US':'ar-EG')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('mic').hidden=false;$('mic').onclick=()=>{const q=queue[0];if(!q||checked)return;const r=new SR();r.lang=q.dir?'ar-EG':'en-US';r.onresult=e=>{$('ty').value=e.results[0][0].transcript.replace(/[.؟?!]+$/,'')};r.onerror=()=>{$('qa').textContent='مسمعتش، جرّب تاني أو اكتب.'};$('qa').textContent='';r.start()}}
 let checked=false,good=false;
 const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 $('qb').onsubmit=e=>{e.preventDefault();const q=queue[0];if(!q)return;
@@ -554,15 +560,18 @@ $('cbg').oninput=$('cac').oninput=()=>{S.mine=[$('cbg').value,$('cac').value];sk
 document.querySelectorAll('button[data-skin]').forEach(b=>b.onclick=()=>skin(b.dataset.skin));
 skin(S.skin||'light');book();
 $('grp').onchange=()=>clearQuiz();
-(async()=>{sampler=window.claude?await window.claude.use('sample'):null;if(!sampler){$('pm2').textContent='قراءة الصور مش متاحة هنا، اكتب الكلمات بإيدك.';$('ph').disabled=true}})();
-async function shrink(f){const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
-$('ph').onchange=async()=>{if(!sampler)return;const files=[...$('ph').files];
- try{for(let i=0;i<files.length;i++){$('pm2').textContent='بقرا الصورة '+(i+1)+' من '+files.length+'…';
-  const out=await sampler.json('Read the English vocabulary table in this image. Return only a JSON array of {"en":"English word","ar":"Arabic meaning"}. Copy exactly what is written; do not add words. If a meaning is missing use an empty string.',{images:[await shrink(files[i])]});
-  $('words').value+=($('words').value?'\n':'')+out.map(x=>x.en+' = '+x.ar).join('\n')}
-  $('pm2').textContent='راجع الكلمات وصلّح أي غلط، وبعدين احفظ.'}
- catch(e){$('pm2').textContent='معرفتش أقرا الصورة، صوّرها تاني أوضح أو اكتبها.'}
- $('ph').value=''};
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(2,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(b,0,0,c.width,c.height);return c}
+const loadOCR=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.append(t)});
+function lineToPair(l){const w=l.words||[],pick=(re,strip,dir)=>w.filter(x=>re.test(x.text)).sort((a,b)=>dir*(a.bbox.x0-b.bbox.x0)).map(x=>x.text.replace(strip,'')).join(' ').trim();
+ const en=pick(/[A-Za-z]{2,}|^(a|I)$/,/[^A-Za-z'’\- ()]/g,1),ar=pick(/[\u0621-\u064A]{2,}|^و$/,/[^\u0621-\u0652،]/g,-1);return en?en+' = '+ar:''}
+$('ph').onchange=async()=>{const files=[...$('ph').files];if(!files.length)return;$('ph').disabled=true;let wk;
+ try{$('pm2').textContent='بجهّز قارئ الصور (أول مرة بتاخد شوية)…';await loadOCR();wk=await Tesseract.createWorker(['eng','ara']);let found=0;
+  for(let i=0;i<files.length;i++){$('pm2').textContent='بقرا الصورة '+(i+1)+' من '+files.length+'…';
+   const {data}=await wk.recognize(await shrink(files[i])),out=(data.lines||[]).map(lineToPair).filter(Boolean);found+=out.length;
+   if(out.length)$('words').value+=($('words').value?'\n':'')+out.join('\n')}
+  $('pm2').textContent=found?'طلّعت '+found+' سطر. راجعهم وكمّل أي معنى ناقص، وبعدين احفظ.':'مالقيتش كلمات، صوّر من قريب وفي نور كويس.'}
+ catch(e){$('pm2').textContent='معرفتش أقرا الصورة، اتأكد من النت وجرّب تاني.'}
+ finally{if(wk)await wk.terminate();$('ph').value='';$('ph').disabled=false}};
 for(const [p] of [['f'],['d']])$(p+'k').addEventListener('change',e=>{if(e.target.value==='تسميع'&&$(p+'s').value==='إنجليزي')location.hash='tasmee'});
 groups();
 $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),out=$('sol');
@@ -983,7 +992,8 @@ const ls=card('🏫 دروس النهارده');
 const fill=()=>{
  const all=Object.values(S.words||{}).flat();wd.textContent='';
  if(!all.length)mk('p','ضيف كلمات في التسميع، وهيطلعلك هنا ٥ كل يوم.',wd);
- for(let i=0;i<Math.min(5,all.length);i++){const w=all[(day*5+i)%all.length],b=mk('button',w.en,wd);b.type='button';b.className='zk';b.onclick=()=>b.textContent=b.textContent===w.en?w.en+' = '+w.ar:w.en}
+ for(let i=0;i<Math.min(5,all.length);i++){const w=all[(day*5+i)%all.length],b=mk('button',w.en,wd);b.type='button';b.className='zk';b.onclick=()=>{window.speak&&speak(w.en,'en-US');b.textContent=b.textContent===w.en?w.en+' = '+w.ar:w.en}}
+  if(all.length){const five=Array.from({length:Math.min(5,all.length)},(_,i)=>all[(day*5+i)%all.length]),g=mk('button','🎤 سمّع كلمات النهارده',wd);g.type='button';g.className='main';g.onclick=()=>window.quiz&&quiz(five)}
  const did=i=>(S.log[key(i)]||0)>0||(S.days[key(i)]||[]).some(x=>x.d)||(S.q&&S.q.last===key(i));
  let n=0,i=did(0)?0:1;while(i<3650&&did(i)){n++;i++}
  st.textContent='';mk('div',n+' يوم ورا بعض',st).className='big';
