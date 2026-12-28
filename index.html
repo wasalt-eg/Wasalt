@@ -88,7 +88,8 @@ html[data-mix]:root:root:root body:not(.ramadan){background:var(--mix) fixed;min
 html[data-mix] header h1,html[data-mix] #cd>div:first-child,html[data-mix] #cd label{color:#fff;border-color:#fff}
 #today{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;padding:20px;text-align:center;z-index:20;overflow:auto}
 #today[hidden]{display:none}
-body.zen header,body.zen nav,body.zen #cd,body.zen section:not(:first-of-type){display:none}
+body.zen header,body.zen nav,body.zen #cd,body.zen #tiles,body.zen #menu,body.zen main>:not(.tm){display:none!important}
+body.zen main>.tm{display:block!important}
 </style>
 <style>#today{display:none!important}h1{letter-spacing:0!important;direction:rtl!important;font-family:Cairo,sans-serif}
 #auth{position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;padding:24px}#auth[hidden]{display:none}#auth form,#auth .box{display:grid;gap:12px;max-width:420px;margin:auto}
@@ -647,7 +648,8 @@ window.unlockColors=()=>document.documentElement.classList.add('adm');
 const FONTS={'تكنولوجي':'Orbitron','رياضي':'Bebas Neue','ملكي':'Playfair Display'};
 function font(f){S.font=f;save();document.querySelector('h1').style.fontFamily="'"+f+"',sans-serif"}
 const fr=document.createElement('div');fr.className='row';fr.append('خط العنوان:');for(const [t,f] of Object.entries(FONTS)){const b=document.createElement('button');b.textContent=t;b.onclick=()=>font(f);fr.append(b)}box.parentElement.append(fr);font(S.font||'Orbitron');
-const zen=document.createElement('button');zen.textContent='التايمر بس';zen.onclick=()=>zen.textContent=document.body.classList.toggle('zen')?'رجّع كل حاجة':'التايمر بس';$('go').parentElement.append(zen);
+const zen=document.createElement('button');zen.textContent='التايمر بس';zen.onclick=()=>zen.textContent=document.body.classList.toggle('zen')?'رجّع كل حاجة':'التايمر بس';$('go').parentElement.append(zen);$('go').closest('main>*').classList.add('tm');
+document.addEventListener('click',e=>{if(e.target.id==='mx'&&document.body.classList.contains('zen')){e.stopImmediatePropagation();zen.click()}},true);
 addEventListener('hashchange',()=>{if(document.body.classList.contains('zen'))zen.click()});
 function phases(){const n=Math.max(0,gap(key(),S.final)),a=Math.round(n*.6),b=Math.round(n*.25),f=d=>after(key(),d);
  $('phases').replaceChildren(...[['مذاكرة المنهج',0,a],['مراجعة',a,a+b],['امتحانات كاملة',a+b,n]].map(([t,x,y])=>{const li=document.createElement('li');li.textContent=t+': من '+f(x)+' لحد '+f(y)+' ('+(y-x)+' يوم)';return li}))}
@@ -1274,6 +1276,40 @@ q(rc,':scope>button').onclick=e=>{const all=Object.values(S.words||{}).flat().fi
 
 const all=()=>{tree();letter();box();race()};
 addEventListener('hashchange',all);all();
+})();
+</script>
+<style>
+#adm{--a:#e8c15a;--card:#14110a;--ink:#fff6dc;--line:#5c4a1e;background:linear-gradient(180deg,#2a210c,#0d0b06 45%)!important;color:var(--ink)!important}
+#adm .hero{text-align:center;padding:16px;border:2px solid var(--a);border-radius:20px;background:linear-gradient(135deg,#3b2e0e,#171206)}
+#adm .hero b{display:block;font-size:1.5rem;color:var(--a)}
+#adm .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:sticky;top:0;background:#14110a;padding:8px 0;z-index:2}
+#adm .tabs button.on{background:var(--a);color:#14110a;font-weight:700}
+#adm button{border-color:var(--line)}
+#adm [hidden]{display:none!important}
+#crown{position:fixed;left:12px;bottom:84px;z-index:6;width:54px;height:54px;border-radius:50%;padding:0;font-size:26px;border:2px solid #fff3c4;background:#e8c15a;box-shadow:0 4px 16px #0009}
+</style>
+<script>
+(()=>{
+const setup=dg=>{
+ const x=dg.querySelector('[data-x]');x.textContent='ادخل التطبيق ←';
+ let name='';try{name=JSON.parse(localStorage.getItem('sess')).name||''}catch(e){}
+ const hero=document.createElement('div');hero.className='hero';
+ const t=document.createElement('b'),n=document.createElement('div');t.textContent='👑 صاحب Wasalt';n.textContent='أهلاً يا '+name+'، دي غرفة التحكم بتاعتك';hero.append(t,n);
+ dg.querySelector('h2').replaceWith(hero);
+ const tabs=document.createElement('div');tabs.className='tabs';
+ let cur='home';const groups={home:[],msg:[],users:[]};
+ [...dg.children].forEach(c=>{if(c===x||c===hero)return;if(c.tagName==='H3'&&c.textContent.includes('📢'))cur='msg';if(c.matches('input[type=search]'))cur='users';groups[cur].push(c)});
+ const show=k=>{for(const [g,l] of Object.entries(groups))l.forEach(c=>c.hidden=g!==k);[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+ [['home','📊 الأرقام'],['msg','📢 الرسايل'],['users','👥 الطلبة']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=l;b.onclick=()=>show(k);tabs.append(b)});
+ hero.after(tabs);show('home');
+ dg.querySelector('.ls').addEventListener('click',e=>{if(e.target.textContent.includes('✉️')&&!dg.querySelector('textarea').value.trim())show('msg')},true);
+ const open=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('افتح لوحة المدير'));
+ const crown=document.createElement('button');crown.id='crown';crown.type='button';crown.textContent='👑';crown.setAttribute('aria-label','لوحة المدير');
+ crown.onclick=()=>{open.click();show('home')};document.body.append(crown);
+ if(!sessionStorage.getItem('owner')){sessionStorage.setItem('owner','1');crown.click()}
+};
+const look=()=>{const dg=document.getElementById('adm');if(!dg||!dg.querySelector('.ls'))return false;setup(dg);return true};
+if(!look()){const o=new MutationObserver(()=>{if(look())o.disconnect()});o.observe(document.body,{childList:true})}
 })();
 </script>
 </body>
