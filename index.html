@@ -179,7 +179,7 @@ body.adaby section.sci{display:none!important}</style><link rel="preconnect" hre
 <div id="auth" hidden><form id="af" onsubmit="event.preventDefault();document.getElementById('am').textContent='الدخول ماحمّلش: '+(window.ERR||'حدّث الصفحة')"><h2 id="at"></h2>
 <input id="an" placeholder="اسمك" aria-label="اسمك" maxlength="40"><input id="ap" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم التليفون" required>
 <input id="ae" type="email" dir="ltr" placeholder="الجيميل (اختياري، عشان لو نسيت الباسورد)" aria-label="الجيميل"> <input id="aw" type="password" placeholder="الباسورد (6 على الأقل)" aria-label="الباسورد" minlength="6" required>
-<select id="ay" aria-label="نوع التعليم"><option value="">تالتة ثانوي عام</option><option value="az">تالتة ثانوي أزهري</option><option value="uni">المرحلة الجامعية</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
+<select id="ay" aria-label="المرحلة"><option value="x" selected disabled>اختار المرحلة</option><option value="">تالتة ثانوي عام</option><option value="az">تالتة ثانوي أزهري</option><option value="b1">أولى بكالوريا</option><option value="b2">تانية بكالوريا</option><option value="life">حياتي المهنية والشخصية</option><option value="uni">المرحلة الجامعية</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
 <select id="ag" aria-label="المحافظة"><option value="">اختار محافظتك</option><option value="Cairo">القاهرة</option><option value="Giza">الجيزة</option><option value="Alexandria">الإسكندرية</option><option value="Banha">القليوبية</option><option value="Mansoura">الدقهلية</option><option value="Zagazig">الشرقية</option><option value="Tanta">الغربية</option><option value="Shibin El Kom">المنوفية</option><option value="Damanhur">البحيرة</option><option value="Kafr El Sheikh">كفر الشيخ</option><option value="Damietta">دمياط</option><option value="Port Said">بورسعيد</option><option value="Ismailia">الإسماعيلية</option><option value="Suez">السويس</option><option value="Faiyum">الفيوم</option><option value="Beni Suef">بني سويف</option><option value="Minya">المنيا</option><option value="Asyut">أسيوط</option><option value="Sohag">سوهاج</option><option value="Qena">قنا</option><option value="Luxor">الأقصر</option><option value="Aswan">أسوان</option><option value="Hurghada">البحر الأحمر</option><option value="Kharga">الوادي الجديد</option><option value="Marsa Matruh">مطروح</option><option value="Arish">شمال سيناء</option><option value="El Tor">جنوب سيناء</option></select>
 <span id="note"></span>
 <div id="am" role="status"></div><button class="main" id="ago"></button><button type="button" id="asw"></button></form></div>
@@ -192,6 +192,10 @@ const BR={'علمي علوم':['عربي','إنجليزي','كيمياء','أح�
 const AZ=['قرآن','حديث','فقه','توحيد','تفسير','نحو','صرف','بلاغة','أدب ونصوص'];
 BR['أزهر علمي']=[...AZ,'إنجليزي','فيزيا','كيمياء','أحياء','رياضة بحتة','رياضة تطبيقية'];
 BR['أزهر أدبي']=[...AZ,'إنشاء','إنجليزي','تاريخ','جغرافيا','إحصاء'];
+const LIFE='حياتي المهنية والشخصية',B1='أولى بكالوريا',B2=[];
+BR[B1]=['عربي','إنجليزي','رياضيات','تاريخ','علوم متكاملة','فلسفة ومنطق','دين','لغة تانية','برمجة'];
+[['الطب وعلوم الحياة','فيزيا','رياضيات'],['الهندسة وعلوم الحاسب','كيمياء','برمجة وذكاء اصطناعي'],['الأعمال','محاسبة','إدارة أعمال'],['الآداب والفنون','علم نفس','لغة تانية']].forEach(([t,...x])=>x.forEach(m=>{const k='تانية بكالوريا - '+t+' ('+m+')';B2.push(k);BR[k]=['عربي','إنجليزي','تاريخ',m,'دين','ثقافة مالية']}));
+BR[LIFE]=['شغل','تعلم','رياضة','عبادة','عيلة','صحة'];
 let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const DK=me?'desk_'+me.uid:'desk_guest';
 // بيانات لازم تمشي مع الحساب مش مع الموبايل
@@ -204,11 +208,11 @@ document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text
 (()=>{const g=i=>document.getElementById(i),say=t=>g('am').textContent=t;
 const title=()=>{const t=localStorage.getItem('appname')||'Wasalt';document.querySelector('h1').textContent=t;document.title=t};title();
 let mode='in',busy=false;
-function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('ae').hidden=!up;g('ap').type=up?'tel':'text';g('ap').required=!up;g('ap').placeholder=up?'رقم التليفون (أو سيبه واكتب الجيميل)':'رقم التليفون أو الجيميل';g('ae').placeholder='الجيميل';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
-g('ay').onchange=()=>{const z=g('ay').value==='az';g('ab').innerHTML=(z?['علمي','أدبي']:['علمي علوم','علمي رياضة','أدبي']).map(v=>'<option value="'+(z?'أزهر ':'')+v+'">'+v+'</option>').join('')};g('ay').onchange();
+function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('ae').hidden=!up;g('ap').type=up?'tel':'text';g('ap').required=!up;g('ap').placeholder=up?'رقم التليفون':'رقم التليفون أو الجيميل';g('ae').placeholder='الجيميل (اختياري، لو نسيت الباسورد)';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
+g('ay').onchange=()=>{const v=g('ay').value,z=v==='az',l=v==='b1'?[B1]:v==='b2'?B2:v==='life'?[LIFE]:z?['أزهر علمي','أزهر أدبي']:v==='x'?[]:['علمي علوم','علمي رياضة','أدبي'];g('ab').innerHTML=(l.length>1?'<option value="" selected disabled>'+(v==='b2'?'اختار المسار':'اختار الشعبة')+'</option>':'')+l.map(k=>'<option value="'+k+'">'+k.replace(/^أزهر |^تانية بكالوريا - /,'')+'</option>').join('')};g('ay').onchange();
 g('asw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
 if(!me){draw();g('auth').hidden=false}else if(!location.hash)location.hash='tasks';
-if(me&&/أدبي|^جامعي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
+if(me&&/أدبي|^جامعي|الأعمال|الآداب|^حياتي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
 if(!window.firebase){say('مفيش اتصال بالنت، افتح تاني.');g('af').onsubmit=e=>e.preventDefault();return}
 firebase.initializeApp({apiKey:"AIzaSyD9UkE6ENc2gMMmAJcAR_4VJK5-OV67slw",authDomain:"wasalt-54c4f.firebaseapp.com",projectId:"wasalt-54c4f",appId:"1:994771896813:web:1125ede9eaf446b7797fe4"});
 const au=firebase.auth(),db=firebase.firestore(),now=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -220,8 +224,9 @@ async function start(u,profile){const dq=retry(()=>db.doc('data/'+u.uid).get());
  const d=(await dq).data();if(d){localStorage.setItem('desk_'+u.uid,d.s);localStorage.setItem('base_'+u.uid,d.s)}
  db.doc('users/'+u.uid).update({lastSeen:now()}).catch(()=>{});
  localStorage.setItem('sess',JSON.stringify({uid:u.uid,name:p.name,br:p.br}));location.hash='tasks';location.reload()}
-g('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=g('ap').value.trim(),n=g('an').value.trim(),w=g('aw').value,mail=(mode==='up'?g('ae').value:p.includes('@')?p:'').trim().toLowerCase(),m=mail||p+'@wasalt.app'; if(mode==='up'&&!p&&!mail)return say('اكتب رقم الموبايل أو الجيميل.');if((mode==='up'?!!p:!mail)&&!/^01[0-9]{9}$/.test(p))return say('اكتب رقم موبايل صح (11 رقم).');if(mail&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail))return say('راجع الجيميل.');if(mode==='up'&&!n)return say('اكتب اسمك.');if(mode==='up'&&!g('ag').value)return say('اختار محافظتك.');
- if(mode==='up'&&n.split(/\s+/).filter(w=>/\p{L}{2}/u.test(w)).length<2)return say('اكتب اسمك كلمتين على الأقل (الاسم واسم الأب).');
+g('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=g('ap').value.trim(),n=g('an').value.trim(),w=g('aw').value,mail=(mode==='up'?g('ae').value:p.includes('@')?p:'').trim().toLowerCase(),m=mail||p+'@wasalt.app'; if(mode==='up'&&!p)return say('اكتب رقم الموبايل.');if((mode==='up'?!!p:!mail)&&!/^01[0-9]{9}$/.test(p))return say('اكتب رقم موبايل صح (11 رقم).');if(mail&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail))return say('راجع الجيميل.');if(mode==='up'&&!n)return say('اكتب اسمك.');if(mode==='up'&&!g('ag').value)return say('اختار محافظتك.');
+ if(mode==='up'&&(g('ay').value==='x'||!g('ab').value))return say('اختار المرحلة والشعبة الأول.');
+  if(mode==='up'&&n.split(/\s+/).filter(w=>/\p{L}{2}/u.test(w)).length<2)return say('اكتب اسمك كلمتين على الأقل (الاسم واسم الأب).');
  busy=true;say('ثواني…');
  try{if(mode==='up'){localStorage.setItem('gov_new',g('ag').value);const u=(await au.createUserWithEmailAndPassword(m,w)).user,pr={name:n,phone:p,br:g('ab').value,blocked:false};
    await db.doc('users/'+u.uid).set({...pr,created:now(),lastSeen:now()});await start(u,pr)}
@@ -1617,12 +1622,12 @@ firebase.auth().onAuthStateChanged(async u=>{if(!u||!u.email||u.email.endsWith('
 const g=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const sel=(id,label,o)=>{const s=el('select');s.id=id;s.setAttribute('aria-label',label);s.append(new Option(label,''),...o.map(([v,t])=>new Option(t,v)));return s};
-const SX=[['m','طالب'],['f','طالبة']],RL=[['i','مسلم'],['c','مسيحي']];
+const SX=[['m','ذكر'],['f','أنثى']],RL=[['i','مسلم'],['c','مسيحي']];
 if(!me){
- const a=sel('sx','طالب ولا طالبة؟',SX),b=sel('rl','الديانة',RL),ab=g('ab');ab.after(a,b);
+ const a=sel('sx','النوع',SX),b=sel('rl','الديانة',RL),ab=g('ab');ab.after(a,b);
  const sync=()=>{a.hidden=b.hidden=g('an').hidden};sync();new MutationObserver(sync).observe(g('an'),{attributes:true});
  document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
-  if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار طالب/طالبة والديانة الأول.');return}
+  if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار النوع والديانة الأول.');return}
   localStorage.setItem('new_prof',JSON.stringify({sx:a.value,rl:b.value,p:(document.querySelector('input[type=tel]')||{}).value||''}))},true);
  const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم وقتك ومذاكرتك كطالب، وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><button type="button">🔗 ابعت المنصة لصاحبك</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
  const [up,inn,shr]=l.querySelectorAll('button');
@@ -1645,7 +1650,7 @@ addEventListener('load',()=>{
  const fresh=n&&(!n.p||n.p===me.phone);if(fresh){S.sx=n.sx;S.rl=n.rl;save()}localStorage.removeItem('new_prof');
  const card=el('div','', 'hc');card.id='me';card.append(el('h3','👤 بياناتي'));
  [['الاسم',me.name],['الموبايل',me.phone],['الشعبة',me.br]].forEach(([k,v])=>{if(v)card.append(el('p',k+': '+v))});
- const a=sel('msx','طالب ولا طالبة؟',SX),b=sel('mrl','الديانة',RL);
+ const a=sel('msx','النوع',SX),b=sel('mrl','الديانة',RL);
  const fill=()=>{a.value=S.sx||'';b.value=S.rl||''};fill();
  a.onchange=()=>{S.sx=a.value;save()};b.onchange=()=>{S.rl=b.value;save();apply()};
  card.append(a,b);const share=el('button','🔗 شارك المنصة');share.type='button';
@@ -1657,7 +1662,7 @@ addEventListener('load',()=>{
  const tour=i=>{const T=[['✅ المهام','اكتب اللي وراك النهارده، وعلّم على كل حاجة تخلصها.'],['⏱️ التايمر','شغّل التايمر وانت بتذاكر، ووقتك بيتحسب في تقدمك.'],['📚 الأقسام','من قايمة الأقسام هتوصل لباقي أدوات المذاكرة والمتابعة.']];
    pop(T[i][0],[el('p',T[i][1]),el('small',(i+1)+' من 3')],i<2?'التالي':'تمام',()=>{if(i<2)tour(i+1);return true})};
 if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان. هنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر المذاكرة\n📚 أقسام تساعدك تذاكر وتتابع نفسك\n\n'+(S.sx==='f'?'ابدئي':'ابدأ')+' بحاجة صغيرة النهارده 💚')],'يلا نبدأ',()=>{tour(0);return true});
- else setTimeout(()=>{if(S.sx&&S.rl){fill();return}const x=sel('qx','طالب ولا طالبة؟',SX),y=sel('qr','الديانة',RL);
+ else setTimeout(()=>{if(S.sx&&S.rl){fill();return}const x=sel('qx','النوع',SX),y=sel('qr','الديانة',RL);
   pop('سؤالين مرة واحدة',[x,y],'حفظ',()=>{if(!x.value||!y.value)return false;S.sx=x.value;S.rl=y.value;save();fill();apply();return true})},5000);
  apply();setInterval(apply,1500)});
 })();
@@ -1894,5 +1899,37 @@ h.append(tg,rows,btn('احسب',()=>{P.goal=+tg.value;save();ans.textContent='';
 
 setInterval(()=>{rlist();map()},1000);rlist();map();
 })()},150));</script>
+<style>body.life #tdays,body.life #phases,body.life #cdv{display:none!important}
+.wd{width:min(92vw,420px);border:2px solid var(--a);border-radius:20px;background:var(--card);color:var(--ink)}.wd label{display:block;margin:8px 0}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+if(!me)return;const out=document.getElementById('outb');if(!out)return;
+const isLife=me.br===LIFE;document.body.classList.toggle('life',isLife);
+function dlg(html){const d=document.createElement('dialog');d.className='wd';d.innerHTML=html+'<p></p><div class="row"><button type="button" data-ok>حفظ</button><button type="button" data-no>إلغاء</button></div>';d.querySelector('[data-no]').onclick=()=>d.remove();document.body.append(d);d.showModal();return d}
+function add(t,f){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;out.before(b)}
+add('تغيير نوع الحساب',()=>{const d=dlg('<h2>نوع حسابك</h2><select aria-label="نوع الحساب"></select>'),sel=d.querySelector('select'),msg=d.querySelector('p');
+ Object.keys(BR).concat('جامعي').forEach(k=>sel.add(new Option(/^(علمي|أدبي)/.test(k)?'تالتة ثانوي: '+k:k,k)));if(!BR[me.br])sel.add(new Option(me.br,me.br));sel.value=me.br;
+ d.querySelector('[data-ok]').onclick=async()=>{const br=sel.value;msg.textContent='ثواني…';
+  try{await firebase.firestore().doc('users/'+me.uid).update({br});localStorage.setItem('sess',JSON.stringify({...me,br}));location.reload()}
+  catch(e){msg.textContent='التغيير ماتحفظش، اتأكد من النت وجرّب تاني. ('+(e.code||e.message)+')'}}});
+function plan(){const d=dlg('<h2>نظّم يومك</h2><label>بتصحى <input type="time" id="lw" value="07:00"></label><label>بتنام <input type="time" id="ls2" value="23:00"></label><label>الشغل من <input type="time" id="la" value="09:00"></label><label>لحد <input type="time" id="lb" value="17:00"></label><label>يوم الإجازة <select id="lo"><option value="5">الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option></select></label><label>أهدافك (افصل بفاصلة) <input id="lg" value="رياضة، تعلم مهارة، وقت للعيلة، ورد القرآن"></label>');
+ const v=id=>d.querySelector('#'+id).value,min=t=>+t.slice(0,2)*60+ +t.slice(3),hm=m=>t12(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+ if(S.life)for(const k in S.life)d.querySelector('#'+k).value=S.life[k];
+ d.querySelector('[data-ok]').onclick=()=>{const c={};['lw','ls2','la','lb','lo','lg'].forEach(k=>c[k]=v(k));
+  if(Object.values(c).slice(0,4).some(x=>!x))return d.querySelector('p').textContent='كمّل كل المواعيد.';
+  const w=min(c.lw),after=x=>{const m=min(x);return m<w?m+1440:m},end=after(c.ls2),goals=c.lg.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+  for(let n=0;n<30;n++){const day=new Date();day.setDate(day.getDate()+n);const k=day.toLocaleDateString('en-CA'),list=(S.days[k]||[]).filter(x=>!x.life||x.d),off=day.getDay()===+c.lo;
+   const put=(a,t,sub)=>{const text=hm(a)+' | '+t;if(!list.some(x=>x.t===text))list.push({t:text,s:sub||'صحة',d:false,life:1})};
+   put(w,'صحيان وفطار وترتيب اليوم');let at=w+60;
+   if(!off){put(after(c.la),'الشغل لحد '+hm(after(c.lb)),'شغل');at=after(c.lb)+60}
+   goals.forEach(g=>{if(at+45<=end-30){put(at,g,/رياض|جيم/.test(g)?'رياضة':/قرآن|صلا|ورد/.test(g)?'عبادة':/عيل|أسر|أهل/.test(g)?'عيلة':'تعلم');at+=60}});
+   put(end-30,'مراجعة يومك وتجهيز بكرة');S.days[k]=list}
+  S.life=c;save();refresh();d.remove();location.hash='tasks'}}
+if(isLife){add('نظّم يومي',plan);if(!S.life)setTimeout(plan,800)}
+});
+</script>
+<script>
+(()=>{const y=document.getElementById('ay'),b=document.getElementById('ab'),f=()=>b.style.display=['x','b1','life'].includes(y.value)?'none':'';y.addEventListener('change',f);f()})();
+</script>
 </body>
 </html>
