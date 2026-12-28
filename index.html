@@ -1176,5 +1176,24 @@ say('بعتنا لينك تأكيد على '+m+' (بص في الـ Spam كمان
 catch(e){say(/password|credential/.test(e.code)?'الباسورد غلط.':e.code==='auth/email-already-in-use'?'الجيميل ده مستخدم في حساب تاني.':'ماتربطش: '+(e.code||e.message))}
 b.disabled=false}})();
 </script>
+<style>#bar button{min-width:0;font-size:.75rem}#plats{width:min(92vw,440px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:16px}#plats input{display:block;width:100%;box-sizing:border-box;margin:8px 0}#plats li{display:flex;gap:8px;margin:8px 0}#plats a{flex:1;color:var(--a);padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center}#plats ul{padding:0;list-style:none}</style>
+<script>
+(()=>{
+const bar=document.getElementById('bar');if(!bar)return;
+const d=document.createElement('dialog');d.id='plats';
+d.innerHTML='<h2>منصاتك التانية</h2><ul></ul><input id="pln" placeholder="اسم المنصة" maxlength="30"><input id="plu" placeholder="الصق لينك المنصة" dir="ltr" inputmode="url"><p id="plm" role="status"></p><button type="button" id="pla" class="main">ضيف</button> <button type="button" id="plx">اقفل</button>';
+document.body.append(d);
+const $=s=>d.querySelector(s);
+let L=[];try{L=JSON.parse(localStorage.getItem('plats'))||[]}catch(e){}
+const F=[['بسطتهالك','2KojKu7QTVsbzsaHw'],['Khaled Sakr','LccwUeO2EMyef54BD'],['مستر محمد عبدالمعبود','VjHoyQ8aySrkH7IVx'],['انجلشاوي','yh3Bzi2VBoqraZeEc'],['أحمد الجوهري','dY0S7rGYVwCJwTY58'],['جيو ماجد إمام','qDPEgih6lwHBko9W1'],['MAG Academy','JetSlgPL3VMNfJbwU']];
+const save=()=>localStorage.setItem('plats',JSON.stringify(L));
+const draw=()=>{const u=$('ul');u.textContent='';F.forEach(([n,k])=>{const li=document.createElement('li'),a=document.createElement('a');a.href='https://share.google/'+k;a.target='_blank';a.rel='noopener';a.textContent=n;li.append(a);u.append(li)});L.forEach((p,i)=>{const li=document.createElement('li'),a=document.createElement('a'),x=document.createElement('button');a.href=p.u;a.target='_blank';a.rel='noopener';a.textContent=p.n;x.type='button';x.textContent='✕';x.setAttribute('aria-label','امسح');x.onclick=()=>{L.splice(i,1);save();draw()};li.append(a,x);u.append(li)})};
+$('#pla').onclick=()=>{const n=$('#pln').value.trim();let v=$('#plu').value.trim(),u;if(v&&!/^[a-z]+:/i.test(v))v='https://'+v;try{u=new URL(v)}catch(e){}
+ if(!n||!u||u.protocol!=='https:'){$('#plm').textContent='اكتب الاسم ولينك صح.';return}
+ L.push({n,u:u.href});save();draw();$('#pln').value=$('#plu').value=$('#plm').textContent=''};
+$('#plx').onclick=()=>d.close();
+const b=document.createElement('button');b.type='button';b.textContent='منصاتك';b.onclick=()=>{draw();d.showModal()};bar.append(b);
+})();
+</script>
 </body>
 </html>
