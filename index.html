@@ -1015,7 +1015,7 @@ const NM={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'الم�
 const left=()=>{if(!T)return;const d=new Date(),now=d.getHours()*60+d.getMinutes(),mins=k=>{const [h,m]=T[k].split(':');return h*60+ +m};
  const k=Object.keys(NM).find(x=>mins(x)>now)||'Fajr',x=(mins(k)-now+1440)%1440;next.textContent='الجاية: '+NM[k]+' بعد '+Math.floor(x/60)+' س و'+(x%60)+' د'};
 const pray=()=>{T=null;next.textContent='';times.textContent='بيحمّل…';
- json('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city.value.trim())+'&country=Egypt&method=5').then(d=>{T=d.timings;times.textContent='';for(const k in NM)mk('div',NM[k]+': '+t12(T[k]),times);left()}).catch(()=>times.textContent='ماتحمّلتش، اتأكد من النت واسم المدينة.')};
+ json('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city.value.trim())+'&country='+encodeURIComponent(S.country||'Egypt')+'&method=5').then(d=>{T={...d.timings,...S.pt};times.textContent='';for(const k in NM)mk('div',NM[k]+': '+t12(T[k]),times);left()}).catch(()=>times.textContent='ماتحمّلتش، اتأكد من النت واسم المدينة.')};
 city.onchange=()=>{localStorage.setItem('city',city.value);S.city=city.value;save();pray()};pray();setInterval(left,30000);
 
 const zk=card('🌤️ أذكار الصباح'); let zkAt; const zkDraw=()=>{const h=new Date().getHours(),am=h>=4&&h<15; if(zkAt===key()+am)return; zkAt=key()+am; zk.querySelectorAll('button.zk').forEach(b=>b.remove()); zk.previousElementSibling.textContent=am?'🌤️ أذكار الصباح':'🌙 أذكار المساء'; S.zk=S.zk&&S.zk.d===zkAt?S.zk:{d:zkAt,n:[]};
@@ -1100,13 +1100,13 @@ const subs=[...$i('ls').options].map(o=>'<option>'+o.textContent+'</option>').jo
 // تنبيه الصلاة (والمنصة مفتوحة)
 const N={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
 let T,tk='';
-const check=async()=>{try{if(S.noAdhan)return;const city=S.city||localStorage.getItem('city')||'Cairo',k=city+key();
- if(k!==tk){const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Egypt&method=5');T=(await r.json()).data.timings;tk=k}
+const check=async()=>{try{if(S.noAdhan)return;const city=S.city||localStorage.getItem('city')||'Cairo',k=city+key()+JSON.stringify([S.pt,S.country]);
+ if(k!==tk){const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(S.country||'Egypt')+'&method=5');T={...(await r.json()).data.timings,...S.pt};tk=k}
  const d=new Date(),m=d.getHours()*60+d.getMinutes();
  for(const p in N){const [h,n]=T[p].split(':').map(Number),diff=m-(h*60+parseInt(n)),id=key()+p;
   if(diff<0||diff>4||localStorage.getItem('adhan')===id)continue;localStorage.setItem('adhan',id);
   try{if(end)$i('go').click()}catch(e){}
-  try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+1.2)}catch(e){}
+  new Audio('adhan.mp3').play().catch(()=>{try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();for(let i=1;i<14;i++)g.gain.setValueAtTime(i%2?0:.3,a.currentTime+i*.6);o.stop(a.currentTime+8)}catch(e){}});
   if(navigator.vibrate)navigator.vibrate([400,200,400]);
   const x=el('dialog'),ok=el('button','تمام');x.style.cssText='border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';
   ok.onclick=()=>x.remove();x.append(el('h2','🕌 حان وقت صلاة '+N[p]),el('p','قوم صلي وارجع كمّل.'),ok);document.body.append(x);x.showModal()}
@@ -1242,7 +1242,7 @@ const main=document.querySelector('main');
 const add=(h,html)=>{const s=document.createElement('section');s.className='xs';s.innerHTML='<h2>'+h+'</h2>'+html;main.append(s);return s};
 const q=(s,x)=>s.querySelector(x);
 
-const TREES=[['lemon','ليمون',0,'🍋','round','#4f8f3a','#ffd83b'],['palm','نخلة',100,'🌴','palm','#3f9b52','#b5651d'],['pine','صنوبر',250,'🌲','pine','#2e7d5b','#9be0c0'],['cherry','كرز ياباني',450,'🌸','round','#f29ac0','#fff'],['jacaranda','جاكرندا',700,'💜','wide','#8e6fd1','#d9c8ff'],['gold','الشجرة الدهبي',1200,'👑','round','#d9a522','#fff3b0']];
+const TREES=[['lemon','ليمون',0,'🍋','round','#4f8f3a','#ffd83b'],['palm','نخلة',100,'🌴','palm','#3f9b52','#b5651d'],['pine','صنوبر',250,'🌲','pine','#2e7d5b','#9be0c0'],['cherry','كرز ياباني',450,'🌸','round','#f29ac0','#fff'],['jacaranda','جاكرندا',700,'💜','wide','#8e6fd1','#d9c8ff'],['gold','الشجرة الدهبي',1200,'👑','round','#d9a522','#fff3b0'],['olive','زيتون',150,'🫒','wide','#7d8f4e','#3d4a1f'],['orange','برتقال',200,'🍊','round','#2f7d32','#ff9818'],['apple','تفاح',350,'🍎','round','#4c9a2a','#e23b3b'],['mango','مانجا',550,'🥭','wide','#1f6f43','#ffb327'],['ice','شجرة التلج',900,'❄️','pine','#7fc8e8','#ffffff'],['galaxy','شجرة المجرة',1600,'🌌','wide','#3b2a7a','#7df9ff']];TREES.sort((a,b)=>a[2]-b[2]);
 const STG=[[0,'بذرة'],[1,'شتلة'],[5,'صغيرة'],[15,'كبيرة'],[30,'مثمرة 🎉']];
 const stage=h=>STG.reduce((a,x,i)=>h>=x[0]?i:a,0);
 const art=(t,h,dry)=>{const n=stage(h),[, , , ,shape,c0,f0]=t,c=dry?'#9a8456':c0,f=dry?'#6b5a3a':f0,k=[0,.4,.6,.82,1][n];
@@ -1266,7 +1266,7 @@ const tree=()=>{const total=Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/
  q(tr,'progress').value=next?(h-STG[n][0])/(next[0]-STG[n][0]):1;money.textContent='رصيدك: '+bal+' نقطة';
  const shop=q(tr,'#shop');shop.textContent='';
  for(const x of TREES){const own=x[0] in F.own,b=document.createElement('button');b.type='button';b.style.cssText='margin:0;white-space:pre-line;border-radius:14px'+(x[0]===F.sel?';outline:3px solid var(--a)':'');
-  b.textContent=x[3]+' '+x[1]+'\n'+(x[0]===F.sel?'بتكبر دلوقتي':own?'ازرعها':'🔒 '+x[2]+' نقطة');b.disabled=!own&&bal<x[2];
+  b.innerHTML=art(x,30,false);b.append(x[3]+' '+x[1]+'\n'+(x[0]===F.sel?'بتكبر دلوقتي':own?'ازرعها':'🔒 '+x[2]+' نقطة'));b.disabled=!own&&bal<x[2];
   b.onclick=()=>{if(!own){if(!confirm('تفتح '+x[1]+' بـ '+x[2]+' نقطة؟'))return;F.spent+=x[2];F.own[x[0]]=0}F.sel=x[0];save();tree()};shop.append(b)}
  q(tr,'#forest').textContent=TREES.filter(x=>F.own[x[0]]>=30).map(x=>x[3]).join(' ')||'لما شجرة توصل ٣٠ ساعة هتتنقل هنا.'};
 setInterval(tree,3000);
@@ -1470,5 +1470,47 @@ button#me[aria-label="حسابي"]{display:none!important}
 #mypic{width:40px!important;height:40px!important;left:6px!important}
 #crown{position:absolute!important;top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50px!important;width:40px!important;height:40px!important;min-height:0;margin:0;font-size:20px!important}
 body.one #crown{display:none}</style>
+<style>#credit{background:linear-gradient(90deg,#ff8a00,#e52e71,#7b2ff7)!important;color:#fff!important}</style>
+<script>
+(()=>{
+const note='المدير بيشوف إنت متصل ولا لأ وآخر مرة فتحت Wasalt.';
+const af=document.getElementById('af');if(af){const p=document.createElement('p');p.textContent=note;af.append(p)}
+let u=null;try{u=JSON.parse(localStorage.getItem('sess'))}catch(e){}
+if(!u)return;
+const main=document.querySelector('main'),el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+const add=(h,html)=>{const s=el('section');s.className='xs';s.innerHTML='<h2>'+h+'</h2>'+html;main.append(s);return s};
+// الترجمة
+const L=[['auto','اكتشف اللغة'],['ar','عربي'],['en','إنجليزي'],['fr','فرنساوي'],['de','ألماني'],['it','إيطالي'],['es','إسباني']];
+const tr=add('🌐 الترجمة','<select></select> <button type="button">⇄</button> <select></select><textarea rows="4" maxlength="1500" style="width:100%" placeholder="اكتب اللي عايز تترجمه"></textarea><button type="button" class="main">ترجم</button>');
+const [a,b]=tr.querySelectorAll('select'),[sw,go]=tr.querySelectorAll('button');
+L.forEach(([v,t],i)=>{a.add(new Option(t,v));if(i)b.add(new Option(t,v))});a.value='en';b.value='ar';
+sw.onclick=()=>{const x=a.value;a.value=b.value;b.value=x==='auto'?'en':x};
+go.onclick=()=>{const t=tr.querySelector('textarea').value.trim();if(t)window.open('https://translate.google.com/?op=translate&sl='+a.value+'&tl='+b.value+'&text='+encodeURIComponent(t),'_blank')};
+// مواعيد الصلاة
+const N={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+const pr=add('🕌 ظبط مواعيد الصلاة','<label>البلد (بالإنجليزي) <input class="co"></label><label>المدينة <input class="ci"></label><p>سيب الخانة فاضية لو عايز الميعاد التلقائي.</p><div></div><button type="button" class="main">احفظ</button>');
+const box=pr.querySelector('div'),co=pr.querySelector('.co'),ci=pr.querySelector('.ci');
+S.pt=S.pt||{};co.value=S.country||'Egypt';ci.value=S.city||localStorage.getItem('city')||'Cairo';
+for(const k in N){const l=el('label',N[k]+' '),i=el('input');i.type='time';i.dataset.k=k;i.value=S.pt[k]||'';l.style.display='block';l.append(i);box.append(l)}
+pr.querySelector('button').onclick=()=>{S.pt={};box.querySelectorAll('input').forEach(i=>{if(i.value)S.pt[i.dataset.k]=i.value});S.country=co.value.trim()||'Egypt';S.city=ci.value.trim()||'Cairo';localStorage.setItem('city',S.city);save();setTimeout(()=>location.reload(),1500)};
+const az=el('button');az.type='button';az.className='main';const azt=()=>az.textContent=S.noAdhan?'🔕 الأذان مقفول، دوس تشغّله':'🔔 الأذان شغال، دوس تقفله';
+az.onclick=()=>{S.noAdhan=!S.noAdhan;save();azt()};azt();addEventListener('hashchange',azt);pr.querySelector('h2').after(az);
+// أزرار في الرئيسية
+addEventListener('load',()=>setTimeout(()=>{const tiles=document.getElementById('tiles');if(!tiles)return;
+ for(const n of ['🌐 الترجمة','🕌 ظبط مواعيد الصلاة']){const t=el('button',n);t.type='button';t.onclick=()=>{document.querySelectorAll('div#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes(n.slice(3)));if(m)m.click()};tiles.append(t)}},400));
+if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
+if(!localStorage.getItem('seenNote')){alert(note);localStorage.setItem('seenNote','1')}
+const db=firebase.firestore();
+firebase.auth().onAuthStateChanged(async x=>{if(!x)return;
+ const beat=()=>{if(!document.hidden)db.doc('users/'+x.uid).update({lastSeen:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})};
+ beat();setInterval(beat,60000);document.addEventListener('visibilitychange',beat);
+ try{if(!(await db.doc('admins/'+x.uid).get()).exists)return}catch(e){return}
+ const ad=add('🟢 مين فاتح دلوقتي','<button type="button" class="main">حدّث</button><p></p><ul></ul>'),p=ad.querySelector('p'),ul=ad.querySelector('ul');
+ const load=async()=>{p.textContent='بيحمّل…';try{const q=await db.collection('users').get(),now=Date.now();let on=0;ul.textContent='';
+  q.docs.map(d=>d.data()).map(d=>[d.name,d.lastSeen&&d.lastSeen.toMillis?d.lastSeen.toMillis():0]).sort((a,b)=>b[1]-a[1]).forEach(([n,t])=>{const live=now-t<150000;if(live)on++;ul.append(el('li',(live?'🟢 ':'⚪ ')+n+(live?'':t?' · آخر ظهور '+new Date(t).toLocaleString('ar-EG'):'')))});
+  p.textContent='متصلين: '+on}catch(e){p.textContent='ماتحمّلتش، جرّب تاني.'}};
+ ad.querySelector('button').onclick=load;load()});
+})();
+</script>
 </body>
 </html>
