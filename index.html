@@ -174,7 +174,7 @@ body.adaby section.sci{display:none!important}</style><link rel="manifest" href=
 <div id="auth" hidden><form id="af" onsubmit="event.preventDefault();document.getElementById('am').textContent='الدخول ماحمّلش: '+(window.ERR||'حدّث الصفحة')"><h2 id="at"></h2>
 <input id="an" placeholder="اسمك" aria-label="اسمك" maxlength="40"><input id="ap" type="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-label="رقم التليفون" required>
 <input id="ae" type="email" dir="ltr" placeholder="الجيميل (اختياري، عشان لو نسيت الباسورد)" aria-label="الجيميل"> <input id="aw" type="password" placeholder="الباسورد (6 على الأقل)" aria-label="الباسورد" minlength="6" required>
-<select id="ay" aria-label="نوع التعليم"><option value="">ثانوي عام</option><option value="az">ثانوي أزهري</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
+<select id="ay" aria-label="نوع التعليم"><option value="">تالتة ثانوي عام</option><option value="az">تالتة ثانوي أزهري</option><option value="uni">المرحلة الجامعية</option></select><select id="ab" aria-label="الشعبة"><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option></select>
 <select id="ag" aria-label="المحافظة"><option value="">اختار محافظتك</option><option value="Cairo">القاهرة</option><option value="Giza">الجيزة</option><option value="Alexandria">الإسكندرية</option><option value="Banha">القليوبية</option><option value="Mansoura">الدقهلية</option><option value="Zagazig">الشرقية</option><option value="Tanta">الغربية</option><option value="Shibin El Kom">المنوفية</option><option value="Damanhur">البحيرة</option><option value="Kafr El Sheikh">كفر الشيخ</option><option value="Damietta">دمياط</option><option value="Port Said">بورسعيد</option><option value="Ismailia">الإسماعيلية</option><option value="Suez">السويس</option><option value="Faiyum">الفيوم</option><option value="Beni Suef">بني سويف</option><option value="Minya">المنيا</option><option value="Asyut">أسيوط</option><option value="Sohag">سوهاج</option><option value="Qena">قنا</option><option value="Luxor">الأقصر</option><option value="Aswan">أسوان</option><option value="Hurghada">البحر الأحمر</option><option value="Kharga">الوادي الجديد</option><option value="Marsa Matruh">مطروح</option><option value="Arish">شمال سيناء</option><option value="El Tor">جنوب سيناء</option></select>
 <span id="note"></span>
 <div id="am" role="status"></div><button class="main" id="ago"></button><button type="button" id="asw"></button></form></div>
@@ -189,16 +189,17 @@ BR['أزهر علمي']=[...AZ,'إنجليزي','فيزيا','كيمياء','أ�
 BR['أزهر أدبي']=[...AZ,'إنشاء','إنجليزي','تاريخ','جغرافيا','إحصاء'];
 let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const DK=me?'desk_'+me.uid:'desk_guest';
-window.MYSUBS=BR[me?me.br:'علمي علوم'];
+const UNI=!!me&&/^جامعي/.test(me.br);let US=[];try{US=JSON.parse(localStorage.getItem('usubs_'+me.uid))||[]}catch(e){}
+window.MYSUBS=UNI?(US.length?US:['مادة عامة']):BR[me?me.br:'علمي علوم'];
 document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text==='عربي'))x.innerHTML=window.MYSUBS.map(v=>'<option>'+v+'</option>').join('')});
 (()=>{const g=i=>document.getElementById(i),say=t=>g('am').textContent=t;
 const title=()=>{const t=localStorage.getItem('appname')||'Wasalt';document.querySelector('h1').textContent=t;document.title=t};title();
 let mode='in',busy=false;
-function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب (تالتة ثانوي)':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
+function draw(){const up=mode==='up';g('at').textContent=up?'إنشاء حساب':'تسجيل الدخول';g('an').hidden=g('ag').hidden=g('ab').hidden=g('ay').hidden=g('note').hidden=!up;g('ago').textContent=up?'اعمل الحساب':'ادخل';g('asw').textContent=up?'عندي حساب':'معنديش حساب';say('')}
 g('ay').onchange=()=>{const z=g('ay').value==='az';g('ab').innerHTML=(z?['علمي','أدبي']:['علمي علوم','علمي رياضة','أدبي']).map(v=>'<option value="'+(z?'أزهر ':'')+v+'">'+v+'</option>').join('')};g('ay').onchange();
 g('asw').onclick=()=>{mode=mode==='in'?'up':'in';draw()};
 if(!me){draw();g('auth').hidden=false}else if(!location.hash)location.hash='tasks';
-if(me&&/أدبي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
+if(me&&/أدبي|^جامعي/.test(me.br)){document.body.classList.add('adaby');g('mol').closest('section').classList.add('sci')}
 if(!window.firebase){say('مفيش اتصال بالنت، افتح تاني.');g('af').onsubmit=e=>e.preventDefault();return}
 firebase.initializeApp({apiKey:"AIzaSyD9UkE6ENc2gMMmAJcAR_4VJK5-OV67slw",authDomain:"wasalt-54c4f.firebaseapp.com",projectId:"wasalt-54c4f",appId:"1:994771896813:web:1125ede9eaf446b7797fe4"});
 const au=firebase.auth(),db=firebase.firestore(),now=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -1114,7 +1115,7 @@ addEventListener('load',()=>{const c=[...document.querySelectorAll('select[aria-
  b.onchange=()=>{S.noAdhan=!b.checked;save();check()};l.append(b,' 🔔 تنبيه وقت الصلاة');c.after(l)});
 
 // حلم الطالب: سؤال أول مرة، وبعدين مربع صغير فوق
-const chip=el('button');chip.type='button';chip.style.cssText='position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:5;max-width:88px;padding:4px 8px;font-size:11px;line-height:1.5;border-radius:12px;border:1px solid var(--a);background:var(--card);color:var(--ink);overflow:hidden;overflow-wrap:anywhere;white-space:pre-line';
+const chip=el('button');chip.type='button';chip.style.cssText='position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:5;max-width:140px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.5;border-radius:12px;border:1px solid var(--a);background:var(--card);color:var(--ink);overflow:hidden;overflow-wrap:anywhere;white-space:pre-line';
 const dlg=el('dialog');dlg.style.cssText='width:min(92%,340px);border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';
 dlg.innerHTML='<h3>🌟 حلمك إيه؟</h3><input type="text" maxlength="40" placeholder="مثلًا: كلية الطب" style="width:100%"><input type="number" inputmode="decimal" min="50" max="100" step="0.1" placeholder="عايز تجيب كام في المية؟" style="width:100%;margin-top:8px"><div class="row"><button type="button" class="main">احفظ</button><button type="button">إلغاء</button></div>';
 document.body.append(chip,dlg);
@@ -1204,5 +1205,76 @@ const b=document.createElement('button');b.type='button';b.textContent='منصا
 body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:inherit}
 html body main{gap:28px!important;column-gap:28px!important}
 </style>
+<style>
+#hub{gap:20px!important;padding:6px}
+#hub>.hc{padding:14px!important;font-size:.85rem;border-radius:22px!important;max-height:320px;overflow:auto;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+#hub>.hc h2,#hub>.hc h3{font-size:1.05rem;margin-top:0}
+#adp{width:100%;margin:6px 0}
+</style>
+<script>
+(()=>{
+const ay=document.getElementById('ay'),ab=document.getElementById('ab');if(!ay)return;
+const F='طب بشري|طب أسنان|صيدلة|علاج طبيعي|تمريض|طب بيطري|علوم|هندسة|حاسبات ومعلومات|تجارة|حقوق|آداب|تربية|ألسن|إعلام|اقتصاد وعلوم سياسية|زراعة|فنون جميلة|فنون تطبيقية|سياحة وفنادق|آثار|خدمة اجتماعية|كلية أو معهد تاني'.split('|');
+const dp=document.createElement('input');dp.id='adp';dp.placeholder='القسم (لو ليك قسم)';dp.maxLength=30;dp.hidden=true;ab.after(dp);
+const set=()=>{const o=ab.selectedOptions[0];if(ay.value==='uni'&&o)o.value=['جامعي',o.text,dp.value.trim()].filter(Boolean).join(' - ')};
+const old=ay.onchange;
+ay.onchange=()=>{if(ay.value==='uni'){ab.innerHTML=F.map(f=>'<option value="جامعي - '+f+'">'+f+'</option>').join('')}else old();dp.hidden=ay.value!=='uni';set()};
+dp.oninput=ab.onchange=set;
+new MutationObserver(()=>{dp.hidden=ay.hidden||ay.value!=='uni'}).observe(ay,{attributes:true,attributeFilter:['hidden']});
+const pw=document.getElementById('pwsec');
+let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
+if(!pw||!me||!/^جامعي/.test(me.br))return;
+const k='usubs_'+me.uid;let L=[];try{L=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
+const box=document.createElement('div');box.innerHTML='<h2>📘 موادي الجامعية</h2><ul></ul><input placeholder="اسم المادة" maxlength="30"> <button type="button">ضيف مادة</button>';
+const save=()=>{localStorage.setItem(k,JSON.stringify(L));location.reload()};
+L.forEach((n,i)=>{const li=document.createElement('li'),x=document.createElement('button');li.textContent=n+' ';x.type='button';x.textContent='✕';x.onclick=()=>{L.splice(i,1);save()};li.append(x);box.querySelector('ul').append(li)});
+box.querySelector('input+button').onclick=()=>{const v=box.querySelector('input').value.trim().replace(/[<>&"]/g,'');if(v&&!L.includes(v)){L.push(v);save()}};
+pw.prepend(box);
+})();
+</script>
+<style>#tiles{gap:14px!important;padding-inline:8px}#tiles button{min-height:74px!important;font-size:1rem!important}#tree{font-size:5rem;text-align:center}</style>
+<script>
+(()=>{
+if(!localStorage.getItem('sess'))return;
+const main=document.querySelector('main');
+const add=(h,html)=>{const s=document.createElement('section');s.className='xs';s.innerHTML='<h2>'+h+'</h2>'+html;main.append(s);return s};
+const q=(s,x)=>s.querySelector(x);
+
+const tr=add('🌳 شجرتك','<div id="tree"></div><p></p>');
+const tree=()=>{const h=Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60,dry=h>0&&![0,1,2].some(i=>(S.log||{})[key(i)]>0);
+ q(tr,'#tree').textContent=dry?'🍂':h<1?'🌱':h<10?'🌿':h<40?'🪴':h<100?'🌲':'🌳';
+ q(tr,'p').textContent=dry?'شجرتك عطشانة، ذاكر النهارده.':'ذاكرت '+Math.floor(h)+' ساعة. كل ما تذاكر بتكبر.'};
+
+const lt=add('💌 رسالة لنفسك','<p></p><textarea rows="4" style="width:100%" maxlength="1000"></textarea><button type="button">اقفل الرسالة لحد ليلة الامتحان</button>');
+const letter=()=>{const p=q(lt,'p'),a=q(lt,'textarea'),b=q(lt,'button'),ex=S.final||S.exam,
+ open=!!ex&&(new Date(ex+'T00:00')-new Date(key()+'T00:00'))/864e5<=1,has=!!S.letter;
+ a.hidden=b.hidden=has;p.textContent=!has?'اكتب لنفسك كلام تقراه ليلة الامتحان. مش هتقدر تعدّله.':open?S.letter:'رسالتك مقفولة 🔒 هتتفتح ليلة الامتحان.';
+ b.onclick=()=>{if(a.value.trim()){S.letter=a.value.trim();save();letter()}}};
+
+const bx=add('🎁 الصندوق المقفول','<p></p><div id="titles"></div>');
+const T=['البداية القوية','المجتهد','صاحب النَّفَس الطويل','وحش المذاكرة','قاهر المنهج','الأسطورة'];
+const box=()=>{const l=(S.days||{})[key()]||[],done=l.length>0&&l.every(x=>x.d);S.box=S.box||[];
+ if(done&&!S.box.includes(key())){S.box.push(key());save()}
+ q(bx,'p').textContent=done?'الصندوق اتفتح النهارده 🎉':'خلّص كل مهام النهارده عشان الصندوق يتفتح.';
+ q(bx,'#titles').textContent=T.slice(0,S.box.length).map(t=>'🏅 '+t).join('  ')};
+
+const rc=add('⚡ سباق الكلمات','<p></p><h3></h3><div class="row"></div><button type="button">ابدأ 60 ثانية</button>');
+let timer=0;
+const race=()=>{if(!timer)q(rc,'p').textContent='أعلى رقم ليك: '+(S.best||0)};
+q(rc,':scope>button').onclick=e=>{const all=Object.values(S.words||{}).flat().filter(w=>w.en&&w.ar);
+ const ans=[...new Set(all.map(w=>w.ar))];
+ if(ans.length<4){q(rc,'p').textContent='ضيف 4 كلمات على الأقل من قسم الكلمات الأول.';return}
+ const start=e.target,p=q(rc,'p'),h=q(rc,'h3'),row=q(rc,'.row');let score=0;const end=Date.now()+60000;start.hidden=true;
+ const mix=a=>[...a].sort(()=>Math.random()-.5);
+ const next=()=>{const w=mix(all)[0];h.textContent=w.en;h.dir='ltr';
+  row.replaceChildren(...mix([w.ar,...mix(ans.filter(x=>x!==w.ar)).slice(0,3)]).map(v=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{if(v===w.ar)score++;next()};return b}))};
+ const tick=()=>{const left=Math.ceil((end-Date.now())/1000);p.textContent='⏱ '+left+' | النقط: '+score;
+  if(left<=0){clearInterval(timer);timer=0;row.textContent=h.textContent='';start.hidden=false;const record=score>(S.best||0);if(record){S.best=score;save()}p.textContent='جبت '+score+(record?' 🎉 رقم جديد!':'')}};
+ timer=setInterval(tick,250);next();tick()};
+
+const all=()=>{tree();letter();box();race()};
+addEventListener('hashchange',all);all();
+})();
+</script>
 </body>
 </html>
