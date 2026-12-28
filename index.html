@@ -2027,15 +2027,16 @@ dialog.pick label{display:block;padding:8px 0}dialog.pick label[hidden]{display:
 #wel button{width:auto;border:2px solid var(--a);border-radius:12px;padding:8px 14px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#wel button.f{background:var(--a);color:var(--bg)}
 #wel .hero{padding:56px 20px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 28%,var(--bg)),var(--bg))}#wel h1{font-size:30px;line-height:1.6;margin:0 0 12px}
 #wel .c{max-width:420px;margin:14px auto;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--a);text-align:right}#wel .c b{font-size:28px;color:var(--a)}
+#wel .soc{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}#wel .soc a{border:2px solid var(--a);border-radius:12px;padding:8px 14px;color:var(--ink);text-decoration:none}
 #wel footer{padding:28px;background:var(--card);margin-top:24px}
 </style>
 <script>
 (()=>{const fix=()=>document.querySelectorAll('button:not(.xbtn)').forEach(b=>{const t=b.textContent.trim(),d=b.closest('dialog');if(!(t==='اقفل'||t==='Close'||(t==='تمام'&&d&&d.id==='msgd')))return;const box=d||b.parentElement;b.classList.add('xbtn');b.textContent='✕';b.setAttribute('aria-label','اقفل');box.prepend(b)});
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();
-let seen;try{seen=localStorage.getItem('welcomed')||localStorage.getItem('sess')}catch(e){}if(seen)return;
+let seen;try{seen=localStorage.getItem('sess')}catch(e){}if(seen)return;
 const w=document.createElement('div');w.id='wel';
 const card=(n,t,p)=>'<div class="c"><b>'+n+'</b><h3>'+t+'</h3><p>'+p+'</p></div>';
-w.innerHTML='<header><b>Wasalt</b><button data-m="in">تسجيل الدخول</button><button class="f" data-m="up">إنشاء حساب</button></header><div class="hero"><h1>منصة واحدة فيها كل اللي<br>محتاجه عشان توصل</h1><p>نظّم يومك وذاكر وتابع تقدمك، أيًّا كانت مرحلتك.</p><button class="f" data-m="up">ابدأ دلوقتي</button></div><h2>وصلت بتساعدك إزاي؟</h2>'+card(1,'نظّم يومك','مهام وجدول وخطة واضحة لحد الامتحان.')+card(2,'ذاكر بتركيز','تايمر وكروت مراجعة ودفتر أغلاط.')+card(3,'تابع تقدمك','ذاكرت قد إيه، ونقطك، والتزامك.')+card(4,'ماتنساش وردك','ورد القرآن وورد اليوم في نفس المكان.')+'<footer><h2>Wasalt</h2><p>معمولة عشان تساعدك توصل لهدفك.</p></footer>';
+w.innerHTML='<header><b>Wasalt</b><button data-m="in">تسجيل الدخول</button><button class="f" data-m="up">إنشاء حساب</button></header><div class="hero"><h1>منصة واحدة فيها كل اللي<br>محتاجه عشان توصل</h1><p>نظّم يومك وذاكر وتابع تقدمك، أيًّا كانت مرحلتك.</p><button class="f" data-m="up">ابدأ دلوقتي</button></div><h2>وصلت بتساعدك إزاي؟</h2>'+card(1,'نظّم يومك','مهام وجدول وخطة واضحة لحد الامتحان.')+card(2,'ذاكر بتركيز','تايمر وكروت مراجعة ودفتر أغلاط.')+card(3,'تابع تقدمك','ذاكرت قد إيه، ونقطك، والتزامك.')+card(4,'ماتنساش وردك','ورد القرآن وورد اليوم في نفس المكان.')+'<footer><h2>Wasalt</h2><p>معمولة عشان تساعدك توصل لهدفك.</p><h3>تابعنا</h3><p class="soc"><a target="_blank" rel="noopener" href="https://www.instagram.com/asfour_10">Instagram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/share/1dvQF8apuc/">Facebook</a><a target="_blank" rel="noopener" href="https://www.tiktok.com/@asfour28">TikTok</a></p></footer>';
 document.body.append(w);
 w.onclick=e=>{const m=e.target.dataset.m;if(!m)return;try{localStorage.setItem('welcomed','1')}catch(x){}w.remove();const an=document.getElementById('an');if(an&&(!an.hidden)!==(m==='up'))document.getElementById('asw').click()};
 })();
