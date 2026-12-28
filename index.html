@@ -6,7 +6,7 @@
 <title>Wasalt</title>
 <meta name="claude:search" content="صفحة مذاكرة عربية فيها تايمر بومودورو وقايمة مهام وعداد دقايق المذاكرة لليوم والأسبوع. Study timer and to-do list in Arabic.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@900&family=Bebas+Neue&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@900&family=Bebas+Neue&family=Playfair+Display:wght@900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--bg:#f1f6fc;--card:#ffffff;--ink:#0f1f33;--mute:#526580;--a:#0369a1;--b:#b45309;--line:#d5e1ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1220;--card:#152033;--ink:#eef4ff;--mute:#94a7c4;--a:#38bdf8;--b:#fbbf24;--line:#2a3b57}}
@@ -93,7 +93,9 @@ body.zen main>.tm{display:block!important}
 </style>
 <style>#today{display:none!important}h1{letter-spacing:0!important;direction:rtl!important;font-family:Cairo,sans-serif}
 #auth{position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;padding:24px}#auth[hidden]{display:none}#auth form,#auth .box{display:grid;gap:12px;max-width:420px;margin:auto}
-body.adaby section.sci{display:none!important}</style><link rel="manifest" href="manifest.json">
+body.adaby section.sci{display:none!important}</style><link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b1220">
 </head>
@@ -1702,6 +1704,11 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener('load',()=>sho
 [data-ts=cards] #fsT span{background:var(--tc,#2563eb);color:#fff;border-radius:.12em;min-width:.8em;text-align:center}
 [data-ts=cards] #fsT span.c{background:none;min-width:0}
 #fsM{opacity:.6}
+#fs.long #fsT{font-size:min(19vw,55vh)}
+[data-ts=cards] #fs.long #fsT{font-size:min(15vw,45vh)}
+#swBox{text-align:center;margin-top:18px}
+#swT{direction:ltr;font-size:3rem;font-weight:900;font-variant-numeric:tabular-nums}
+[data-tc] #swT{color:var(--tc)}
 #fsB{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;transition:opacity .3s}
 #fs.idle #fsB{opacity:0;pointer-events:none}
 #fsB :is(button,select){width:auto;margin:0;padding:8px 14px;border-radius:10px;border:1px solid #555;background:#1c1c1c;color:#fff;font:inherit}
@@ -1714,17 +1721,26 @@ const o=document.createElement('div');o.id='fs';o.hidden=true;o.dir='rtl';
 o.innerHTML='<div id="fsM"></div><div id="fsT"></div><div id="fsB"><input id="fsH" type="range" max="360" aria-label="لون الأرقام"><button id="fsW">أبيض</button><select id="fsS" aria-label="شكل الأرقام"><option value="">عادي</option><option value="digital">رقمي</option><option value="classic">كلاسيك</option><option value="thin">رفيع</option><option value="outline">مفرّغ</option><option value="neon">نيون</option><option value="cards">كروت</option></select><button id="fsG"></button><button id="fsX">خروج</button></div>';
 document.body.append(o);
 const look=()=>{R.dataset.ts=c.s||'';const on=c.h!=null;R.toggleAttribute('data-tc',on);on?R.style.setProperty('--tc',`hsl(${c.h} 90% 58%)`):R.style.removeProperty('--tc');id('fsS').value=c.s||'';id('fsH').value=c.h??210;try{localStorage.setItem('timerLook',JSON.stringify(c))}catch(e){}};
-let last,t;
-const draw=()=>{const v=id('clock').textContent;if(v!==last){last=v;id('fsT').replaceChildren(...[...v].map(x=>{const s=document.createElement('span');s.textContent=x;if(x===':')s.className='c';return s}))}id('fsM').textContent=id('mode').textContent;id('fsG').textContent=id('go').textContent};
+let last,t,sw=false,w={a:0,t:0};try{w=JSON.parse(localStorage.getItem('stopwatch'))||w}catch(e){}
+const box=document.createElement('div');box.id='swBox';box.innerHTML='<div>ساعة الإيقاف</div><div id="swT"></div><div class="row"><button type="button" class="main" id="swG"></button><button type="button" id="swR">صفّر</button><button type="button" id="swF">⛶ ملء الشاشة</button></div>';
+id('go').parentElement.after(box);
+const two=n=>String(n).padStart(2,'0'),swText=()=>{const x=Math.floor((w.a+(w.t?Date.now()-w.t:0))/1000);return two(Math.floor(x/3600))+':'+two(Math.floor(x/60)%60)+':'+two(x%60)},swGo=()=>w.t?'وقّف':w.a?'كمّل':'ابدأ';
+const swDraw=()=>{id('swT').textContent=swText();id('swG').textContent=swGo()};
+const swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
+id('swG').onclick=()=>{if(w.t){w.a+=Date.now()-w.t;w.t=0}else w.t=Date.now();swSave()};
+id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){w={a:0,t:0};swSave()}};
+swDraw();
+const draw=()=>{const v=sw?swText():id('clock').textContent;o.classList.toggle('long',v.length>5);if(v!==last){last=v;id('fsT').replaceChildren(...[...v].map(x=>{const s=document.createElement('span');s.textContent=x;if(x===':')s.className='c';return s}))}id('fsM').textContent=sw?'ساعة الإيقاف':id('mode').textContent;id('fsG').textContent=sw?swGo():id('go').textContent};
 const wake=()=>{o.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>o.classList.add('idle'),3500)};
 const close=()=>{o.hidden=true;if(document.fullscreenElement)document.exitFullscreen()};
 const b=document.createElement('button');b.type='button';b.textContent='⛶ ملء الشاشة';id('go').parentElement.append(b);
-b.onclick=()=>{o.hidden=false;draw();wake();o.requestFullscreen?.().catch(()=>{})};
-setInterval(()=>{if(!o.hidden)draw()},200);
+const open=x=>{sw=x;o.hidden=false;draw();wake();o.requestFullscreen?.().catch(()=>{})};
+b.onclick=()=>open(false);id('swF').onclick=()=>open(true);
+setInterval(()=>{swDraw();if(!o.hidden)draw()},200);
 o.addEventListener('pointerdown',wake);o.addEventListener('input',wake);
 id('fsH').oninput=e=>{c.h=+e.target.value;look()};id('fsW').onclick=()=>{delete c.h;look()};
 id('fsS').onchange=e=>{c.s=e.target.value;look()};
-id('fsG').onclick=()=>{id('go').click();draw()};id('fsX').onclick=close;
+id('fsG').onclick=()=>{id(sw?'swG':'go').click();draw()};id('fsX').onclick=close;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)o.hidden=true});
 addEventListener('hashchange',close);look()})();
 </script>
