@@ -1409,7 +1409,7 @@ addEventListener('hashchange',draw);draw();
 const go2=name=>{const b=document.querySelectorAll('#bar button');b[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes(name));if(m)m.click()};
 const box=btn('🌱',()=>go2('شجرتك'));box.id='tbox';box.setAttribute('aria-label','شجرتك');document.body.append(box);
 const place=()=>{const chip=[...document.body.children].find(x=>x.tagName==='BUTTON'&&x.textContent.startsWith('🌟'));box.hidden=!chip||chip.hidden;if(box.hidden)return;
- box.style.top=(chip.offsetTop+chip.offsetHeight+6)+'px';const t=document.getElementById('tree');if(t&&t.dataset.e)box.textContent=t.dataset.e};
+ box.style.top=(chip.offsetTop+chip.offsetHeight+6)+'px';box.style.width=chip.offsetWidth+'px';box.style.height=chip.offsetHeight+'px';const t=document.getElementById('tree');if(t&&t.dataset.e)box.textContent=t.dataset.e};
 setInterval(place,500);
 addEventListener('load',()=>setTimeout(()=>{const tiles=document.getElementById('tiles');
 if(tiles)['⚡ سباق الكلمات','❓ سؤال لنفسك','📄 ورقة ليلة الامتحان','🏆 كارت إنجاز'].forEach(t=>tiles.append(btn(t,()=>go2(t.slice(t.indexOf(' ')+1)))))},300));
@@ -1449,7 +1449,7 @@ let sig='';
 const build=()=>{const subs=[...fs.options].map(o=>o.text),types=[...document.getElementById('fk').options].map(o=>o.text);
  if(subs.join()===sig)return;sig=subs.join();box.innerHTML='<p>اختار مواد النهارده:</p>';
  for(const s of subs){const d=document.createElement('div');d.className='it';
-  d.innerHTML='<label><input type="checkbox"> <b></b></label><div class="op" hidden><input type="number" min="0" max="16" inputmode="numeric" placeholder="ساعات"><input type="number" min="0" max="59" inputmode="numeric" placeholder="دقايق"><select aria-label="الصعوبة"><option value="0">سهلة</option><option value="1">🔥 صعبة</option></select><select aria-label="النوع"></select></div>';
+  d.innerHTML='<label><input type="checkbox"> <b></b></label><div class="op" hidden><input type="number" min="0" max="16" inputmode="numeric" placeholder="ساعات"><input type="number" min="0" max="59" inputmode="numeric" placeholder="دقايق"><select aria-label="الصعوبة"><option value="0">سهلة</option><option value="1">🔥 صعبة</option></select><select aria-label="النوع"></select><input class="nt" maxlength="80" placeholder="عايز تخلّص إيه فيها؟"></div>';
   d.dataset.s=s;d.querySelector('b').textContent=s;d.querySelectorAll('select')[1].append(...types.map(t=>new Option(t)));
   d.querySelector('[type=checkbox]').onchange=e=>d.querySelector('.op').hidden=!e.target.checked;box.append(d)}
  const b=document.createElement('button');b.type='button';b.className='main';b.textContent='ضيف للخطة';const msg=document.createElement('p');
@@ -1457,12 +1457,18 @@ const build=()=>{const subs=[...fs.options].map(o=>o.text),types=[...document.ge
   if(!on.length){msg.textContent='علّم على مادة واحدة على الأقل.';return}
   for(const d of on){const [h,m]=d.querySelectorAll('[type=number]'),[df,ty]=d.querySelectorAll('select'),min=Math.max(0,Math.round((+h.value||0)*60+(+m.value||0))),H=Math.floor(min/60),M=min%60,
     time=[H?H+' ساعة':'',M?M+' دقيقة':''].filter(Boolean).join(' و');
-   (S.days[key()]=S.days[key()]||[]).push({t:d.dataset.s+' | '+ty.value+(time?' ('+time+')':''),s:d.dataset.s,d:false,h:df.value==='1',m:min});
+   const nt=d.querySelector('.nt'),note=nt.value.trim();nt.value='';(S.days[key()]=S.days[key()]||[]).push({t:d.dataset.s+' | '+ty.value+(note?': '+note:'')+(time?' ('+time+')':''),s:d.dataset.s,d:false,h:df.value==='1',m:min});
    d.querySelector('[type=checkbox]').checked=false;d.querySelector('.op').hidden=true;h.value=m.value=''}
   save();refresh();msg.textContent='اتضافوا '+on.length+' مواد ✓'};
  box.append(b,msg)};
 build();addEventListener('hashchange',build);setTimeout(build,1500);
 })();
 </script>
+<style>#multi .nt{grid-column:1/-1}
+#credit{font-size:16px!important;font-weight:700;opacity:.95!important;padding:5px 12px!important}
+button#me[aria-label="حسابي"]{display:none!important}
+#mypic{width:40px!important;height:40px!important;left:6px!important}
+#crown{position:absolute!important;top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50px!important;width:40px!important;height:40px!important;min-height:0;margin:0;font-size:20px!important}
+body.one #crown{display:none}</style>
 </body>
 </html>
