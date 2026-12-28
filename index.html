@@ -764,7 +764,7 @@ function build(){menu.textContent='';
  const hi=document.createElement('h2');hi.textContent='أهلاً '+(JSON.parse(localStorage.getItem('sess')).name||'');menu.append(hi);
  for(const [name,ps] of groups){const h=document.createElement('h3'),grid=document.createElement('div');h.textContent=name;
   for(const p of ps)for(const s of all().filter(x=>pageOf(x)===p)){
-   if(isSet(s)||s.id==='qsec')continue;
+   if(isSet(s)||s.id==='qsec'||s.querySelector('#sq'))continue;
    if(s.classList.contains('sci')&&document.body.classList.contains('adaby'))continue;
    const b=document.createElement('button'),t=s.querySelector('h2');
    b.textContent=p==='home'?'⏱️ التايمر':t?t.textContent:document.querySelector('nav a[href="#'+p+'"]').textContent;
@@ -1757,6 +1757,47 @@ id('fsS').onchange=e=>{c.s=e.target.value;look()};
 id('fsG').onclick=()=>{id(sw?'swG':'go').click();draw()};id('fsX').onclick=close;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)o.hidden=true});
 addEventListener('hashchange',close);look()})();
+</script>
+<style>section:has(#sq){display:none!important}</style>
+<script>
+(()=>{const G=id=>document.getElementById(id),E=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.append(e);if(t==='button')e.type='button';return e};
+const card=(after,title)=>{const d=E('div');d.style.cssText='border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0';after.after(d);E('b',title,d);return E('div',null,d)};
+// متابعة الحلم
+const dr=card(G('gf'),'🌟 إنت فين من حلمك؟');
+function dream(){dr.textContent='';const last={};(S.gr||[]).forEach(g=>last[g.s]=g.v/(g.m||100)*100);const l=Object.entries(last);
+ if(!S.target){E('p','حط النسبة اللي نفسك فيها من مربع «حلمي».',dr);return}
+ if(!l.length){E('p','سجّل درجة واحدة على الأقل وهنقارنها بحلمك.',dr);return}
+ const avg=l.reduce((a,x)=>a+x[1],0)/l.length,diff=S.target-avg;
+ E('p','متوسط آخر درجاتك '+avg.toFixed(1)+'% وحلمك '+S.target+'%. '+(diff>0?'فاضلك '+diff.toFixed(1)+'%.':'إنت على الطريق، حافظ عليه 👏'),dr);
+ const weak=l.filter(x=>x[1]<S.target).sort((a,b)=>a[1]-b[1]);if(weak.length)E('p','ركّز على: '+weak.map(x=>x[0]+' ('+Math.round(x[1])+'%)').join('، '),dr);
+ E('small','ده متوسط تدريباتك، مش النسبة الرسمية.',dr)}
+// المراجعة المتباعدة
+const GAP=[1,3,7,14,30],rv=card(G('miss').closest('section').querySelector('h2'),'🔔 مراجعة النهارده');
+const chip=E('button');chip.className='main';chip.style.cssText='display:block;margin:10px auto';secs[1].prepend(chip);chip.onclick=()=>location.hash='book';
+const items=()=>[...(S.miss||[]).map(x=>({k:'w:'+x.en,q:x.en,a:x.ar})),...(S.cards||[]).map(x=>({k:'c:'+x.q,q:x.q,a:x.a}))];
+function review(){S.rev=S.rev||{};let added=false;const all=items();all.forEach(x=>{if(!S.rev[x.k]){S.rev[x.k]={n:0,due:after(key(),1)};added=true}});if(added)save();
+ const due=all.filter(x=>S.rev[x.k].due<=key());chip.hidden=!due.length;chip.textContent='🔔 عندك '+due.length+' للمراجعة النهارده';rv.textContent='';
+ if(!due.length){E('p',all.length?'مفيش حاجة عليك النهارده ✅':'أي كلمة تغلط فيها أو كارت تضيفه هيرجعلك هنا بعد كام يوم.',rv);return}
+ const x=due[0],r=S.rev[x.k];E('p','فاضل '+due.length,rv);E('div',x.q,rv).dir='auto';const see=E('button','وريني الإجابة',rv);
+ see.onclick=()=>{see.remove();E('div',x.a,rv).dir='auto';const done=ok=>{r.n=ok?Math.min(r.n+1,GAP.length-1):0;r.due=after(key(),GAP[r.n]);save();review()};
+  E('button','✅ افتكرتها',rv).onclick=()=>done(true);E('button','❌ نسيتها',rv).onclick=()=>done(false)}}
+// تحدي الصحاب
+if(me){const fr=card(G('pts').closest('section').querySelector('h2'),'👥 تحدي صحابي');
+ E('p','كل واحد يعلّم «أظهر اسمي» في الترتيب، وتتبادلوا الأكواد.',fr);
+ const mine=E('button','📋 انسخ الكود بتاعي',fr),inp=E('input',null,fr),add=E('button','ضيف صاحبي',fr),go=E('button','🏁 شوف الترتيب',fr),del=E('button','امسح الصحاب',fr),out=E('div',null,fr);
+ inp.placeholder='كود صاحبك';inp.dir='ltr';
+ const count=()=>out.textContent='صحابك المضافين: '+(S.friends||[]).length;count();
+ mine.onclick=async()=>{try{await navigator.clipboard.writeText(me.uid);out.textContent='اتنسخ، ابعته لصحابك.'}catch(e){out.textContent=me.uid}};
+ add.onclick=()=>{const c=inp.value.trim();S.friends=S.friends||[];if(!/^[A-Za-z0-9]{20,40}$/.test(c)||c===me.uid){out.textContent='الكود مش مظبوط.';return}if(S.friends.length>=10){out.textContent='أقصى عدد 10.';return}if(!S.friends.includes(c))S.friends.push(c);save();inp.value='';count()};
+ del.onclick=()=>{if(confirm('تمسح كل الصحاب؟')){S.friends=[];save();count()}};
+ go.onclick=async()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));const w=d.toLocaleDateString('en-CA');go.disabled=true;out.textContent='بجيب الترتيب…';
+  try{const docs=await Promise.all([me.uid,...(S.friends||[])].map(id=>firebase.firestore().doc('board/'+id).get()));
+   const l=docs.map(x=>x.data()).filter(x=>x&&x.week===w).sort((a,b)=>b.min-a.min);out.textContent='';
+   l.forEach((x,i)=>E('p',(i+1)+'. '+x.name+': '+Math.floor(x.min/60)+' س '+(x.min%60)+' د',out));
+   const miss=docs.length-l.length;if(miss)E('small',miss+' لسه مظهرش الأسبوع ده.',out)}
+  catch(e){out.textContent='مفيش نت، جرّب تاني.'}go.disabled=false}}
+const all=()=>{dream();review()};all();addEventListener('hashchange',all);document.addEventListener('click',e=>{if(!rv.contains(e.target))setTimeout(all,50)});document.addEventListener('submit',()=>setTimeout(all,50));
+})();
 </script>
 </body>
 </html>
