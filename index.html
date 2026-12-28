@@ -670,7 +670,8 @@ if(!S.olive){S.olive=1;skin('olive')}else if(S.skin==='olive')skin('olive');
 const colors=document.querySelector('button[data-skin]').closest('section');colors.classList.add('colors');
 const isAdm=()=>{try{const u=JSON.parse(localStorage.getItem('sess')).uid;return localStorage.getItem('adm_'+u)==='1'}catch(e){return false}};
 document.documentElement.classList.toggle('adm',isAdm());
-const anySkin=skin;skin=n=>anySkin(isAdm()?n:'olive');if(!isAdm())skin('olive');
+const anySkin=skin,gskin=()=>{try{return JSON.parse(localStorage.getItem('gskin'))||{}}catch(e){return{}}};
+skin=n=>{if(isAdm())return anySkin(n);const g=gskin();if(g.mine)S.mine=g.mine;if(g.hue!=null)S.hue=g.hue;anySkin(g.skin||'olive')};if(!isAdm())skin('olive');
 window.unlockColors=()=>document.documentElement.classList.add('adm');
 const FONTS={'تكنولوجي':'Orbitron','رياضي':'Bebas Neue','ملكي':'Playfair Display'};
 function font(f){S.font=f;save();document.querySelector('h1').style.fontFamily="'"+f+"',sans-serif"}
@@ -1249,7 +1250,7 @@ html body main{gap:28px!important;column-gap:28px!important}
 <script>
 (()=>{
 const ay=document.getElementById('ay'),ab=document.getElementById('ab');if(!ay)return;
-const F='طب بشري|طب أسنان|صيدلة|علاج طبيعي|تمريض|طب بيطري|علوم|هندسة|حاسبات ومعلومات|تجارة|حقوق|آداب|تربية|ألسن|إعلام|اقتصاد وعلوم سياسية|زراعة|فنون جميلة|فنون تطبيقية|سياحة وفنادق|آثار|خدمة اجتماعية|كلية أو معهد تاني'.split('|');
+const F='طب بشري|طب أسنان|صيدلة|علاج طبيعي|تمريض|طب بيطري|علوم|هندسة|حاسبات ومعلومات|تجارة|حقوق|آداب|تربية|ألسن|إعلام|اقتصاد وعلوم سياسية|زراعة|فنون جميلة|فنون تطبيقية|سياحة وفنادق|آثار|خدمة اجتماعية|كلية أو معهد تاني'.split('|');window.FAC=F;
 const dp=document.createElement('input');dp.id='adp';dp.placeholder='القسم (لو ليك قسم)';dp.maxLength=30;dp.hidden=true;ab.after(dp);
 const set=()=>{const o=ab.selectedOptions[0];if(ay.value==='uni'&&o)o.value=['جامعي',o.text,dp.value.trim()].filter(Boolean).join(' - ')};
 const old=ay.onchange;
@@ -1907,11 +1908,20 @@ if(!me)return;const out=document.getElementById('outb');if(!out)return;
 const isLife=me.br===LIFE;document.body.classList.toggle('life',isLife);
 function dlg(html){const d=document.createElement('dialog');d.className='wd';d.innerHTML=html+'<p></p><div class="row"><button type="button" data-ok>حفظ</button><button type="button" data-no>إلغاء</button></div>';d.querySelector('[data-no]').onclick=()=>d.remove();document.body.append(d);d.showModal();return d}
 function add(t,f){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;out.before(b)}
-add('تغيير نوع الحساب',()=>{const d=dlg('<h2>نوع حسابك</h2><select aria-label="نوع الحساب"></select>'),sel=d.querySelector('select'),msg=d.querySelector('p');
- Object.keys(BR).concat('جامعي').forEach(k=>sel.add(new Option(/^(علمي|أدبي)/.test(k)?'تالتة ثانوي: '+k:k,k)));if(!BR[me.br])sel.add(new Option(me.br,me.br));sel.value=me.br;
- d.querySelector('[data-ok]').onclick=async()=>{const br=sel.value;msg.textContent='ثواني…';
-  try{await firebase.firestore().doc('users/'+me.uid).update({br});localStorage.setItem('sess',JSON.stringify({...me,br}));location.reload()}
-  catch(e){msg.textContent='التغيير ماتحفظش، اتأكد من النت وجرّب تاني. ('+(e.code||e.message)+')'}}});
+add('تغيير نوع الحساب',async()=>{const adm=()=>document.documentElement.classList.contains('adm');
+ const d=dlg('<h2>نوع حسابك</h2><small>تقدر تغيّره مرة واحدة بس.</small><label>المرحلة <select id="cs"></select></label><label><select id="cb" aria-label="الشعبة"></select></label><input id="cd" placeholder="القسم (لو ليك قسم)" maxlength="30">');
+ const q=x=>d.querySelector(x),st=q('#cs'),sb=q('#cb'),dp=q('#cd'),msg=q('p'),ok=q('[data-ok]'),ref=firebase.firestore().doc('users/'+me.uid);
+ const F=window.FAC||[],G={'':['تالتة ثانوي عام',['علمي علوم','علمي رياضة','أدبي']],az:['تالتة ثانوي أزهري',['أزهر علمي','أزهر أدبي']],b1:[B1,[B1]],b2:['تانية بكالوريا',B2],uni:['المرحلة الجامعية',F.map(f=>'جامعي - '+f)],life:[LIFE,[LIFE]]};
+ st.add(new Option('اختار المرحلة','x'));Object.entries(G).forEach(([k,v])=>st.add(new Option(v[0],k)));
+ st.onchange=()=>{const l=(G[st.value]||[0,[]])[1];sb.replaceChildren();if(l.length>1)sb.add(new Option(st.value==='uni'?'اختار الكلية':st.value==='b2'?'اختار المسار':'اختار الشعبة',''));l.forEach(k=>sb.add(new Option(k.replace(/^أزهر |^تانية بكالوريا - |^جامعي - /,''),k)));sb.parentElement.hidden=l.length<2;dp.hidden=st.value!=='uni'};st.onchange();
+ let used=false;ok.disabled=true;
+ try{used=!!((await ref.get()).data()||{}).brChanged;ok.disabled=used&&!adm();if(ok.disabled)msg.textContent='غيّرت نوع حسابك قبل كده.'}catch(e){msg.textContent='مفيش اتصال، اقفل وجرّب تاني.'}
+ ok.onclick=async()=>{let br=sb.value;if(!br)return msg.textContent='اختار المرحلة والشعبة الأول.';
+  if(st.value==='uni'&&dp.value.trim())br+=' - '+dp.value.trim();if(br===me.br)return msg.textContent='ده نوع حسابك الحالي.';
+  if(!adm()&&!confirm('⚠️ تحذير: تقدر تغيّر نوع حسابك مرة واحدة بس، ومش هتقدر تغيّره تاني.\n\nهتغيّره إلى: '+br+'\nمتأكد؟'))return;
+  ok.disabled=true;msg.textContent='ثواني…';
+  try{await ref.update(adm()?{br}:{br,brChanged:true});localStorage.setItem('sess',JSON.stringify({...me,br}));location.reload()}
+  catch(e){ok.disabled=false;msg.textContent='التغيير ماتحفظش، جرّب تاني. ('+(e.code||e.message)+')'}}});
 function plan(){const d=dlg('<h2>نظّم يومك</h2><label>بتصحى <input type="time" id="lw" value="07:00"></label><label>بتنام <input type="time" id="ls2" value="23:00"></label><label>الشغل من <input type="time" id="la" value="09:00"></label><label>لحد <input type="time" id="lb" value="17:00"></label><label>يوم الإجازة <select id="lo"><option value="5">الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option></select></label><label>أهدافك (افصل بفاصلة) <input id="lg" value="رياضة، تعلم مهارة، وقت للعيلة، ورد القرآن"></label>');
  const v=id=>d.querySelector('#'+id).value,min=t=>+t.slice(0,2)*60+ +t.slice(3),hm=m=>t12(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
  if(S.life)for(const k in S.life)d.querySelector('#'+k).value=S.life[k];
@@ -1930,6 +1940,20 @@ if(isLife){add('نظّم يومي',plan);if(!S.life)setTimeout(plan,800)}
 </script>
 <script>
 (()=>{const y=document.getElementById('ay'),b=document.getElementById('ab'),f=()=>b.style.display=['x','b1','life'].includes(y.value)?'none':'';y.addEventListener('change',f);f()})();
+</script>
+<script>
+(()=>{if(!window.firebase||!firebase.apps.length)return;
+const sec=document.querySelector('section.colors'),row=document.createElement('div'),msg=document.createElement('p');row.className='row';
+row.innerHTML='<label>غيّر اللون <select id="scope"><option value="me">عندي بس</option><option value="all">عند الكل</option></select></label>';
+sec.querySelector('h2').after(row,msg);const sc=row.querySelector('select');
+const publish=async()=>{if(sc.value!=='all')return;msg.textContent='ثواني…';
+ try{await firebase.firestore().doc('ann/theme').set({skin:S.skin,mine:S.mine||null,hue:S.hue??null});msg.textContent='اللون اتطبق عند الكل ✅'}
+ catch(e){msg.textContent='ماتطبقش عند الكل ('+(e.code||e.message)+')'}};
+sec.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.skin||b.textContent.includes('🎲')))publish()});
+sec.addEventListener('change',e=>{if(e.target.type==='color'||e.target===sc)publish()});
+let stop;firebase.auth().onAuthStateChanged(u=>{if(stop)stop();if(!u)return;
+ stop=firebase.firestore().doc('ann/theme').onSnapshot(d=>{localStorage.setItem('gskin',JSON.stringify(d.data()||{}));if(!document.documentElement.classList.contains('adm'))skin('olive')},()=>{})});
+})();
 </script>
 </body>
 </html>
