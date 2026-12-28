@@ -4,7 +4,7 @@
 <script>addEventListener('error',function(e){var t=e.target;window.ERR=window.ERR||(t&&t.src)||e.message},true)</script>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="1NnQQUlUP0J9zlZBN-qDX3h4OxF-QrJzYjxrnCnPtAs" />
-<meta name="description" content="وصلت: منصة مذاكرة لطلاب تالتة ثانوي، مهام وجدول وتايمر ومتابعة للمنهج.">
+<meta name="description" content="وصلت: منصة تنظّم وقتك كله: مهام وجدول وتايمر ومتابعة، وكل حاجة في مكان واحد.">
 <title>Wasalt</title>
 <meta name="claude:search" content="صفحة مذاكرة عربية فيها تايمر بومودورو وقايمة مهام وعداد دقايق المذاكرة لليوم والأسبوع. Study timer and to-do list in Arabic.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1630,14 +1630,14 @@ if(!me){
  document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
   if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار النوع والديانة الأول.');return}
   localStorage.setItem('new_prof',JSON.stringify({sx:a.value,rl:b.value,p:(document.querySelector('input[type=tel]')||{}).value||''}))},true);
- const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم وقتك ومذاكرتك كطالب، وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><button type="button">🔗 ابعت المنصة لصاحبك</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
+ const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّملك وقتك كله، أيًّا كنت، وكل حاجة في مكان واحد.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر تركيز</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><button type="button">🔗 ابعت المنصة لصاحبك</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
  const [up,inn,shr]=l.querySelectorAll('button');
-  shr.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّم وقتك ومذاكرتك';
+  shr.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّملك وقتك كله، وكل حاجة في مكان واحد';
    if(navigator.share)navigator.share({title:'Wasalt',text,url}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url))};up.onclick=()=>{if(g('an').hidden)g('asw').click();l.remove()};inn.onclick=()=>{if(!g('an').hidden)g('asw').click();l.remove()};
    // الأماكن الفاضية على الشاشات العريضة
   const css=el('style');css.textContent='#land>#lbg{max-width:none;position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;opacity:.16;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:start}#lbg .r{display:flex;justify-content:space-between;gap:8px;font-size:1.3rem}#lbg i{flex:1;font-style:normal;font-size:1rem;padding:8px 2px;border:2px solid currentColor;border-radius:14px;text-align:center}#lbg .g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}#lbg .c{border:2px solid currentColor;border-radius:20px;padding:12px;overflow:hidden;font-size:1.1rem}#lbg .c:last-child{grid-column:1/-1}#lbg p{margin:8px 0 0;font-size:1.4rem}@media(min-width:900px){#lbg .g{grid-template-columns:repeat(3,1fr)}#lbg .c:last-child{grid-column:auto}}#land>div:not(#lbg){background:rgba(0,0,0,.75);color:#fff;padding:8px 24px 12px;gap:8px;border-radius:28px;box-shadow:0 0 50px 30px rgba(0,0,0,.45);box-sizing:border-box;width:min(100%,460px);max-width:460px}#land ul{line-height:1.6}#land h1{margin:0;color:#fff}#land button:not(.main){color:#fff;background:transparent}';
   const bg=document.createElement('div');bg.id='lbg';bg.setAttribute('aria-hidden','true');
-  bg.innerHTML='<div class="r"><b>Wasalt</b><span>أهلاً بيك 👋</span></div><div class="r"><i>الرئيسية</i><i>المهام</i><i>التايمر</i><i>الجدول</i><i>المنهج</i></div><div class="g"><div class="c"><b>🗓️ الخطة اليومية</b><p>☐ مذاكرة<br>☐ مراجعة<br>☐ حل أسئلة</p></div><div class="c"><b>⏱️ التايمر</b><p>25:00</p></div><div class="c"><b>✅ المهام</b><p>☐ درس جديد<br>☑ واجب<br>☐ تلخيص</p></div><div class="c"><b>🔥 التزامك</b><p>▮▮▮▮▮▯▯</p></div><div class="c"><b>📈 تقدمك</b><p>▂▃▅▄▆▇</p></div><div class="c"><b>🏆 الترتيب الأسبوعي</b><p>1. ▬▬▬▬<br>2. ▬▬▬<br>3. ▬▬</p></div><div class="c"><b>📚 المنهج</b><p>▰▰▰▰▱▱</p></div><div class="c"><b>📝 دفتري</b><p>▬▬▬▬▬<br>▬▬▬</p></div><div class="c"><b>📊 درجاتك</b><p>▅▆▇</p></div></div>';
+  bg.innerHTML='<div class="r"><b>Wasalt</b><span>أهلاً بيك 👋</span></div><div class="r"><i>الرئيسية</i><i>المهام</i><i>التايمر</i><i>الجدول</i><i>المنهج</i></div><div class="g"><div class="c"><b>🗓️ الخطة اليومية</b><p>☐ شغل<br>☐ مذاكرة<br>☐ رياضة</p></div><div class="c"><b>⏱️ التايمر</b><p>25:00</p></div><div class="c"><b>✅ المهام</b><p>☐ درس جديد<br>☑ واجب<br>☐ تلخيص</p></div><div class="c"><b>🔥 التزامك</b><p>▮▮▮▮▮▯▯</p></div><div class="c"><b>📈 تقدمك</b><p>▂▃▅▄▆▇</p></div><div class="c"><b>🏆 الترتيب الأسبوعي</b><p>1. ▬▬▬▬<br>2. ▬▬▬<br>3. ▬▬</p></div><div class="c"><b>📚 المنهج</b><p>▰▰▰▰▱▱</p></div><div class="c"><b>📝 دفتري</b><p>▬▬▬▬▬<br>▬▬▬</p></div><div class="c"><b>📊 درجاتك</b><p>▅▆▇</p></div></div>';
   l.append(css,bg);
 document.body.append(l);return}
 const R=/القرآن|قرآن|أذكار|الأذكار|الصلاة|صلاة|رمضان|تسبيح|السبحة|ختمة|دعاء|﴿|🕌/;
@@ -1655,14 +1655,14 @@ addEventListener('load',()=>{
  const fill=()=>{a.value=S.sx||'';b.value=S.rl||''};fill();
  a.onchange=()=>{S.sx=a.value;save()};b.onchange=()=>{S.rl=b.value;save();apply()};
  card.append(a,b);const share=el('button','🔗 شارك المنصة');share.type='button';
-  share.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّم وقتك ومذاكرتك';
+  share.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّملك وقتك كله، وكل حاجة في مكان واحد';
    if(navigator.share)navigator.share({title:'Wasalt',text,url}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url))};
   card.append(share);(g('hub')||document.querySelector('main')).append(card);
  const pop=(title,body,btn,ok)=>{const d=el('dialog'),x=el('button',btn);d.style.cssText='max-width:90%;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center;white-space:pre-line';
   x.onclick=()=>{if(ok&&!ok())return;d.close();d.remove()};d.append(el('h2',title),...body,x);document.body.append(d);d.showModal()};
- const tour=i=>{const T=[['✅ المهام','اكتب اللي وراك النهارده، وعلّم على كل حاجة تخلصها.'],['⏱️ التايمر','شغّل التايمر وانت بتذاكر، ووقتك بيتحسب في تقدمك.'],['📚 الأقسام','من قايمة الأقسام هتوصل لباقي أدوات المذاكرة والمتابعة.']];
+ const tour=i=>{const T=[['✅ المهام','اكتب اللي وراك النهارده، وعلّم على كل حاجة تخلصها.'],['⏱️ التايمر','شغّل التايمر وانت بتشتغل أو بتذاكر، ووقتك بيتحسب في تقدمك.'],['📚 الأقسام','من قايمة الأقسام هتوصل لباقي أدوات التنظيم والمتابعة.']];
    pop(T[i][0],[el('p',T[i][1]),el('small',(i+1)+' من 3')],i<2?'التالي':'تمام',()=>{if(i<2)tour(i+1);return true})};
-if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان. هنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر المذاكرة\n📚 أقسام تساعدك تذاكر وتتابع نفسك\n\n'+(S.sx==='f'?'ابدئي':'ابدأ')+' بحاجة صغيرة النهارده 💚')],'يلا نبدأ',()=>{tour(0);return true});
+if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان.\n\nإحنا فريق Wasalt، وعملنا المنصة دي عشان تنظّم وقتك كله، أيًّا كنت، وكل حاجة في مكان واحد.\n\nهنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر التركيز\n📚 أقسام تساعدك تتابع نفسك\n\n💬 عندك اقتراح أو قابلتك مشكلة؟ ابعتلنا من زرار «رسالة للمدير»، ويهمنا نسمع منك 💚')],'يلا نبدأ',()=>{tour(0);return true});
  else setTimeout(()=>{if(S.sx&&S.rl){fill();return}const x=sel('qx','النوع',SX),y=sel('qr','الديانة',RL);
   pop('سؤالين مرة واحدة',[x,y],'حفظ',()=>{if(!x.value||!y.value)return false;S.sx=x.value;S.rl=y.value;save();fill();apply();return true})},5000);
  apply();setInterval(apply,1500)});
