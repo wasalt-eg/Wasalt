@@ -1122,7 +1122,7 @@ addEventListener('load',()=>{const c=[...document.querySelectorAll('select[aria-
 const chip=el('button');chip.type='button';chip.style.cssText='position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:5;max-width:140px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.5;border-radius:12px;border:1px solid var(--a);background:var(--card);color:var(--ink);overflow:hidden;overflow-wrap:anywhere;white-space:pre-line';
 const dlg=el('dialog');dlg.style.cssText='width:min(92%,340px);border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center';
 dlg.innerHTML='<h3>🌟 حلمك إيه؟</h3><input type="text" maxlength="40" placeholder="مثلًا: كلية الطب" style="width:100%"><input type="number" inputmode="decimal" min="50" max="100" step="0.1" placeholder="عايز تجيب كام في المية؟" style="width:100%;margin-top:8px"><div class="row"><button type="button" class="main">احفظ</button><button type="button">إلغاء</button></div>';
-document.body.append(chip,dlg);
+chip.id='dchip';document.body.append(chip,dlg);
 const [dn,dp]=dlg.querySelectorAll('input'),[ok,no]=dlg.querySelectorAll('button');
 const dreamShow=()=>{chip.textContent='🌟 '+(S.dream||'حلمي')+(S.target?'\n'+S.target+'%':'');chip.hidden=(location.hash||'#tasks')!=='#tasks'};
 const dreamOpen=()=>{dn.value=S.dream||'';dp.value=S.target||'';dlg.showModal()};
@@ -1563,6 +1563,18 @@ firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbt
    q.docs.sort((a,b)=>b.data().at-a.data().at).forEach(x=>{const m=x.data(),row=mk('div'),del=mk('button','امسح');row.append(mk('b',m.name+' - '+m.phone),mk('p',m.text),del);del.onclick=async()=>{if(confirm('تمسح الرسالة؟')){await x.ref.delete();row.remove()}};body.append(row)})}catch(e){body.textContent='ماتحمّلتش: '+e.code}}
 });
 })();
+</script>
+<style>
+@media (min-width:700px) and (max-height:900px){#dchip{height:56px!important;min-height:0!important;padding:2px!important}#tbox{min-height:0!important;padding:0!important;font-size:2rem!important}}
+#tiles #mbtn{position:static!important;grid-column:1/-1;max-width:none!important;width:100%;box-sizing:border-box;border:2px solid var(--a);box-shadow:none!important;font-size:1rem!important}
+@media (max-width:699px){
+#dchip{width:78px!important;min-width:0!important;height:44px!important;min-height:0!important;font-size:10px!important;line-height:1.3!important;padding:2px!important;border-radius:12px!important}
+#tbox{font-size:1.4rem!important;min-height:0!important;padding:0!important;border-radius:12px!important}
+#credit{font-size:10px!important;padding:2px 7px!important}
+}
+</style>
+<script>
+(()=>{let n=0;const t=setInterval(()=>{const b=document.getElementById('mbtn'),g=document.getElementById('tiles');if(b&&g){g.prepend(b);clearInterval(t)}else if(++n>60)clearInterval(t)},500)})();
 </script>
 </body>
 </html>
