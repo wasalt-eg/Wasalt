@@ -1485,21 +1485,29 @@ const tr=add('🌐 الترجمة','<select></select> <button type="button">⇄<
 const [a,b]=tr.querySelectorAll('select'),[sw,go]=tr.querySelectorAll('button');
 L.forEach(([v,t],i)=>{a.add(new Option(t,v));if(i)b.add(new Option(t,v))});a.value='en';b.value='ar';
 sw.onclick=()=>{const x=a.value;a.value=b.value;b.value=x==='auto'?'en':x};
-go.onclick=()=>{const t=tr.querySelector('textarea').value.trim();if(t)window.open('https://translate.google.com/?op=translate&sl='+a.value+'&tl='+b.value+'&text='+encodeURIComponent(t),'_blank')};
+const out=el('p');out.style.cssText='white-space:pre-wrap;font-size:1.1rem';out.dir='auto';go.after(out);
+go.onclick=async()=>{const t=tr.querySelector('textarea').value.trim();if(!t)return;if(a.value===b.value){out.textContent=t;return}
+ const size=x=>new TextEncoder().encode(x).length,parts=[];let cur='';for(const w of t.split(/(\s+)/)){if(cur&&size(cur+w)>450){parts.push(cur);cur=''}cur+=w}parts.push(cur);
+ go.disabled=true;out.textContent='بيترجم…';try{const res=[];for(const q of parts.filter(x=>x.trim())){const j=await(await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q.trim())+'&langpair='+(a.value==='auto'?'Autodetect':a.value)+'|'+b.value)).json();if(+j.responseStatus!==200)throw 0;res.push(j.responseData.translatedText)}out.textContent=res.join(' ')}
+ catch(e){out.textContent='ماترجمش. اتأكد من النت، أو ممكن حد الترجمة المجاني بتاع النهارده خلص.'}go.disabled=false};
 // مواعيد الصلاة
 const N={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
 const pr=add('🕌 ظبط مواعيد الصلاة','<label>البلد (بالإنجليزي) <input class="co"></label><label>المدينة <input class="ci"></label><p>سيب الخانة فاضية لو عايز الميعاد التلقائي.</p><div></div><button type="button" class="main">احفظ</button>');
 const box=pr.querySelector('div'),co=pr.querySelector('.co'),ci=pr.querySelector('.ci');
-S.pt=S.pt||{};co.value=S.country||'Egypt';ci.value=S.city||localStorage.getItem('city')||'Cairo';
+S.pt=S.pt||{};const abroad=S.country&&S.country!=='Egypt';co.value=abroad?S.country:'';ci.value=abroad?S.city||'':'';co.placeholder=ci.placeholder='لو برّه مصر';
 for(const k in N){const l=el('label',N[k]+' '),i=el('input');i.type='time';i.dataset.k=k;i.value=S.pt[k]||'';l.style.display='block';l.append(i);box.append(l)}
-pr.querySelector('button').onclick=()=>{S.pt={};box.querySelectorAll('input').forEach(i=>{if(i.value)S.pt[i.dataset.k]=i.value});S.country=co.value.trim()||'Egypt';S.city=ci.value.trim()||'Cairo';localStorage.setItem('city',S.city);save();setTimeout(()=>location.reload(),1500)};
+pr.querySelector('button').onclick=()=>{S.pt={};box.querySelectorAll('input').forEach(i=>{if(i.value)S.pt[i.dataset.k]=i.value});S.country=co.value.trim()||'Egypt';if(ci.value.trim()){S.city=ci.value.trim();localStorage.setItem('city',S.city)}save();setTimeout(()=>location.reload(),1500)};
 const az=el('button');az.type='button';az.className='main';const azt=()=>az.textContent=S.noAdhan?'🔕 الأذان مقفول، دوس تشغّله':'🔔 الأذان شغال، دوس تقفله';
 az.onclick=()=>{S.noAdhan=!S.noAdhan;save();azt()};azt();addEventListener('hashchange',azt);pr.querySelector('h2').after(az);
+// دمج الظبط جوه مواقيت الصلاة
+addEventListener('load',()=>setTimeout(()=>{const h=[...document.querySelectorAll('h2,h3')].find(x=>x.textContent.includes('مواقيت الصلاة')&&!pr.contains(x));if(!h)return;const t=h.parentElement;
+ t.querySelectorAll('select').forEach(x=>x.addEventListener('change',()=>{S.country='Egypt';save()}));
+ const sub=el('h3','⚙️ ظبط المواعيد والأذان');t.append(sub,...[...pr.children].filter(x=>x.tagName!=='H2'));pr.remove()},200));
 // أزرار في الرئيسية
 addEventListener('load',()=>setTimeout(()=>{const tiles=document.getElementById('tiles');if(!tiles)return;
- for(const n of ['🌐 الترجمة','🕌 ظبط مواعيد الصلاة']){const t=el('button',n);t.type='button';t.onclick=()=>{document.querySelectorAll('div#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes(n.slice(3)));if(m)m.click()};tiles.append(t)}},400));
+ for(const n of ['🌐 الترجمة','🕌 مواقيت الصلاة']){const t=el('button',n);t.type='button';t.onclick=()=>{document.querySelectorAll('div#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes(n.slice(3)));if(m)m.click()};tiles.append(t)}},400));
 if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
-if(!localStorage.getItem('seenNote')){alert(note);localStorage.setItem('seenNote','1')}
+const acc=document.getElementById('accd');if(acc){const sm=el('p',note);sm.style.cssText='font-size:.75rem;opacity:.7';acc.append(sm)}
 const db=firebase.firestore();
 firebase.auth().onAuthStateChanged(async x=>{if(!x)return;
  const beat=()=>{if(!document.hidden)db.doc('users/'+x.uid).update({lastSeen:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})};
