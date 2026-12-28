@@ -944,7 +944,7 @@ body:not(.one) main>section#qsec.open{display:block!important}body:not(.one) mai
 (()=>{
 if(!localStorage.getItem('sess'))return;
 const s=document.createElement('section');s.id='qsec';
-s.innerHTML='<h2>📖 ورد القرآن</h2><label>السورة <select id="qs"></select></label><div class="row"><label>من صفحة <input type="number" id="qp" min="1" max="604"></label><label>عدد الصفحات <input type="number" id="qn" min="1" max="604"></label></div><div id="qinfo"></div><progress id="qbar" max="604" aria-label="تقدم الختمة"></progress><div class="row"><button type="button" class="main" id="qopen">افتح الورد</button></div><div id="qtext" dir="rtl"></div><div class="row"><button type="button" id="qmore" hidden>كمّل الصفحات</button><button type="button" class="main" id="qdone" hidden>قريت ✅</button></div>';
+s.innerHTML='<h2>📖 ورد القرآن</h2><label>السورة <select id="qs"></select></label><div class="row"><label>من صفحة <input type="number" id="qp" min="1" max="604"></label><label>عدد الصفحات <input type="number" id="qn" min="1" max="604"></label></div><div id="qinfo"></div><progress id="qbar" max="604" aria-label="تقدم الختمة"></progress><div class="row"><button type="button" class="main" id="qopen">افتح الورد</button></div><div id="qtext" dir="rtl"></div><div class="row"><button type="button" id="qmore" hidden>كمّل الصفحات</button><button type="button" class="main" id="qdone">قريت ✅</button></div>';
 document.querySelector('main').prepend(s);
 const plan=document.getElementById('list').closest('section'),tiles=document.createElement('div');tiles.id='tiles';
 for(const [text,card] of [['📖 ورد القرآن',s],['🗓️ الخطة اليومية',plan]]){const b=document.createElement('button');b.type='button';b.textContent=text;
@@ -959,7 +959,7 @@ let shown=0,next=0,end=0,run=0;
 const info=()=>{const q=Q(),to=Math.min(604,q.p+q.n-1);g('qn').value=q.n;g('qp').value=q.p;g('qbar').value=q.p-1;
  if(P[g('qs').value]!==q.p)g('qs').value=Math.max(0,P.findLastIndex(x=>x<=q.p));
  g('qinfo').textContent=(q.last===key()?'خلصت ورد النهارده 💚 اللي بعده: ':'ورد النهارده: ')+'من صفحة '+q.p+' لصفحة '+to+' | ختمات: '+q.k};
-const reset=()=>{run++;shown=next=0;g('qtext').textContent='';g('qdone').hidden=g('qmore').hidden=true;g('qopen').disabled=false;info()};
+const reset=()=>{run++;shown=next=0;g('qtext').textContent='';g('qmore').hidden=true;g('qopen').disabled=false;info()};
 const clamp=v=>Math.min(604,Math.max(1,Math.round(+v)||1));
 g('qs').onchange=()=>{Q().p=P[g('qs').value];save();reset()};
 g('qp').onchange=()=>{Q().p=clamp(g('qp').value);save();reset()};
@@ -977,7 +977,7 @@ const load=async()=>{const me=run,box=g('qtext'),from=next,to=Math.min(end,from+
  finally{if(me===run)g('qopen').disabled=g('qmore').disabled=false}};
 g('qopen').onclick=()=>{reset();const q=Q();next=q.p;end=Math.min(604,q.p+q.n-1);load()};
 g('qmore').onclick=load;
-g('qdone').onclick=()=>{const q=Q();if(!shown)return;if(shown>=604){q.p=1;q.k++}else q.p=shown+1;q.last=key();save();reset()};
+g('qdone').onclick=()=>{const q=Q();if(!shown&&q.last===key())return;const to=shown||Math.min(604,q.p+q.n-1);if(to>=604){q.p=1;q.k++}else q.p=to+1;q.last=key();save();reset()};
 const pc=document.createElement('div');pc.innerHTML='<b></b><progress max="100" value="0" style="width:100%" aria-label="نسبة إنجاز الخطة"></progress>';
 document.getElementById('list').before(pc);
 const pct100=()=>{const l=S.days[key()]||[],d=l.filter(x=>x.d).length,v=l.length?Math.round(d/l.length*100):0;pc.firstChild.textContent='خلصت '+d+' من '+l.length+' ('+v+'%)';pc.lastChild.value=v};
@@ -1311,6 +1311,107 @@ const setup=dg=>{
 const look=()=>{const dg=document.getElementById('adm');if(!dg||!dg.querySelector('.ls'))return false;setup(dg);return true};
 if(!look()){const o=new MutationObserver(()=>{if(look())o.disconnect()});o.observe(document.body,{childList:true})}
 })();
+</script>
+<style>#tbox{position:absolute;right:8px;z-index:5;width:64px;height:54px;padding:0;margin:0;border-radius:16px;border:2px solid var(--a);background:var(--card);font-size:28px}#tbox[hidden]{display:none}.xs textarea,.xs input:not([type=file]){max-width:100%;margin:4px 0}.stars button{padding:4px 10px}</style>
+<script>
+(()=>{
+if(!localStorage.getItem('sess'))return;
+const main=document.querySelector('main');
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e};
+const add=(h,html='')=>{const s=el('section');s.className='xs';s.innerHTML='<h2>'+h+'</h2>'+html;main.append(s);return s};
+const q=(s,x)=>s.querySelector(x),btn=(t,f)=>{const b=el('button',t);b.onclick=f;return b};
+const subs=()=>[...document.getElementById('ls').options].map(o=>o.getAttribute('value')||o.textContent);
+const list=(box,items,empty)=>box.replaceChildren(...(items.length?items:[empty]).map(t=>el('li',t)));
+const running=()=>!!end&&!rest;
+
+const dis=add('👀 عدّاد السرحان','<p></p>');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running()){S.dis=S.dis||{};S.dis[key()]=(S.dis[key()]||0)+1;save()}});
+
+const eta=add('📅 هتخلّص امتى؟','<ul></ul>');
+const drawEta=()=>{S.pace=S.pace||{};const ex=S.final||S.exam;
+ list(q(eta,'ul'),subs().map(n=>{const l=(S.les||{})[n]||[],d=l.filter(x=>x.d).length;if(!l.length)return n+': ضيف دروسها الأول';if(d===l.length)return n+': خلصت ✅';
+  const p=S.pace[n]||(S.pace[n]={day:key(),d}),days=(new Date(key())-new Date(p.day))/864e5,rate=(d-p.d)/days;
+  if(!(days>=3&&rate>0))return n+': محتاج كام يوم متابعة';
+  const end2=key(-Math.ceil((l.length-d)/rate));return n+': '+end2+(ex&&end2>ex?' ⚠️ بعد الامتحان':'')}),'مفيش مواد');save()};
+
+const eve=add('📄 ورقة ليلة الامتحان','<ul></ul>');
+const drawEve=()=>list(q(eve,'ul'),[...new Set([...Object.values(S.days||{}).flat().filter(x=>x.h&&!x.d).map(x=>'🔥 '+x.t),...(S.miss||[]).map(x=>'❌ '+x.en+' = '+x.ar),...Object.entries(S.stars||{}).filter(x=>x[1]<=2).map(x=>'⭐ '+x[0]),...(S.myq||[]).map(x=>'❓ '+x.q)])],'لسه مفيش حاجة تتراجع.');
+
+const gold=add('⏰ ساعتك الذهبية','<p></p>');
+setInterval(()=>{if(!running())return;const h=new Date().getHours(),k=h>=4&&h<12?'الصبح':h>=12&&h<18?'العصر':'بالليل';S.hrs=S.hrs||{};S.hrs[k]=(S.hrs[k]||0)+1;save()},60000);
+
+const rate=add('⭐ فهمت قد إيه؟','<select></select><div class="row stars"></div><p></p>');
+const sel=q(rate,'select');
+const drawRate=()=>{sel.replaceChildren(...subs().flatMap(n=>((S.les||{})[n]||[]).filter(x=>x.d).map(x=>new Option(n+' | '+x.t))));if(!sel.length)q(rate,'p').textContent='علّم على درس إنه خلص من المنهج الأول.'};
+q(rate,'.row').append(...[1,2,3,4,5].map(v=>btn(v+'⭐',()=>{const t=sel.value;if(!t)return;S.stars=S.stars||{};S.stars[t]=v;if(v<=2){addTask(key(-1),{t:'مراجعة: '+t});refresh()}save();q(rate,'p').textContent=v<=2?'ضفتهولك مراجعة بكرة.':'اتسجل ✅'})));
+
+const voice=add('🎙️ اشرح بصوتك','<input placeholder="اسم الدرس" maxlength="40"> <button type="button">سجّل (دقيقة)</button><p></p><div></div>');
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('wasalt-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const uid=JSON.parse(localStorage.getItem('sess')).uid;
+const clips=async()=>{const st=(await db()).transaction('v').objectStore('v'),box=q(voice,'div');box.textContent='';
+ st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;const v=c.value,id=c.key;if(v.uid===uid){const a=el('audio'),d=el('div',v.name);a.controls=true;a.src=URL.createObjectURL(v.blob);d.append(a,btn('امسح',async()=>{(await db()).transaction('v','readwrite').objectStore('v').delete(id).onsuccess=clips}));box.append(d)}c.continue()}};
+let rec=null;const rb=q(voice,'button');
+rb.onclick=async()=>{if(rec){rec.stop();return}const p=q(voice,'p');try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(st);
+ rec.ondataavailable=e=>parts.push(e.data);const stop=setTimeout(()=>rec&&rec.stop(),60000);
+ rec.onstop=async()=>{clearTimeout(stop);st.getTracks().forEach(t=>t.stop());const blob=new Blob(parts,{type:rec.mimeType});rec=null;rb.textContent='سجّل (دقيقة)';p.textContent='اتحفظ على الموبايل ده.';
+  (await db()).transaction('v','readwrite').objectStore('v').add({uid,name:q(voice,'input').value.trim()||key(),blob}).onsuccess=clips};
+ rec.start();rb.textContent='وقّف التسجيل';p.textContent='🔴 بيسجل…'}catch(e){rec=null;p.textContent='لازم تسمح للمايك.'}};
+clips().catch(()=>{});
+
+const own=add('❓ سؤال لنفسك','<input placeholder="السؤال" maxlength="200"> <input placeholder="الإجابة" maxlength="300"> <button type="button">احفظ</button><div></div>');
+const drawQs=()=>{const box=q(own,'div'),due=(S.myq||[]).filter(x=>x.due<=key());box.textContent='';
+ if(!due.length){box.textContent='مفيش أسئلة عليك النهارده. اللي تكتبه بيرجعلك بعد أسبوع.';return}
+ const x=due[0],p=el('p',x.q),b=btn('ورّيني الإجابة',()=>{b.replaceWith(el('p',x.a),btn('عرفتها ✅',()=>{x.due=key(-14);save();drawQs()}),btn('لأ ❌',()=>{x.due=key(-1);save();drawQs()}))});box.append(p,b)};
+q(own,'button').onclick=()=>{const [a,b]=own.querySelectorAll('input');if(!a.value.trim()||!b.value.trim())return;(S.myq=S.myq||[]).push({q:a.value.trim(),a:b.value.trim(),due:key(-7)});a.value=b.value='';save();drawQs()};
+
+const card=add('🏆 كارت إنجاز','<canvas width="600" height="600" style="width:100%;border-radius:16px"></canvas><button type="button">شارك أو نزّل</button>');
+const cv=q(card,'canvas');
+const drawCard=()=>{const c=cv.getContext('2d');let m=0;for(let i=0;i<7;i++)m+=+((S.log||{})[key(i)]||0);const done=Object.values(S.les||{}).flat().filter(x=>x.d).length;
+ c.fillStyle='#0c0f0c';c.fillRect(0,0,600,600);c.strokeStyle='#8fbf60';c.lineWidth=10;c.strokeRect(20,20,560,560);c.textAlign='center';c.direction='rtl';
+ [['Wasalt 🏆',120,64],[JSON.parse(localStorage.getItem('sess')).name||'',200,40],[Math.round(m/6)/10+' ساعة',330,80],['مذاكرة آخر 7 أيام',385,32],[done+' درس خلصان',480,44]].forEach(([t,y,z],i)=>{c.fillStyle=i%2?'#fff':'#e4f25a';c.font='bold '+z+'px sans-serif';c.fillText(t,300,y)})};
+q(card,'button').onclick=()=>cv.toBlob(async b=>{const f=new File([b],'wasalt.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}const a=el('a');a.href=URL.createObjectURL(b);a.download='wasalt.png';a.click()});
+
+const tips=['اشرب مية 💧','قوم اتمشى دقيقتين 🚶','بص بعيد عن الشاشة 👀','افرد ضهرك ورقبتك 🧘'];
+const brk=add('💧 استراحة صح','<p>في وقت الراحة هيظهرلك اقتراح فوق التايمر.</p>');
+const tip=el('p');tip.style.cssText='text-align:center;font-weight:700';document.getElementById('go').closest('main>*').prepend(tip);
+setInterval(()=>{const on=!!end&&rest;if(on&&!tip.textContent)tip.textContent=tips[Math.floor(Math.random()*tips.length)];else if(!on)tip.textContent=''},1000);
+
+const draw=()=>{const n=(S.dis||{})[key()]||0;q(dis,'p').textContent='النهارده خرجت '+n+' مرة والتايمر شغال. درجة تركيزك: '+Math.max(0,100-n*10)+'%';
+ const h=Object.entries(S.hrs||{}).sort((a,b)=>b[1]-a[1]);q(gold,'p').textContent=h.length?'أكتر وقت بتذاكر فيه: '+h[0][0]:'شغّل التايمر كام يوم وهقولك.';
+ drawEta();drawEve();drawRate();drawQs();drawCard()};
+addEventListener('hashchange',draw);draw();
+
+const go2=name=>{const b=document.querySelectorAll('#bar button');b[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes(name));if(m)m.click()};
+const box=btn('🌱',()=>go2('شجرتك'));box.id='tbox';box.setAttribute('aria-label','شجرتك');document.body.append(box);
+const place=()=>{const chip=[...document.body.children].find(x=>x.tagName==='BUTTON'&&x.textContent.startsWith('🌟'));box.hidden=!chip||chip.hidden;if(box.hidden)return;
+ box.style.top=(chip.offsetTop+chip.offsetHeight+6)+'px';const t=document.getElementById('tree');if(t&&t.textContent)box.textContent=t.textContent};
+setInterval(place,500);
+addEventListener('load',()=>setTimeout(()=>{const tiles=document.getElementById('tiles');
+if(tiles)['⚡ سباق الكلمات','❓ سؤال لنفسك','📄 ورقة ليلة الامتحان','🏆 كارت إنجاز'].forEach(t=>tiles.append(btn(t,()=>go2(t.slice(t.indexOf(' ')+1)))))},300));
+})();
+</script>
+<style>#pray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}#pray button{padding:8px 0;margin:0;border-radius:14px;font-size:.85rem}#pray button.on{background:var(--a);color:var(--card);font-weight:700}#ptbar{grid-column:1/-1;text-align:center;font-weight:700;font-size:1.15rem;padding:14px;border:2px solid var(--a);border-radius:18px;background:var(--card)}#ptbar[hidden]{display:none}body.one #ptbar{display:none}</style>
+<script>
+addEventListener('load',()=>setTimeout(()=>{
+if(!localStorage.getItem('sess'))return;
+const total=()=>{const tasks=Object.values(S.days||{}).flat().filter(x=>x.d).length,
+ pray=Object.values(S.pray||{}).reduce((a,l)=>a+l.length,0),
+ les=Object.values(S.les||{}).flat().filter(x=>x.d).length;
+ return (tasks+pray+les+(S.qdays||[]).length)*10};
+const bar=document.createElement('div');bar.id='ptbar';const tiles=document.getElementById('tiles');if(tiles)tiles.before(bar);
+const show=()=>{if(S.q&&S.q.last===key()&&!(S.qdays||[]).includes(key())){(S.qdays=S.qdays||[]).push(key());save()}
+ const p=total(),t=p+' نقطة، مستوى '+(Math.floor(p/100)+1);
+ const a=document.getElementById('pts'),txt='🏆 نقطك: '+t;if(a.textContent!==t)a.textContent=t;document.getElementById('lvl').value=p%100;
+ if(bar.textContent!==txt)bar.textContent=txt;if(tiles)bar.hidden=tiles.hidden};
+points=show;
+const card=[...document.querySelectorAll('.hc')].find(s=>s.querySelector('h3').textContent.includes('مواقيت الصلاة'));
+if(card){const box=document.createElement('div');box.id='pray';card.append(box);let day='';
+ const draw=()=>{day=key();const done=(S.pray||{})[day]||[];box.replaceChildren(...[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].map(([k,n])=>{
+  const b=document.createElement('button');b.type='button';const on=done.includes(k);b.className=on?'on':'';b.textContent=(on?'✓ ':'')+n;b.setAttribute('aria-pressed',on);
+  b.onclick=()=>{S.pray=S.pray||{};const l=S.pray[key()]||[];S.pray[key()]=l.includes(k)?l.filter(x=>x!==k):[...l,k];save();draw();show()};return b}))};
+ draw();setInterval(()=>{if(day!==key())draw()},60000)}
+show();setInterval(show,1000);
+},400));
 </script>
 </body>
 </html>
