@@ -352,7 +352,7 @@ function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return l
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
  s.textContent=(x.h?'🔥 ':'')+x.t;const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
- const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':'10 نقط';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
+ const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':'15 نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
 function tasks(){$('list').replaceChildren(...rows(key()))}
 function refresh(){tasks();cal()}
 $('f').onsubmit=e=>{e.preventDefault();make('f',key())};
@@ -1271,7 +1271,7 @@ const add=(h,html)=>{const s=document.createElement('section');s.className='xs';
 const q=(s,x)=>s.querySelector(x);
 
 const TREES=[['lemon','ليمون',0,'🍋','round','#4f8f3a','#ffd83b'],['palm','نخلة',100,'🌴','palm','#3f9b52','#b5651d'],['pine','صنوبر',250,'🌲','pine','#2e7d5b','#9be0c0'],['cherry','كرز ياباني',450,'🌸','round','#f29ac0','#fff'],['jacaranda','جاكرندا',700,'💜','wide','#8e6fd1','#d9c8ff'],['gold','الشجرة الدهبي',1200,'👑','round','#d9a522','#fff3b0'],['olive','زيتون',150,'🫒','wide','#7d8f4e','#3d4a1f'],['orange','برتقال',200,'🍊','round','#2f7d32','#ff9818'],['apple','تفاح',350,'🍎','round','#4c9a2a','#e23b3b'],['mango','مانجا',550,'🥭','wide','#1f6f43','#ffb327'],['ice','شجرة التلج',900,'❄️','pine','#7fc8e8','#ffffff'],['galaxy','شجرة المجرة',1600,'🌌','wide','#3b2a7a','#7df9ff']];TREES.sort((a,b)=>a[2]-b[2]);
-TREES.forEach(t=>t[2]=Math.ceil(t[2]*1.2/10)*10);
+TREES.forEach(t=>t[2]=Math.ceil(t[2]*2.5/10)*10);
 const STG=[[0,'بذرة'],[1,'شتلة'],[5,'صغيرة'],[15,'كبيرة'],[30,'مثمرة 🎉']];
 const stage=h=>STG.reduce((a,x,i)=>h>=x[0]?i:a,0);
 const art=(t,h,dry)=>{const n=stage(h),[, , , ,shape,c0,f0]=t,c=dry?'#9a8456':c0,f=dry?'#6b5a3a':f0,k=[0,.4,.6,.82,1][n];
@@ -1287,7 +1287,7 @@ const tr=add('🌳 شجرتك','<div id="tree"></div><p></p><progress max="1" st
 let sig='';
 const tree=()=>{const total=Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60,F=S.fo=S.fo||{own:{lemon:0},sel:'lemon',seen:0,spent:0};
  if(total!==F.seen){if(total>F.seen)F.own[F.sel]+=total-F.seen;F.seen=total;save()}
- const dry=total>0&&![0,1,2].some(i=>(S.log||{})[key(i)]>0),pts=parseInt(document.getElementById('pts').textContent)||0,bal=Math.max(0,pts-F.spent);
+ const dry=total>0&&![0,1,2].some(i=>(S.log||{})[key(i)]>0),pts=window.PTS||0,bal=Math.max(0,pts-F.spent);
  const s=[F.sel,JSON.stringify(F.own),dry,bal].join();if(s===sig)return;sig=s;
  const t=TREES.find(x=>x[0]===F.sel),h=F.own[F.sel],n=stage(h),next=STG[n+1],box=q(tr,'#tree'),[info,,money]=tr.querySelectorAll('p');
  box.innerHTML=art(t,h,dry);box.dataset.e=dry?'🍂':n?t[3]:'🌱';
@@ -1474,10 +1474,11 @@ if(!localStorage.getItem('sess'))return;
 const total=()=>{const tasks=Object.values(S.days||{}).flat().filter(x=>x.d).length,
  pray=Object.values(S.pray||{}).reduce((a,l)=>a+l.length,0),
  les=Object.values(S.les||{}).flat().filter(x=>x.d).length;
- return (tasks+pray+les+(S.qdays||[]).length)*10};
+ const hr=Math.floor(Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60);
+ return (tasks+pray+les)*15+((S.qdays||[]).length+hr)*20};
 const bar=document.createElement('div');bar.id='ptbar';const tiles=document.getElementById('tiles');if(tiles)tiles.before(bar);
 const show=()=>{if(S.q&&S.q.last===key()&&!(S.qdays||[]).includes(key())){(S.qdays=S.qdays||[]).push(key());save()}
- const p=total(),t=p+' نقطة، مستوى '+(Math.floor(p/100)+1);
+ const p=window.PTS=total(),t=p+' نقطة، مستوى '+(Math.floor(p/100)+1);
  const a=document.getElementById('pts'),txt='🏆 نقطك: '+t;if(a.textContent!==t)a.textContent=t;document.getElementById('lvl').value=p%100;
  if(bar.textContent!==txt)bar.textContent=txt;if(tiles)bar.hidden=tiles.hidden};
 points=show;
@@ -1739,7 +1740,7 @@ id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){if(w.
 swDraw();
 id('go').addEventListener('click',()=>{if(w.t)id('swG').click()},true);
 const note=(el,t)=>{if(el){const n=document.createElement('p');n.textContent=t;el.append(n)}};
-note(box,'⭐ كل ساعة مذاكرة = 10 نقط');note(id('qinfo')?.parentElement,'⭐ الـ10 نقط بتتحسب لما تفتح الورد هنا وتفضل على كل صفحة 45 ثانية على الأقل، وبعدين تدوس إنك خلصت.');
+note(box,'⭐ كل ساعة مذاكرة = 20 نقطة');note(id('qinfo')?.parentElement,'⭐ الـ20 نقطة بتتحسب لما تفتح الورد هنا وتفضل على كل صفحة 45 ثانية على الأقل، وبعدين تدوس إنك خلصت.');
 const pi=document.createElement('p');pi.id='ptInfo';id('list')?.after(pi);
 setInterval(()=>{if(document.hidden)return;const m=innerHeight/2;for(const g of document.querySelectorAll('#qtext .qpage')){const r=g.getBoundingClientRect();if(r.top<m&&r.bottom>m)g.dataset.s=(+g.dataset.s||0)+1}},1000);
 id('qdone')?.addEventListener('click',()=>{const g=[...document.querySelectorAll('#qtext .qpage')];if(g.length>=(S.q?.n||4)&&g.every(x=>+x.dataset.s>=45)){S.qd=S.qd||{};S.qd[key()]=1;save();setTimeout(points)}else alert('الورد هيتسجل، بس من غير نقط: لازم تقرا كل الصفحات هنا.')},true);
@@ -1799,5 +1800,43 @@ if(me){const fr=card(G('pts').closest('section').querySelector('h2'),'👥 تح�
 const all=()=>{dream();review()};all();addEventListener('hashchange',all);document.addEventListener('click',e=>{if(!rv.contains(e.target))setTimeout(all,50)});document.addEventListener('submit',()=>setTimeout(all,50));
 })();
 </script>
+<style>
+html[data-th=matrix]:root:root:root{color-scheme:dark!important;--bg:#050805!important;--card:#0f160f!important;--ink:#f6f6f6!important;--mute:#bcc0c6!important;--a:#3dff8b!important;--b:#c6ff4d!important;--line:color-mix(in srgb,#3dff8b 30%,#0f160f)!important}html[data-th=matrix]:root:root:root body{background:#050805!important}
+html[data-th=orange]:root:root:root{color-scheme:dark!important;--bg:#1c1d20!important;--card:#292b2f!important;--ink:#f6f6f6!important;--mute:#bcc0c6!important;--a:#ff9442!important;--b:#ffc58a!important;--line:color-mix(in srgb,#ff9442 30%,#292b2f)!important}html[data-th=orange]:root:root:root body{background:#1c1d20!important}
+html[data-th=gold]:root:root:root{color-scheme:dark!important;--bg:#0c0b09!important;--card:#191711!important;--ink:#f6f6f6!important;--mute:#bcc0c6!important;--a:#e3bd62!important;--b:#f4dc9c!important;--line:color-mix(in srgb,#e3bd62 30%,#191711)!important}html[data-th=gold]:root:root:root body{background:#0c0b09!important}
+html[data-th=royal]:root:root:root{color-scheme:dark!important;--bg:#0a0d24!important;--card:#1b2150!important;--ink:#f6f6f6!important;--mute:#bcc0c6!important;--a:#f0c75e!important;--b:#b9a2ff!important;--line:color-mix(in srgb,#f0c75e 30%,#1b2150)!important}html[data-th=royal]:root:root:root body{background:#0a0d24!important}
+html[data-th=candy]:root:root:root{color-scheme:dark!important;--bg:#2a1140!important;--card:#3b1d5a!important;--ink:#f6f6f6!important;--mute:#bcc0c6!important;--a:#ff8bd1!important;--b:#7ef0e0!important;--line:color-mix(in srgb,#ff8bd1 30%,#3b1d5a)!important}html[data-th=candy]:root:root:root body{background:#2a1140!important}
+html[data-sh=calm] :is(main>section,.hc){border:0!important;border-radius:0!important;border-bottom:2px solid var(--line)!important;background:transparent!important;box-shadow:none!important}html[data-sh=calm] :is(main button,#menu button){border:0!important;border-radius:99px!important;background:color-mix(in srgb,var(--a) 20%,var(--card))!important}
+html[data-sh=note] :is(main>section,.hc){border:2px solid var(--ink)!important;border-radius:4px 20px 6px 18px!important;box-shadow:5px 5px 0 var(--ink)!important}html[data-sh=note] :is(main button,#menu button){border:2px dashed var(--ink)!important;border-radius:4px!important}html[data-sh=note] body{font-family:cursive!important}
+html[data-sh=glass] :is(main>section,.hc){background:color-mix(in srgb,var(--card) 60%,transparent)!important;border:1px solid #fff6!important;border-radius:28px!important;box-shadow:0 8px 24px #0005!important;backdrop-filter:blur(10px)}html[data-sh=glass] :is(main button,#menu button){border:1px solid #fff6!important;border-radius:18px!important}html[data-sh=glass] body{background-image:radial-gradient(circle at 10% 10%,#38bdf855,transparent 45%),radial-gradient(circle at 90% 70%,#c084fc55,transparent 45%)!important;background-attachment:fixed!important}
+html[data-sh=game] :is(main>section,.hc){border:3px solid var(--a)!important;border-radius:8px!important;border-bottom-width:9px!important}html[data-sh=game] :is(main button,#menu button){border:0!important;border-radius:6px!important;background:var(--a)!important;color:var(--bg)!important;font-weight:900!important;box-shadow:0 5px 0 #0008!important}
+#stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stg>div{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}#stg button{width:100%;margin:4px 0 0}#stg .on{border-color:var(--a)}#sfab{position:fixed;left:0;top:40%;z-index:6;margin:0;padding:10px 8px;border-radius:0 16px 16px 0;border:2px solid var(--a);background:var(--card);font-size:24px}
+</style>
+<script>addEventListener('load',()=>setTimeout(()=>{
+(()=>{
+if(!localStorage.getItem('sess'))return;
+const sec=document.createElement('section');sec.className='xs';sec.innerHTML='<h2>🛍️ المتجر</h2><p id="sbal"></p><p>دوس «جرّب» وشوف. لو خرجت من المتجر من غير ما تشتري، كل حاجة بترجع.</p><h3>السمات</h3><div></div><h3>الأشكال</h3><div></div>';
+document.querySelector('main').append(sec);
+const D={th:[['','أساسي',0],['matrix','ماتريكس',1200],['orange','برتقالي',1500],['gold','ذهبي',2500],['royal','ملكي',3000],['candy','كاندي',2000]],sh:[['','العادي',0],['calm','هادي',1000],['note','كشكول',1500],['glass','زجاجي',2200],['game','ألعاب',3000]]};
+const st=()=>{const x=S.store=S.store||{};x.own=x.own||{};x.th=x.th||'';x.sh=x.sh||'';return x};
+const fo=()=>S.fo=S.fo||{own:{lemon:0},sel:'lemon',seen:0,spent:0};
+const bal=()=>Math.max(0,(window.PTS||0)-fo().spent);
+let tryOn={},last='';
+const apply=()=>{const r=document.documentElement,x=st();for(const k of ['th','sh']){const v=k in tryOn?tryOn[k]:x[k];if(v)r.dataset[k]=v;else delete r.dataset[k]}};
+const draw=()=>{const x=st();sec.querySelector('#sbal').textContent='رصيدك: '+bal()+' نقطة';
+ ['th','sh'].forEach((k,i)=>{const box=sec.querySelectorAll('h3+div')[i];box.id='stg';box.textContent='';
+  for(const [id,name,price] of D[k]){const c=document.createElement('div'),own=!id||x.own[k+id];c.append(name);if(x[k]===id)c.className='on';
+   const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;c.append(b)};
+   if(own)btn(x[k]===id?'✅ شغال':'استخدم',()=>{x[k]=id;delete tryOn[k];save();apply();draw()});
+   else{btn(tryOn[k]===id?'👀 بتجرّب':'جرّب',()=>{tryOn[k]=id;apply();draw()});
+    btn('🔒 اشتري '+price,()=>{if(bal()<price){alert('فاضلك '+(price-bal())+' نقطة');return}if(!confirm('تشتري '+name+' بـ '+price+' نقطة؟'))return;fo().spent+=price;x.own[k+id]=1;x[k]=id;delete tryOn[k];save();apply();draw()})}
+   box.append(c)}})};
+const fab=document.createElement('button');fab.id='sfab';fab.type='button';fab.textContent='🛍️';fab.setAttribute('aria-label','المتجر');document.body.append(fab);
+fab.onclick=()=>{document.querySelectorAll('#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(b=>b.textContent.includes('المتجر'));if(m)m.click()};
+setInterval(()=>{const seen=sec.offsetParent!==null;if(!seen){if(Object.keys(tryOn).length){tryOn={};apply()}last='';return}
+ const sig=bal()+JSON.stringify(st());if(sig!==last){last=sig;draw()}},300);
+apply();draw();
+})();
+},100));</script>
 </body>
 </html>
