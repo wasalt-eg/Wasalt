@@ -155,12 +155,13 @@ body.adaby section.sci{display:none!important}</style><link rel="manifest" href=
 <input id="un" placeholder="مثلًا: Unit 1 - Lesson 1 و 2" aria-label="اسم المجموعة">
 <label class="row">📷 افتح الكاميرا وصوّر الجدول<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
 <label>أو اختار صور من المعرض <input type="file" id="ph" accept="image/*" multiple></label><div id="pm2" role="status"></div>
+<details id="lh"><summary>القراءة مطلعتش مظبوطة؟ جرّب Google Lens (اختياري)</summary><ol><li>افتح تطبيق Google ودوس على علامة الكاميرا (Lens).</li><li>صوّر جدول الكلمات، واختار «النص».</li><li>حدد الكلمات كلها ودوس «نسخ».</li><li>ارجع هنا ودوس الزرار اللي تحت، ولو طلب إذن النسخ وافق.</li></ol><button type="button" id="lens" class="main">📋 الزق من Google Lens واعمل الجدول</button></details>
 <textarea id="words" rows="8" dir="auto" placeholder="apple = تفاحة" aria-label="الكلمات، كل كلمة في سطر"></textarea>
 <div class="row"><button id="sv" class="main">احفظ المجموعة</button></div></section>
 <section><h2>🎤 سمّع</h2><select id="grp" aria-label="المجموعة"></select>
 <label>الاتجاه <select id="way"><option value="mix">منوّع</option><option value="both">الاتنين لكل كلمة</option><option value="ar">إنجليزي ← عربي</option><option value="en">عربي ← إنجليزي</option></select></label>
-<div class="row"><button id="start" class="main">ابدأ التسميع</button><button id="edit">عدّل</button><button id="del">امسح المجموعة</button></div>
-<div id="qdir"></div><div id="qw" class="big" dir="auto"></div><div class="row"><button type="button" id="hear" hidden>🔊 اسمع</button></div><div id="qa" dir="auto"></div>
+<div class="row"><button id="tbl" class="main">📝 سمّع بالجدول</button><button id="start">واحدة واحدة</button><button id="edit">عدّل</button><button id="del">امسح المجموعة</button></div>
+<div id="sheet"></div><div id="qdir"></div><div id="qw" class="big" dir="auto"></div><div class="row"><button type="button" id="hear" hidden>🔊 اسمع</button></div><div id="qa" dir="auto"></div>
 <form id="qb" hidden><input id="ty" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="اكتب الإجابة" aria-label="إجابتك"><button id="ok" class="main">صحّح</button><button type="button" id="mic" hidden>🎤 قولها بصوتك</button><button type="button" id="me" hidden>إجابتي صح</button></form></section>
 <section><h2>🧠 حل واشرحلي</h2><label>صوّر السؤال <input type="file" id="sq" accept="image/*"></label><textarea id="sqt" rows="3" dir="auto" placeholder="أو اكتب السؤال هنا" aria-label="السؤال"></textarea><div class="row"><button id="solve" class="main">حل</button></div><div id="sol" dir="auto" role="status" style="white-space:pre-wrap;line-height:1.9"></div><div class="row" id="solacts" hidden><button id="keep">احفظ الحل</button><button id="bad">غلطت فيه، حطه في أغلاطي</button></div></section>
 <section><h2>📕 دفتر الأغلاط</h2><ul id="miss"></ul><div class="row"><button id="drill">سمّع أغلاط الكلمات</button></div><h2>💾 حلول محفوظة</h2><div id="sols"></div></section>
@@ -503,9 +504,9 @@ const prevTasks=tasks;tasks=()=>{prevTasks();summary()};
 syll();grades();fixed();
 S.words=S.words||{};
 let queue=[],total=0,right=0,sampler=null;
-const parse=t=>t.split('\n').map(l=>{const i=l.indexOf('=');return i<0?null:{en:l.slice(0,i).trim(),ar:l.slice(i+1).trim()}}).filter(x=>x&&x.en&&x.ar);
+const parse=t=>t.split('\n').map(l=>{if(!l.includes('='))l=l.replace(/^\s*([A-Za-z][^\u0600-\u06FF]*?)[\s\-–:|]*(?=[\u0600-\u06FF])/,'$1=');const i=l.indexOf('=');return i<0?null:{en:l.slice(0,i).trim(),ar:l.slice(i+1).trim()}}).filter(x=>x&&x.en&&x.ar);
 function groups(sel){$('grp').replaceChildren(...Object.keys(S.words).map(n=>new Option(n+' ('+S.words[n].length+')',n,false,n===sel)))}
-function clearQuiz(msg){queue=[];$('qw').textContent=msg||'';$('qa').textContent=$('qdir').textContent='';$('qb').hidden=$('hear').hidden=true}
+function clearQuiz(msg){queue=[];$('sheet').textContent='';$('qw').textContent=msg||'';$('qa').textContent=$('qdir').textContent='';$('qb').hidden=$('hear').hidden=true}
 $('sv').onclick=()=>{const n=$('un').value.trim(),w=parse($('words').value);
  if(!n||!w.length){$('pm2').textContent='اكتب اسم المجموعة، وكل سطر: الإنجليزي = العربي';return}
  S.words[n]=w;save();groups(n);clearQuiz();$('pm2').textContent='اتحفظ '+w.length+' كلمة.'};
@@ -519,7 +520,29 @@ function ask(){const q=queue[0];
  $('qw').textContent=q.dir?q.w.en:q.w.ar;$('qa').textContent='';$('qb').hidden=false;$('hear').hidden=false;checked=false;$('me').hidden=true;$('ty').value='';$('ty').readOnly=false;$('ok').textContent='صحّح'}
 function begin(list){queue=list;total=list.length;right=0;ask()}
 const pairs=(w,way)=>shuffle(w.flatMap((x,i)=>(way==='both'?[true,false]:[way==='ar'?true:way==='en'?false:x.last===undefined?i%2===0:!x.last]).map(dir=>({w:x,dir,first:true}))));
-$('start').onclick=()=>{const w=S.words[$('grp').value];if(!w)return;const l=pairs(shuffle([...w]),$('way').value);l.forEach(q=>q.w.last=q.dir);save();begin(l)};
+const mk=(tag,text,parent)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e};
+function sheet(words){clearQuiz();const box=$('sheet'),rows=pairs(shuffle([...words]),$('way').value);
+ mk('p','اكتب المعنى في الخانة الفاضية وبعدين دوس صحّح.',box);
+ for(const q of rows){const d=mk('div',null,box);d.style.cssText='border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0';
+  mk('b',q.dir?q.w.en:q.w.ar,d).dir='auto';const i=mk('input',null,d);i.dir='auto';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocapitalize','off');i.placeholder=q.dir?'بالعربي':'بالإنجليزي';i.style.cssText='width:100%;box-sizing:border-box';
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...box.querySelectorAll('input')];(all[all.indexOf(i)+1]||i).focus()}};q.i=i;q.d=d}
+ const go=mk('button','✅ صحّح',box),res=mk('div',null,box);go.type='button';go.className='main';
+ go.onclick=()=>{const wrong=[];for(const q of rows){const ans=q.dir?q.w.ar:q.w.en,ok=[ans,...ans.split(/[،,\/؛]/)].map(norm).filter(Boolean).includes(norm(q.i.value));q.i.readOnly=true;q.d.style.borderColor=ok?'#35c46a':'#ff5258';
+    mk('div',ok?'✅ صح':'❌ الصح: '+ans,q.d).dir='auto';if(!ok){wrong.push(q.w);if(!S.miss.some(x=>x.en===q.w.en))S.miss.push({en:q.w.en,ar:q.w.ar})}}
+  save();book();go.remove();const n=rows.length,r=n-wrong.length;mk('div',Math.round(r/n*100)+'%',res).className='big';mk('p','صح '+r+' من '+n+'، وغلط '+wrong.length,res);
+  if(wrong.length){for(const w of new Set(wrong))mk('p',w.en+' = '+w.ar,res).dir='auto';const a=mk('button','🔁 سمّع الغلط بس',res);a.type='button';a.onclick=()=>{sheet([...new Set(wrong)]);box.scrollIntoView()}}
+  res.scrollIntoView({behavior:'smooth',block:'center'})}}
+function fromLens(t){const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);let list=parse(lines.join('\n'));
+ if(!list.length){const en=lines.filter(x=>/[A-Za-z]/.test(x)&&!/[\u0621-\u064A]/.test(x)),ar=lines.filter(x=>/[\u0621-\u064A]/.test(x)&&!/[A-Za-z]/.test(x));
+  if(en.length&&en.length===ar.length)list=en.map((e,i)=>({en:e,ar:ar[i]}))}return list}
+$('lens').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+ const list=fromLens(t.trim()?t:$('words').value);
+ if(!list.length){if(t.trim())$('words').value=t;$('pm2').textContent=t.trim()?'معرفتش أقسم الكلمات. خلّي كل سطر: الإنجليزي = العربي، ودوس الزرار تاني.':'انسخ الكلمات من Google Lens الأول، أو الزقها في المربع ودوس الزرار تاني.';return}
+ const n=$('un').value.trim()||'كلمات '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+ $('un').value=n;$('words').value=list.map(x=>x.en+' = '+x.ar).join('\n');S.words[n]=list;save();groups(n);sheet(list);
+ $('pm2').textContent='✅ '+list.length+' كلمة. راجع إن كل كلمة قدام معناها الصح.';setTimeout(()=>$('sheet').scrollIntoView({behavior:'smooth'}),100)};
+$('tbl').onclick=()=>{const w=S.words[$('grp').value];if(w)sheet(w)};
+$('start').onclick=()=>{$('sheet').textContent='';const w=S.words[$('grp').value];if(!w)return;const l=pairs(shuffle([...w]),$('way').value);l.forEach(q=>q.w.last=q.dir);save();begin(l)};
 const speak=(t,lang)=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.85;speechSynthesis.speak(u)};
 window.speak=speak;
 window.quiz=w=>{location.hash='tasmee';setTimeout(()=>{begin(pairs(w,'both'));$('qw').scrollIntoView({block:'center'})},300)};
@@ -567,21 +590,22 @@ function clean(d,W,H){const g=new Uint8Array(W*H),I=new Float64Array((W+1)*(H+1)
  const kill=new Uint8Array(W*H),scan=(n,len,at,min)=>{for(let k=0;k<n;k++)for(let j=0,s=0;j<=len;j++)if(j===len||!o[at(k,j)]){if(j-s>min)for(let t=s;t<j;t++)kill[at(k,t)]=1;s=j+1}};
  scan(H,W,(y,x)=>y*W+x,W*.15);scan(W,H,(x,y)=>y*W+x,Math.max(120,H*.08));
  for(let i=0;i<W*H;i++){const v=o[i]&&!kill[i]?0:255;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}}
+let wk;
 async function shrink(f){const b=await createImageBitmap(f),k=Math.min(2,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.drawImage(b,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);clean(d,c.width,c.height);x.putImageData(d,0,0);return c}
 const loadOCR=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.append(t)});
-function lineToPair(l){const w=l.words||[],pick=(re,strip,dir)=>w.filter(x=>re.test(x.text)).sort((a,b)=>dir*(a.bbox.x0-b.bbox.x0)).map(x=>x.text.replace(strip,'')).join(' ').trim();
+function lineToPair(l){const w=(l.words||[]).filter(x=>x.confidence===undefined||x.confidence>55),pick=(re,strip,dir)=>w.filter(x=>re.test(x.text)).sort((a,b)=>dir*(a.bbox.x0-b.bbox.x0)).map(x=>x.text.replace(strip,'')).join(' ').trim();
  const en=pick(/[A-Za-z]{2,}|^(a|I)$/,/[^A-Za-z'’\- ()]/g,1),ar=pick(/[\u0621-\u064A]{2,}|^و$/,/[^\u0621-\u0652،]/g,-1);return en?en+' = '+ar:''}
-$('ph').onchange=$('cam').onchange=async e=>{const inp=e.target,files=[...inp.files];if(!files.length)return;$('ph').disabled=$('cam').disabled=true;let wk;
- try{$('pm2').textContent='بجهّز قارئ الصور (أول مرة بتاخد شوية)…';await loadOCR();wk=await Tesseract.createWorker(['eng','ara']);let found=0;
+$('ph').onchange=$('cam').onchange=async e=>{const inp=e.target,files=[...inp.files];if(!files.length)return;$('ph').disabled=$('cam').disabled=true;
+ try{$('pm2').textContent='بجهّز قارئ الصور (أول مرة بتاخد شوية)…';await loadOCR();wk=wk||await Tesseract.createWorker(['eng','ara']);let found=0,lines=[];
   for(let i=0;i<files.length;i++){$('pm2').textContent='بقرا الصورة '+(i+1)+' من '+files.length+'…';
-   const {data}=await wk.recognize(await shrink(files[i])),out=(data.lines||[]).map(lineToPair).filter(Boolean);found+=out.length;
-   if(out.length)$('words').value+=($('words').value?'\n':'')+out.join('\n')}
-  const list=parse($('words').value);
-  if(found&&list.length){const n=$('un').value.trim()||'كلمات '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});$('un').value=n;S.words[n]=list;save();groups(n);clearQuiz();
-   $('pm2').textContent='✅ جهّزت '+list.length+' كلمة للتسميع. دوس «ابدأ التسميع». لو فيه غلط صلّحه تحت ودوس «احفظ المجموعة».';setTimeout(()=>$('start').scrollIntoView({behavior:'smooth',block:'center'}),100)}
-  else $('pm2').textContent=found?'قريت الإنجليزي بس من غير المعاني. اكتبها جنب كل كلمة واحفظ.':'مالقيتش كلمات، صوّر من قريب وفي نور كويس.'}
- catch(e){$('pm2').textContent='معرفتش أقرا الصورة، اتأكد من النت وجرّب تاني.'}
- finally{if(wk)await wk.terminate();inp.value='';$('ph').disabled=$('cam').disabled=false}};
+   const {data}=await wk.recognize(await shrink(files[i])),out=(data.lines||[]).map(lineToPair).filter(Boolean);lines.push(...out)}
+  const good=lines.filter(t=>/[A-Za-z]{3,}.*=.*[\u0621-\u064A]{2,}/.test(t));
+  if(good.length&&good.length>=lines.length/2){found=good.length;$('un').value='';$('words').value=good.join('\n')}
+  if(found){const list=parse($('words').value),n='كلمات '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});$('un').value=n;S.words[n]=list;save();groups(n);sheet(list);
+   $('pm2').textContent='✅ طلّعت '+list.length+' كلمة. راجعها تحت لو فيه غلط.';setTimeout(()=>$('sheet').scrollIntoView({behavior:'smooth'}),100)}
+  else {$('pm2').textContent='الصورة مطلعتش واضحة، فمحفظتش حاجة. صوّرها تاني من قريب، أو امشي على خطوات Google Lens اللي تحت.';$('lh').open=true}}
+ catch(e){$('pm2').textContent='معرفتش أقرا الصورة، اتأكد من النت وجرّب تاني، أو استخدم Google Lens.';$('lh').open=true}
+ finally{inp.value='';$('ph').disabled=$('cam').disabled=false}};
 for(const [p] of [['f'],['d']])$(p+'k').addEventListener('change',e=>{if(e.target.value==='تسميع'&&$(p+'s').value==='إنجليزي')location.hash='tasmee'});
 groups();
 $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),out=$('sol');
