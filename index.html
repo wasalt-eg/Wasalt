@@ -190,6 +190,10 @@ BR['أزهر علمي']=[...AZ,'إنجليزي','فيزيا','كيمياء','أ�
 BR['أزهر أدبي']=[...AZ,'إنشاء','إنجليزي','تاريخ','جغرافيا','إحصاء'];
 let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 const DK=me?'desk_'+me.uid:'desk_guest';
+// بيانات لازم تمشي مع الحساب مش مع الموبايل
+const XK=me?{appname:'appname',usubs:'usubs_'+me.uid,plats:'plats',vunit:'vunit',lang:'lang'}:{};
+if(me)try{const o=localStorage.getItem('own');if(o&&o!==me.uid)['appname','plats','vunit','lang'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('own',me.uid);
+ const x=(JSON.parse(localStorage.getItem(DK))||{}).x||{};for(const k in XK)if(x[k]!=null)localStorage.setItem(XK[k],x[k])}catch(e){}
 const UNI=!!me&&/^جامعي/.test(me.br);let US=[];try{US=JSON.parse(localStorage.getItem('usubs_'+me.uid))||[]}catch(e){}
 window.MYSUBS=UNI?(US.length?US:['مادة عامة']):BR[me?me.br:'علمي علوم'];
 document.querySelectorAll('select').forEach(x=>{if([...x.options].some(o=>o.text==='عربي'))x.innerHTML=window.MYSUBS.map(v=>'<option>'+v+'</option>').join('')});
@@ -236,7 +240,7 @@ document.addEventListener('DOMContentLoaded',()=>{const main=document.querySelec
  const sec=el('section');sec.innerHTML='<h2>حسابي</h2><div id="who"></div><small id="uid" dir="ltr"></small><label>اسم الأبليكيشن <input id="appn" maxlength="24"></label><div class="row"><button id="outb">تسجيل خروج</button></div>';main.append(sec);panels.push(sec);
  const sh=()=>panels.forEach(x=>x.hidden=location.hash!=='#tools');addEventListener('hashchange',sh);sh();
  g('who').textContent=me.name+' - '+me.br;g('uid').textContent=me.uid;g('appn').value=localStorage.getItem('appname')||'';
- g('appn').oninput=()=>{localStorage.setItem('appname',g('appn').value.trim());title()};g('outb').onclick=async()=>{await push(true);out()};
+ g('appn').oninput=()=>{localStorage.setItem('appname',g('appn').value.trim());keep('appname',g('appn').value.trim());title()};g('outb').onclick=async()=>{await push(true);out()};
  au.onAuthStateChanged(async u=>{if(!u||u.uid!==me.uid){localStorage.removeItem('sess');location.reload();return}
   try{const p=(await db.doc('users/'+u.uid).get({source:'server'})).data();if(!p||p.blocked)return out();
    ready=true;db.doc('data/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache)return;remote=d.data()?.s;got=true;push()});const SD='day_'+u.uid,td=new Date().toDateString();if(localStorage.getItem(SD)!==td){await db.doc('users/'+u.uid).update({lastSeen:now()});localStorage.setItem(SD,td)}
@@ -277,6 +281,8 @@ const $=id=>document.getElementById(id);
 let S={w:25,r:5,goal:120,n:{},tasks:[],log:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(DK))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){}};
+function keep(k,v){S.x={...S.x,[k]:v};save()}
+for(const k in XK){const v=localStorage.getItem(XK[k]);if(v!=null&&(S.x||{})[k]==null)keep(k,v)}
 const key=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('en-CA')};
 let rest=false,left=S.w*60,end=0,ctx;
 let long=false;
@@ -911,7 +917,7 @@ function walk(n,m){
  if(n.placeholder){const v=tr(n.placeholder,m);if(v!==n.placeholder)n.placeholder=v}
  n.childNodes.forEach(c=>walk(c,m))}
 const ob=new MutationObserver(l=>l.forEach(r=>r.type==='characterData'?walk(r.target,en):r.addedNodes.forEach(c=>walk(c,en))));
-function set(l){const was=lang;lang=l;localStorage.setItem('lang',l);ob.disconnect();
+function set(l){const was=lang;lang=l;localStorage.setItem('lang',l);if(window.keep)keep('lang',l);ob.disconnect();
  document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
  if(l==='en'){walk(document.body,en);ob.observe(document.body,{subtree:true,childList:true,characterData:true})}else if(was==='en')walk(document.body,ar)}
 window.setLang=set;
@@ -1040,7 +1046,7 @@ const fill=()=>{
  const g=mk('button','🎤 سمّع كلمات النهارده',wd);g.type='button';g.className='main';g.onclick=()=>window.quiz&&quiz(five);
  mk('p','كلمات الترم الأول: اختار وحدة وسمّع 10 منها',wd);
  const sel=mk('select','',wd);sel.setAttribute('aria-label','الوحدة');for(const n in VOC)sel.add(new Option(n+' ('+VOC[n].length+')',n));
- sel.value=localStorage.getItem('vunit')||'Unit 1';sel.onchange=()=>localStorage.setItem('vunit',sel.value);
+ sel.value=localStorage.getItem('vunit')||'Unit 1';sel.onchange=()=>{localStorage.setItem('vunit',sel.value);keep('vunit',sel.value)};
  const u=mk('button','سمّع الوحدة',wd);u.type='button';u.onclick=()=>{const l=VOC[sel.value].map(([en,ar])=>({en,ar})).sort(()=>Math.random()-.5).slice(0,10);window.quiz&&quiz(l)};
  const did=i=>(S.log[key(i)]||0)>0||(S.days[key(i)]||[]).some(x=>x.d)||(S.q&&S.q.last===key(i));
  let n=0,i=did(0)?0:1;while(i<3650&&did(i)){n++;i++}
@@ -1196,7 +1202,7 @@ document.body.append(d);
 const $=s=>d.querySelector(s);
 let L=[];try{L=JSON.parse(localStorage.getItem('plats'))||[]}catch(e){}
 const F=[['بسطتهالك','2KojKu7QTVsbzsaHw'],['Khaled Sakr','LccwUeO2EMyef54BD'],['مستر محمد عبدالمعبود','VjHoyQ8aySrkH7IVx'],['انجلشاوي','yh3Bzi2VBoqraZeEc'],['أحمد الجوهري','dY0S7rGYVwCJwTY58'],['جيو ماجد إمام','qDPEgih6lwHBko9W1'],['MAG Academy','JetSlgPL3VMNfJbwU']];
-const save=()=>localStorage.setItem('plats',JSON.stringify(L));
+const save=()=>{localStorage.setItem('plats',JSON.stringify(L));keep('plats',JSON.stringify(L))};
 const draw=()=>{const u=$('ul');u.textContent='';F.forEach(([n,k])=>{const li=document.createElement('li'),a=document.createElement('a');a.href='https://share.google/'+k;a.target='_blank';a.rel='noopener';a.textContent=n;li.append(a);u.append(li)});L.forEach((p,i)=>{const li=document.createElement('li'),a=document.createElement('a'),x=document.createElement('button');a.href=p.u;a.target='_blank';a.rel='noopener';a.textContent=p.n;x.type='button';x.textContent='✕';x.setAttribute('aria-label','امسح');x.onclick=()=>{L.splice(i,1);save();draw()};li.append(a,x);u.append(li)})};
 $('#pla').onclick=()=>{const n=$('#pln').value.trim();let v=$('#plu').value.trim(),u;if(v&&!/^[a-z]+:/i.test(v))v='https://'+v;try{u=new URL(v)}catch(e){}
  if(!n||!u||u.protocol!=='https:'){$('#plm').textContent='اكتب الاسم ولينك صح.';return}
@@ -1230,7 +1236,7 @@ let me=null;try{me=JSON.parse(localStorage.getItem('sess'))}catch(e){}
 if(!pw||!me||!/^جامعي/.test(me.br))return;
 const k='usubs_'+me.uid;let L=[];try{L=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
 const box=document.createElement('div');box.innerHTML='<h2>📘 موادي الجامعية</h2><ul></ul><input placeholder="اسم المادة" maxlength="30"> <button type="button">ضيف مادة</button>';
-const save=()=>{localStorage.setItem(k,JSON.stringify(L));location.reload()};
+const save=()=>{localStorage.setItem(k,JSON.stringify(L));keep('usubs',JSON.stringify(L));location.reload()};
 L.forEach((n,i)=>{const li=document.createElement('li'),x=document.createElement('button');li.textContent=n+' ';x.type='button';x.textContent='✕';x.onclick=()=>{L.splice(i,1);save()};li.append(x);box.querySelector('ul').append(li)});
 box.querySelector('input+button').onclick=()=>{const v=box.querySelector('input').value.trim().replace(/[<>&"]/g,'');if(v&&!L.includes(v)){L.push(v);save()}};
 pw.prepend(box);
@@ -1596,7 +1602,7 @@ if(!me){
  document.addEventListener('click',e=>{if(e.target.id!=='ago'||g('an').hidden)return;
   if(!a.value||!b.value){e.stopImmediatePropagation();e.preventDefault();alert('اختار طالب/طالبة والديانة الأول.');return}
   localStorage.setItem('new_prof',JSON.stringify({sx:a.value,rl:b.value,p:(document.querySelector('input[type=tel]')||{}).value||''}))},true);
- const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم مذاكرة طلاب الثانوية وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
+ const l=el('div');l.id='land';l.innerHTML='<div><h1>Wasalt</h1><p>منصة تنظّم وقتك ومذاكرتك كطالب، وتفضل معاك لحد الامتحان.</p><ul><li>🗓️ خطة يومية ومهام</li><li>⏱️ تايمر مذاكرة</li><li>📈 متابعة تقدمك ودرجاتك</li><li>🏆 ترتيب أسبوعي اختياري</li></ul><button type="button" class="main">إنشاء حساب</button><button type="button">تسجيل الدخول</button><small>تم تطوير بواسطة <bdi>ASFOUR</bdi></small></div>';
  const [up,inn]=l.querySelectorAll('button');up.onclick=()=>{if(g('an').hidden)g('asw').click();l.remove()};inn.onclick=()=>{if(!g('an').hidden)g('asw').click();l.remove()};
  document.body.append(l);return}
 const R=/القرآن|قرآن|أذكار|الأذكار|الصلاة|صلاة|رمضان|تسبيح|السبحة|ختمة|دعاء|﴿|🕌/;
@@ -1613,10 +1619,15 @@ addEventListener('load',()=>{
  const a=sel('msx','طالب ولا طالبة؟',SX),b=sel('mrl','الديانة',RL);
  const fill=()=>{a.value=S.sx||'';b.value=S.rl||''};fill();
  a.onchange=()=>{S.sx=a.value;save()};b.onchange=()=>{S.rl=b.value;save();apply()};
- card.append(a,b);(g('hub')||document.querySelector('main')).append(card);
+ card.append(a,b);const share=el('button','🔗 شارك المنصة');share.type='button';
+  share.onclick=()=>{const url=location.origin+location.pathname,text='جرّب منصة Wasalt، بتنظّم وقتك ومذاكرتك';
+   if(navigator.share)navigator.share({title:'Wasalt',text,url}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url))};
+  card.append(share);(g('hub')||document.querySelector('main')).append(card);
  const pop=(title,body,btn,ok)=>{const d=el('dialog'),x=el('button',btn);d.style.cssText='max-width:90%;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center;white-space:pre-line';
   x.onclick=()=>{if(ok&&!ok())return;d.close();d.remove()};d.append(el('h2',title),...body,x);document.body.append(d);d.showModal()};
- if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان. هنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر المذاكرة\n📚 أقسام تساعدك تذاكر وتتابع نفسك\n\n'+(S.sx==='f'?'ابدئي':'ابدأ')+' بحاجة صغيرة النهارده 💚')],'يلا نبدأ');
+ const tour=i=>{const T=[['✅ المهام','اكتب اللي وراك النهارده، وعلّم على كل حاجة تخلصها.'],['⏱️ التايمر','شغّل التايمر وانت بتذاكر، ووقتك بيتحسب في تقدمك.'],['📚 الأقسام','من قايمة الأقسام هتوصل لباقي أدوات المذاكرة والمتابعة.']];
+   pop(T[i][0],[el('p',T[i][1]),el('small',(i+1)+' من 3')],i<2?'التالي':'تمام',()=>{if(i<2)tour(i+1);return true})};
+if(fresh)pop('أهلاً بيك يا '+me.name+' في Wasalt 👋',[el('p',(S.sx==='f'?'نوّرتي':'نوّرت')+' المكان. هنا هتلاقي:\n🗓️ خطتك اليومية\n'+(S.rl==='c'?'':'📖 ورد القرآن\n')+'⏱️ تايمر المذاكرة\n📚 أقسام تساعدك تذاكر وتتابع نفسك\n\n'+(S.sx==='f'?'ابدئي':'ابدأ')+' بحاجة صغيرة النهارده 💚')],'يلا نبدأ',()=>{tour(0);return true});
  else setTimeout(()=>{if(S.sx&&S.rl){fill();return}const x=sel('qx','طالب ولا طالبة؟',SX),y=sel('qr','الديانة',RL);
   pop('سؤالين مرة واحدة',[x,y],'حفظ',()=>{if(!x.value||!y.value)return false;S.sx=x.value;S.rl=y.value;save();fill();apply();return true})},5000);
  apply();setInterval(apply,1500)});
