@@ -493,7 +493,7 @@ function extra(){
  const cur=$('cur'),old=cur.selectedOptions[0]?.text;
  cur.replaceChildren(new Option('من غير مهمة',''),...(S.days[key()]||[]).filter(x=>!x.d&&x.s).map(x=>new Option(x.t,x.s)));
  [...cur.options].forEach(o=>{if(o.text===old)o.selected=true});
- let n=0,i=0;const done=k=>(S.days[k]||[]).length>0&&S.days[k].every(x=>x.d);
+ let n=0,i=0;const done=k=>((S.days[k]||[]).length>0&&S.days[k].every(x=>x.d))||!!(S.frozen||{})[k];
  if(!done(key()))i=1;while(done(key(i))){n++;i++}
  $('streak').textContent=n+' يوم ورا بعض';
  subtime();
@@ -1316,7 +1316,7 @@ addHelp(tr.querySelector('h2'),['🌱 ذاكر بالتايمر والشجرة �
 let sig='';
 const tree=()=>{const total=Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60,F=S.fo=S.fo||{own:{lemon:0},sel:'lemon',seen:0,spent:0};
  if(total!==F.seen){if(total>F.seen)F.own[F.sel]+=total-F.seen;F.seen=total;save()}
- const dry=total>0&&![0,1,2].some(i=>(S.log||{})[key(i)]>0),pts=window.PTS||0,bal=Math.max(0,pts-F.spent);
+ const dry=!(S.store&&S.store.water>Date.now())&&total>0&&![0,1,2].some(i=>(S.log||{})[key(i)]>0),pts=window.PTS||0,bal=Math.max(0,pts-F.spent);
  const free=isFree(),s=[F.sel,JSON.stringify(F.own),dry,bal,free].join();if(s===sig)return;sig=s;
  const t=TREES.find(x=>x[0]===F.sel),h=F.own[F.sel],n=stage(h),next=STG[n+1],box=q(tr,'#tree'),[info,,money]=tr.querySelectorAll('p');
  box.innerHTML=art(t,h,dry);box.dataset.e=dry?'🍂':n?t[3]:'🌱';
@@ -1504,7 +1504,7 @@ const total=()=>{const tasks=Object.values(S.days||{}).flat().filter(x=>x.d).len
  pray=Object.values(S.pray||{}).reduce((a,l)=>a+l.length,0),
  les=Object.values(S.les||{}).flat().filter(x=>x.d).length;
  const hr=Math.floor(Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60);
- return (tasks+pray+les)*15+((S.qdays||[]).length+hr)*20};
+ return (tasks+pray+les)*15+((S.qdays||[]).length+hr)*20+Math.floor((S.boostMin||0)/3)};
 const bar=document.createElement('div');bar.id='ptbar';const tiles=document.getElementById('tiles');if(tiles)tiles.before(bar);
 const show=()=>{if(S.q&&S.q.last===key()&&!(S.qdays||[]).includes(key())){(S.qdays=S.qdays||[]).push(key());save()}
  const p=window.PTS=total(),t=p+' نقطة، مستوى '+(Math.floor(p/100)+1);
@@ -1884,7 +1884,7 @@ const draw=()=>{const x=st();sec.querySelector('#sbal').textContent='رصيدك:
    else{btn(tryOn[k]===id?'👀 بتجرّب':'جرّب',()=>{tryOn[k]=id;apply();draw()});
     btn(isFree()?'🎁 خده مجانًا':'🔒 اشتري '+price,()=>{const cost=isFree()?0:price;if(bal()<cost){alert('فاضلك '+(cost-bal())+' نقطة');return}if(!confirm('تشتري '+name+' بـ '+cost+' نقطة؟'))return;fo().spent+=cost;x.own[k+id]=1;x[k]=id;delete tryOn[k];save();apply();draw()})}
    box.append(c)}})};
-const adm=document.createElement('button');adm.type='button';adm.className='main';adm.hidden=true;sec.querySelector('#sbal').after(adm);
+const adm=document.createElement('button');adm.type='button';adm.className='main';adm.hidden=true;window.toggleFree=()=>adm.onclick();
 adm.onclick=()=>{const u=admUid();if(!u)return;const on=!isFree();
 if(on)S.freeSnap=JSON.stringify({store:st(),fo:fo()});
 else if(S.freeSnap){const o=JSON.parse(S.freeSnap),F=fo(),own={};for(const k in o.fo.own)own[k]=F.own[k]??o.fo.own[k];F.own=own;F.sel=o.fo.sel;F.spent=o.fo.spent;S.store=o.store;delete S.freeSnap;tryOn={};}
@@ -2139,5 +2139,70 @@ try{const db=firebase.firestore(),p=(await db.doc('poll/now').get()).data();if(!
 const v=(await db.doc('votes/'+u.uid).get()).data();if(v&&v.poll===p.id)return;if(document.querySelector('dialog[open]')){asked=false;return}localStorage.setItem(k,p.id);clearInterval(t);open()}catch(e){}},3000);})();
 </script>
 <style>.soc{display:flex!important;justify-content:center;gap:22px;flex-wrap:wrap}.soc a{display:inline-flex!important;flex-direction:column;align-items:center;gap:6px;min-width:72px;text-decoration:none}.soc a span{font-size:13px}.soc svg{display:block}</style>
+<style>
+#pet{position:fixed;left:0;top:0;width:76px;height:66px;z-index:9;pointer-events:none;display:none;transition:transform .7s ease-out}
+#pet svg{width:100%;height:100%;overflow:visible}
+#pet .tl{transform-origin:22px 52px;animation:wag 1.1s ease-in-out infinite alternate}
+#pet .lg{animation:none}#pet.walk .lg{animation:step .28s linear infinite alternate}#pet.walk .b{animation:step .28s linear infinite alternate}
+@keyframes wag{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}@keyframes step{to{transform:translateY(-4px)}}
+html[data-ring=fire] #ring{filter:drop-shadow(0 0 16px #ff7a18);outline:6px dashed #ffb703}
+html[data-ring=rain] #ring{animation:hue 6s linear infinite;outline:6px solid #ff5d8f}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+html[data-frame=gold] :is(#mypic,#picl){border:4px solid #e3bd62!important;box-shadow:0 0 12px #e3bd62}
+html[data-frame=flame] :is(#mypic,#picl){border:4px solid #ff6a00!important;box-shadow:0 0 16px #ff3d00}
+.cf{position:fixed;top:-30px;z-index:99;font-size:22px;pointer-events:none;animation:fall 2.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
+#stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#stabs button{margin:0;padding:8px 2px;font-size:14px}#snds{display:grid;grid-template-columns:1fr 1fr;gap:8px}#snds>div{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}#snds button{width:100%;margin:4px 0 0}#petshop{display:grid;grid-template-columns:1fr 1fr;gap:8px}#petshop>div{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}#petshop button{width:100%;margin:4px 0 0}
+</style>
+<script>addEventListener('load',()=>setTimeout(()=>{
+const sh=document.getElementById('sbal');if(!sh)return;const sec=sh.closest('section');
+const st=()=>{const x=S.store=S.store||{};x.own=x.own||{};x.on=x.on||{};return x};
+const h=document.createElement('h3');h.textContent='🎒 حاجات خاصة';const box=document.createElement('div');box.id='petshop';sec.append(h,box);
+const pet=document.createElement('div');pet.id='pet';pet.innerHTML='<svg viewBox="0 0 100 86"><path class="tl" d="M22 52C2 52 2 30 12 18" fill="none" stroke="#e8913a" stroke-width="9" stroke-linecap="round"/><g fill="#c9741f"><rect class="lg" x="28" y="62" width="9" height="18" rx="4"/><rect class="lg" x="60" y="62" width="9" height="18" rx="4" style="animation-delay:-.14s"/></g><g class="b"><ellipse cx="45" cy="55" rx="28" ry="18" fill="#f4a547"/><path d="M58 30L60 6L72 20ZM78 20L92 7L91 32Z" fill="#f4a547"/><circle cx="75" cy="35" r="19" fill="#f4a547"/><circle cx="68" cy="32" r="3" fill="#222"/><circle cx="83" cy="32" r="3" fill="#222"/><path d="M73 40h5l-2.5 3z" fill="#d6457a"/><path d="M70 43l-14 1M70 46l-13 5M81 43l15 1M81 46l13 5" stroke="#fff" stroke-width="1.2"/></g></svg>';document.body.append(pet);
+let face=1,idle;const put=(x,y)=>pet.style.transform=`translate(${x}px,${y}px) scaleX(${face})`;
+const rest=()=>{pet.classList.remove('walk');face=1;put(8,innerHeight-150)};
+const go=(x,y)=>{if(pet.style.display!=='block')return;const old=pet.getBoundingClientRect().left+38;if(Math.abs(x-old)>10)face=x>old?1:-1;pet.classList.add('walk');put(Math.max(0,Math.min(innerWidth-76,x-face*55-38)),Math.max(0,y-20));clearTimeout(idle);idle=setTimeout(rest,2500)};
+addEventListener('touchstart',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+addEventListener('touchmove',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+addEventListener('mousemove',e=>go(e.clientX,e.clientY));
+let ac,src,playing='',stopT;
+const SND=[['wave','🌊 موج',200],['wind','🍃 هوا',200],['rain','🌧️ مطر',300],['fire','🪵 حطب',300],['falls','💦 شلال',300],['train','🚆 قطر',400],['birds','🐦 عصافير',400],['night','🌙 ليل وصراصير',400],['space','🪐 فضاء',500],['lofi','🎹 نغمات هادية',600]];
+const sound=(k,sec)=>{clearTimeout(stopT);if(src){src.stop();src=null}if(playing===k&&!sec){playing='';return}playing=k;ac=ac||new AudioContext();ac.resume();const R=ac.sampleRate,n=R*8,b=ac.createBuffer(1,n,R),d=b.getChannelData(0),C=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]];let l=0;
+for(let i=0;i<n;i++){const w=Math.random()*2-1,t=i/R,S2=f=>Math.sin(2*Math.PI*f*t);l=(l+.02*w)/1.02;d[i]=
+k==='wave'?l*3*(.35+.65*Math.sin(Math.PI*t/8)**2):k==='wind'?l*2.5*(.7+.3*Math.sin(Math.PI*t)):k==='fire'?l*1.2+(Math.random()<.0004?w*.7:0):
+k==='rain'?w*.07+(Math.random()<.002?w*.4:0):k==='falls'?w*.1+l*2:k==='train'?l*1.8+((t%1.6<.06)||(t%1.6>.25&&t%1.6<.31)?w*.25:0):
+k==='birds'?l*.4+(t%1.3<.18?Math.sin(2*Math.PI*(2600*t+1400*(t%1.3)**2*3))*.12*Math.sin(Math.PI*(t%1.3)/.18):0):
+k==='night'?l*.5+(t%1.6<.7&&(t*16)%1<.5?S2(4200)*.06:0):k==='space'?(S2(110)+S2(110.5)+S2(165))*.08+l*.6:
+C[Math.floor(t/2)].reduce((a,f)=>a+S2(f),0)*.09*Math.min(1,(t%2)*20)*Math.exp(-(t%2))}
+src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(ac.destination);src.start();if(sec)stopT=setTimeout(()=>{src&&src.stop();src=null;playing='';sig=''},sec*1000)};
+const ITEMS=[['cat','🐱 قطة المذاكرة',2000],['party','🎉 احتفال المهام',700],['ring:fire','🔥 تايمر نار',900],['ring:rain','🌈 تايمر قوس قزح',900],['frame:gold','🖼️ إطار دهبي',1000],['frame:flame','🖼️ إطار نار',1000],['frz','🧊 تجميد الالتزام',300],['water','💧 مية للشجرة 3 أيام',250],['boost','⚡ نقط وقت دبل يوم',30]];
+const party=()=>{for(let i=0;i<40;i++){const c=document.createElement('div');c.className='cf';c.textContent=['🎉','⭐','🎊','✨'][i%4];c.style.left=Math.random()*95+'vw';c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}};
+let tryOn={},sig='';
+const on=id=>{const [k,v]=id.split(':'),x=st(),have=x.own['x'+id];return tryOn[id]||(have&&x.on[k]===(v||1))};
+const apply=()=>{pet.style.display=on('cat')?'block':'none';for(const k of ['ring','frame']){const v=['fire','rain','gold','flame'].find(v=>on(k+':'+v));if(v)document.documentElement.dataset[k]=v;else delete document.documentElement.dataset[k]}};
+const pay=(name,price)=>{const F=S.fo=S.fo||{own:{lemon:0},sel:'lemon',seen:0,spent:0},c=isFree()?0:price,bal=Math.max(0,(window.PTS||0)-F.spent);if(bal<c){alert('فاضلك '+(c-bal)+' نقطة');return false}if(!confirm('تاخد '+name+' بـ '+c+' نقطة؟'))return false;F.spent+=c;return true};
+const hs=document.createElement('h3');hs.textContent='🎧 الأصوات';const sbox=document.createElement('div');sbox.id='snds';sec.append(hs,sbox);
+const heads=[...sec.querySelectorAll(':scope>h3')],tabs=document.createElement('div');tabs.id='stabs';heads[0].before(tabs);let cur=0;
+const showTab=()=>heads.forEach((h3,i)=>{h3.style.display='none';h3.nextElementSibling.style.display=i===cur?'':'none';tabs.children[i].className=i===cur?'main':''});
+['🎨 السمات','🔷 الأشكال','✨ الخلفيات','🏅 الألقاب','🎒 حاجات خاصة','🎧 الأصوات'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{cur=i;showTab()};tabs.append(b)});showTab();
+const drawSnd=()=>{sbox.textContent='';const x=st();for(const [k,name,price] of SND){const c=document.createElement('div');c.append(name);sbox.append(c);
+const own=x.own['xsnd:'+k]||(x.own.xsnd&&['wave','wind','fire'].includes(k)),btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{f();save();drawSnd()};c.append(b)};
+if(own)btn(playing===k?'⏹ وقّف':'▶️ شغّل',()=>sound(k));else{btn('👂 اسمع شوية',()=>sound(k,8));btn('🔒 اشتري '+(isFree()?0:price),()=>{if(pay(name,price))x.own['xsnd:'+k]=1})}}};
+const draw=()=>{drawSnd();box.textContent='';const x=st();for(const [id,name,price] of ITEMS){const c=document.createElement('div');c.append(name);box.append(c);
+const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{f();save();apply();draw()};c.append(b)},[k,v]=id.split(':'),buy='اشتري '+(isFree()?0:price);
+if(id==='frz'){btn(buy,()=>{if(pay(name,price))x.frz=(x.frz||0)+1});c.append('عندك '+(x.frz||0));continue}
+if(id==='water'||id==='boost'){const act=x[id]>Date.now();btn(act?'✅ شغال':buy,()=>{if(!act&&pay(name,price))x[id]=Date.now()+(id==='water'?3:1)*864e5});continue}
+if(!x.own['x'+id]){btn(tryOn[id]?'👀 بتجرّب':'جرّب',()=>{tryOn={[id]:1};if(id==='party')party()});btn('🔒 '+buy,()=>{if(pay(name,price)){x.own['x'+id]=1;x.on[k]=v||1;tryOn={}}});continue}
+btn(x.on[k]===(v||1)?'✅ شغال (وقّف)':'استخدم',()=>{x.on[k]=x.on[k]===(v||1)?0:v||1})}};
+let wasDone=null,lastMin=null;
+setInterval(()=>{const l=S.days[key()]||[],done=l.length>0&&l.every(t=>t.d);if(done&&wasDone===false&&on('party'))party();wasDone=done;
+const x=st(),m=+S.log[key()]||0;if(lastMin!==null&&m>lastMin&&x.boost>Date.now()){S.boostMin=(S.boostMin||0)+m-lastMin;save()}lastMin=m;
+if(sec.offsetParent===null){tryOn={};sig=''}else{const n=JSON.stringify([x,isFree()]);if(n!==sig){sig=n;draw()}}apply()},500);
+const ok=k=>((S.days[k]||[]).length>0&&S.days[k].every(t=>t.d))||(S.frozen||{})[k],x=st();
+if(x.frz>0&&!ok(key(1))&&ok(key(2))){S.frozen=S.frozen||{};S.frozen[key(1)]=1;x.frz--;save()}
+draw();apply();rest();
+},400));</script>
+<script>setInterval(()=>{const d=document.getElementById('adm');if(!d||!window.toggleFree||!admUid())return;let b=d.querySelector('#freebtn');
+if(!b){b=document.createElement('button');b.type='button';b.id='freebtn';b.className='main';b.style.cssText='display:block;width:100%;margin:10px 0';b.onclick=()=>{toggleFree();label()};d.append(b)}
+function label(){const t=isFree()?'🎁 المتجر المجاني ليك: شغال (دوس للقفل)':'🎁 خلّي المتجر مجاني ليا';if(b.textContent!==t)b.textContent=t}label()},500);</script>
 </body>
 </html>
