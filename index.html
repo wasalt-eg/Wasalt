@@ -866,7 +866,20 @@ function build(){menu.textContent='';
    const b=document.createElement('button'),t=s.querySelector('h2');
    b.textContent=p==='home'?'⏱️ التايمر':t?t.textContent:document.querySelector('nav a[href="#'+p+'"]').textContent;
    b.onclick=()=>open(s);grid.append(b)}
-  menu.append(h,grid)}}
+  menu.append(h,grid)}
+ boxMenu()}
+function boxMenu(){const K=[['🕌 دول بتوع دينك',/قرآن|ورد|صلاة|رمضان|أذكار|Quran|Prayer|Ramadan/i],
+ ['📊 دول بتوع مستواك',/درجات|أسبوعك|التزام|ملخص|نقط|إنجاز|ترتيب|وقت كل|Grade|week|Point/i],
+ ['🎮 دول بتوع التحدي واللعب',/سباق|سؤال|تحدي|تصويت|Race|Challenge/i],
+ ['🎨 دول بتوع مزاجك',/موسيقى|Spotify|ألوان|متجر|شجرت|منصات|Music|Store|Color/i],
+ ['📅 دول بتوع يومك وخطتك',/مهام|هتخلّ?ص|تايمر|خطة|جدول|فاضل|ميعاد|مواعيد|طريق|يوم|هدف|Task|Timer|plan|schedule/i],
+ ['📚 دول بتوع المذاكرة',/ذاكرت|مذاكر|منهج|مواد|مادة|امتحان|مراجعة|كروت|ملاحظ|كلمات|سمّع|حل|غلط|أغلاط|حاسبة|أدوات|كتاب|ترجمة|ورقة|Study|Exam|Note|Book/i],
+ ['🧰 حاجات تانية',/./]];
+ const all=[...menu.querySelectorAll('div button')],used=new Set();
+ menu.querySelectorAll(':scope>h3,:scope>div').forEach(x=>x.remove());
+ for(const [name,re] of K){const mine=all.filter(b=>!used.has(b)&&re.test(b.textContent));if(!mine.length)continue;
+  mine.forEach(b=>used.add(b));const box=document.createElement('article'),h=document.createElement('h3'),g=document.createElement('div');
+  h.textContent=name;g.append(...mine);box.append(h,g);menu.append(box)}}
 const pw=document.createElement('section');pw.id='pwsec';
 pw.innerHTML='<h2>اللغة / Language</h2><button type="button" onclick="setLang(\'ar\');location.reload()">العربية</button> <button type="button" onclick="setLang(\'en\');location.reload()">English</button><h2>تغيير كلمة السر</h2><input id="pwo" type="password" placeholder="كلمة السر الحالية"><input id="pwn" type="password" placeholder="الجديدة (6 على الأقل)"><button type="button" id="pwb">غيّرها</button><p id="pwm" aria-live="polite"></p><h2>ربط الجيميل</h2><input id="lkm" type="email" dir="ltr" placeholder="الجيميل بتاعك"><input id="lkp" type="password" placeholder="الباسورد بتاعك"><button type="button" id="lkb">اربط الجيميل</button><p id="lks" aria-live="polite"></p>';
 document.querySelector('main').append(pw);
@@ -925,7 +938,7 @@ sh.querySelector('button').onclick=()=>{let done=0,all=0;Object.values(S.les||{}
 const menu=()=>document.getElementById('menu');
 addEventListener('DOMContentLoaded',()=>{const put=()=>{const m=menu();if(!m||document.getElementById('find')||!m.querySelector('h2'))return;
   const i=document.createElement('input');i.id='find';i.placeholder='دوّر على قسم';i.onclick=e=>e.stopPropagation();
-  i.oninput=()=>m.querySelectorAll('div button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(i.value.trim().toLowerCase()));m.querySelector('h2').after(i)};
+  i.oninput=()=>{m.querySelectorAll('div button').forEach(b=>{b.hidden=!b.textContent.toLowerCase().includes(i.value.trim().toLowerCase())});m.querySelectorAll('article').forEach(a=>a.hidden=!a.querySelector('button:not([hidden])'))};m.querySelector('h2').after(i)};
  new MutationObserver(put).observe(menu(),{childList:true});put()});
 let lock=null,busy=false;
 setInterval(async()=>{if(!navigator.wakeLock||busy)return;const on=!!end&&!document.hidden;busy=true;
@@ -2399,10 +2412,6 @@ setInterval(()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW
 while(n=w.nextNode()){const p=n.parentNode;if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest('.qpage'))continue;if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.textContent);const v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
 document.querySelectorAll('[placeholder]').forEach(e=>{const v=fix(e.placeholder);if(v!==e.placeholder)e.placeholder=v})},700)});</script>
 <style>
-#tiles>button:not(.gbox),#tiles>.gbox[hidden]{display:none!important}
-#tiles>.gbox small{display:block;font-weight:400;opacity:.7;font-size:.75rem}
-#gdlg{width:min(92%,420px);max-height:80vh;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink)}
-#gdlg button{width:100%;min-height:52px;margin:4px 0}
 @media (min-width:1000px) and (min-height:500px){
 #day{padding:18px 14px!important}
 #day h3{font-size:1.3rem;text-align:center;padding-bottom:10px;border-bottom:2px solid var(--a);margin:0 0 12px!important}
@@ -2414,19 +2423,11 @@ document.querySelectorAll('[placeholder]').forEach(e=>{const v=fix(e.placeholder
 #day label{margin:8px 0;padding:10px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
 }
 </style>
-<script>
-(()=>{if(!localStorage.getItem('sess'))return;
-const G=[['🕌 ديني',/قرآن|صلاة|أذكار|Quran|Prayer/],['🎮 تحديات',/سباق|سؤال|تحدي|كارت|إنجاز|ترتيب/],['🗓️ خطتي ويومي',/خطة|مهام|يوم|تايمر|هتخل|العد|جدول|طريق|حلم|هدف|plan/i],['📚 مذاكرتي',/منهج|دروس|مواد|المجالات|كروت|مراجعة|تسميع|حل|ورقة|فهمت|اشرح|درجات|سمّع/],['🎨 المتعة والمتجر',/موسيقى|أصوات|متجر|شجرت/],['🧰 أدوات',/ترجمة|آلة|أدوات|كتاب|غلط|أغلاط/],['⚙️ حاجات تانية',/./]];
-const skip=['mbtn'],label=b=>b.textContent.trim(),dlg=document.createElement('dialog');dlg.id='gdlg';
-addEventListener('load',()=>setTimeout(()=>{const tiles=document.getElementById('tiles');if(!tiles)return;document.body.append(dlg);
- const items=i=>[...tiles.children].filter(b=>b.tagName==='BUTTON'&&!b.classList.contains('gbox')&&!b.hidden&&!skip.includes(b.id)&&label(b)&&G.findIndex(g=>g[1].test(label(b)))===i);
- const open=i=>{const h=document.createElement('h2'),c=document.createElement('button');h.textContent=G[i][0];c.type='button';c.textContent='اقفل';c.onclick=()=>dlg.close();
-  dlg.replaceChildren(h,...items(i).map(t=>{const b=document.createElement('button');b.type='button';b.textContent=label(t);b.onclick=()=>{dlg.close();t.click()};return b}),c);dlg.showModal()};
- const boxes=G.map((g,i)=>{const b=document.createElement('button'),n=document.createElement('small');b.type='button';b.className='gbox';b.append(g[0],n);b.onclick=()=>open(i);return b});
- tiles.append(...boxes);
- const draw=()=>boxes.forEach((b,i)=>{const n=items(i).length,t=n+' اختيارات';b.hidden=!n;if(b.lastChild.textContent!==t)b.lastChild.textContent=t});
- draw();setInterval(draw,1000)},900))})();
-</script>
+
 <style>@media (max-width:599px),(max-height:500px){#wmode,#wbell{width:44px!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0!important;font-size:17px!important;line-height:1!important;right:22px!important}#wmode{top:calc(env(safe-area-inset-top,0px) + 62px)!important}#wbell{top:calc(env(safe-area-inset-top,0px) + 104px)!important}}</style>
+<style>#tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;padding-inline:0!important}
+#tiles>button:not(#mbtn){min-width:0!important;min-height:86px!important;padding:6px 3px!important;font-size:.78rem!important;line-height:1.5}
+#menu article{border:2px solid var(--a);border-radius:18px;padding:10px;margin-block:14px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+#menu article[hidden]{display:none}#menu article h3{margin:0 0 8px!important;text-align:center}</style>
 </body>
 </html>
