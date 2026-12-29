@@ -352,8 +352,19 @@ function count(){
 }
 function set(isRest){rest=isRest;long=isRest&&(S.n[key()]||0)>0&&S.n[key()]%4===0;end=0;counted=0;left=dur();draw()}
 function beep(){
- if(!ctx)return;
- [0,.35,.7].forEach(t=>{const o=ctx.createOscillator();o.frequency.value=880;o.connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2)});
+ let loop,oscs=[],left30=10;
+ const stopAll=()=>{clearInterval(loop);oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}};
+ const ring=()=>{if(left30--<=0){stopAll();return}
+  try{navigator.vibrate&&navigator.vibrate([500,200,500])}catch(e){}
+  if(!ctx)return;ctx.resume();
+  [880,1100,1320,1100,1320].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.22;o.type='square';o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.18);oscs.push(o)});
+  oscs=oscs.slice(-10)};
+ document.querySelectorAll('dialog.tend').forEach(d=>d.stopIt());
+ const x=document.createElement('dialog'),h=document.createElement('h2'),q=document.createElement('p'),ok=document.createElement('button');
+ x.className='tend';x.style.cssText='border-radius:20px;border:3px solid var(--a);background:var(--card);color:var(--ink);text-align:center;padding:24px';
+ h.textContent=rest?'⏰ الراحة خلصت':'🎉 وقت المذاكرة خلص';q.textContent=rest?'يلا نرجع نذاكر.':'برافو عليك، خد راحتك.';ok.type='button';ok.className='main';ok.textContent='تمام';
+ x.stopIt=()=>{stopAll();x.remove()};ok.onclick=x.stopIt;x.oncancel=x.stopIt;x.append(h,q,ok);document.body.append(x);try{x.showModal()}catch(e){x.open=true}
+ ring();loop=setInterval(ring,2000);
 }
 function tick(){
  if(!end)return;
@@ -498,7 +509,7 @@ function extra(){
  $('streak').textContent=n+' يوم ورا بعض';
  subtime();
 }
-function subtime(){$('subtime').replaceChildren(...SUBS.map(s=>{const li=document.createElement('li'),m=Math.round(S.sub[s]||0);li.textContent=s+': '+hr(m)+' ساعة';return li}))}
+function subtime(){$('subtime').replaceChildren(...(SUBS||[]).map(s=>{const li=document.createElement('li'),m=Math.round(S.sub[s]||0);li.textContent=s+': '+hr(m)+' ساعة';return li}))}
 const oldTasks=tasks;tasks=()=>{oldTasks();extra()};
 const oldStats=stats;stats=()=>{oldStats();subtime()};
 const oldCal=cal;cal=()=>{oldCal();
