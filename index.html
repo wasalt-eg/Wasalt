@@ -712,10 +712,28 @@ $('solve').onclick=async()=>{const f=$('sq').files[0],t=$('sqt').value.trim(),ou
   out.textContent=r.text+(r.truncated?'\n(الرد اتقطع، جرب سؤال واحد.)':'');lastSol={q:(t||r.text).slice(0,70),text:r.text};$('solacts').hidden=false}
  catch(e){out.textContent='معرفتش أحل دلوقتي، جرب تاني بعد شوية.'}
  $('solve').disabled=false};
-S.final=S.exam=me&&me.br.startsWith('أزهر')?'2027-06-05':me&&/الابتدائي|الإعدادي/.test(me.br)?(br=>{const g3=br==='الثالث الإعدادي',t1=/^(الأول|الثاني) الابتدائي/.test(br)?'2026-12-29':g3?'2027-01-16':'2027-01-09';return key()<=t1?t1:g3?'2027-05-29':'2027-05-22'})(me.br):'2027-06-26';save();$('final').value=S.final;if($('exam')){$('exam').value=S.exam;if($('exam').onchange)$('exam').onchange()}
+// مواعيد 2026/2027 لكل مرحلة: نص السنة (أوله وآخره) وبعدها آخر السنة
+const EX=(br=>{const M=['2027-01-09','2027-01-14'];
+ if(br.startsWith('أزهر'))return{end:'2027-06-05'};
+ if(/^(الأول|الثاني) الابتدائي/.test(br))return{mid:['2026-12-29','2026-12-31'],end:'2027-05-22'};
+ if(br==='الثالث الإعدادي')return{mid:['2027-01-16','2027-01-21'],end:'2027-05-29'};
+ if(/الابتدائي|الإعدادي/.test(br)||br==='أولى بكالوريا')return{mid:M,end:'2027-05-22'};
+ if(br.startsWith('تانية بكالوريا'))return{mid:M,end:'2027-06-12'};
+ return{end:'2027-06-26'}})(me?me.br:'');
+const isMid=!!EX.mid&&key()<=EX.mid[1],AUTO=isMid?EX.mid[0]:EX.end;
+S.final=S.exam=S.myFinal&&S.myFinal.auto===AUTO&&S.myFinal.br===(me&&me.br)?S.myFinal.d:AUTO;
+const UN=!!me&&/^جامعي/.test(me.br),LF=!!me&&/^حياتي/.test(me.br);
+const mine=()=>S.myFinal&&S.myFinal.br===(me&&me.br);
+if(UN&&mine())S.final=S.exam=S.myFinal.d;
+const exCls=()=>{document.body.classList.toggle('noexam',LF);document.body.classList.toggle('nodate',UN&&!mine())};
+for(const id of ['final','exam']){const inp=$(id);if(inp)inp.addEventListener('change',()=>{if(!inp.value)return;S.myFinal={br:me&&me.br,auto:AUTO,d:inp.value};if(UN){S.final=S.exam=inp.value;$('final').value=inp.value;countdown()}save();exCls()})}
+exCls();
+$('cd').firstElementChild.textContent=isMid?'فاضل على امتحان نص السنة':EX.mid?'فاضل على امتحان آخر السنة':'فاضل على الامتحان';
+save();$('final').value=UN&&!mine()?'':S.final;if($('exam')){$('exam').value=UN&&!mine()?'':S.exam;if($('exam').onchange)$('exam').onchange()}
 function countdown(){
+ if(document.body.classList.contains('nodate')){$('cdv').textContent='حدد ميعاد امتحانك من هنا 👇';return}
  const d=new Date(),ms=Date.parse(S.final+'T00:00Z')-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()); // بتوقيت الساعة نفسها، عشان التوقيت الصيفي مايقدّمش اليوم ساعة
- if(ms<=0){$('cdv').textContent=key()===S.final?'النهارده يومك، بالتوفيق!':'الميعاد ده فات';return}
+ if(ms<=0){$('cdv').textContent=key()===S.final?'النهارده يومك، بالتوفيق!':isMid&&key()>S.final?'امتحانات نص السنة شغالة، بالتوفيق!':'الميعاد ده فات';return}
  const s=Math.floor(ms/1000),v=[[Math.floor(s/86400),'يوم'],[Math.floor(s/3600)%24,'ساعة'],[Math.floor(s/60)%60,'دقيقة'],[s%60,'ثانية']];
  $('cdv').replaceChildren(...v.map(([n,t])=>{const d=document.createElement('span'),b=document.createElement('b');b.textContent=n;d.append(b,t);return d}));
 }
@@ -2247,5 +2265,10 @@ draw();apply();rest();
 <script>setInterval(()=>{const d=document.getElementById('adm');if(!d||!window.toggleFree||!admUid())return;let b=d.querySelector('#freebtn');
 if(!b){b=document.createElement('button');b.type='button';b.id='freebtn';b.className='main';b.style.cssText='display:block;width:100%;margin:10px 0';b.onclick=()=>{toggleFree();label()};d.append(b)}
 function label(){const t=isFree()?'🎁 المتجر المجاني ليك: شغال (دوس للقفل)':'🎁 خلّي المتجر مجاني ليا';if(b.textContent!==t)b.textContent=t}label()},500);</script>
+<style>body.noexam #cd,body.noexam .exhide,body.nodate .exhide{display:none!important}</style>
+<script>addEventListener('load',()=>setTimeout(()=>{const hide=e=>e&&e.classList.add('exhide');
+hide(document.getElementById('tdays')?.closest('section,.hc'));hide(document.getElementById('phases')?.closest('section'));
+if(document.body.classList.contains('noexam')){hide(document.getElementById('left')?.closest('section'));document.querySelectorAll('button').forEach(b=>{if(/فاضل على الامتحان|خطة العد التنازلي|ورقة ليلة الامتحان/.test(b.textContent))hide(b)});
+document.querySelectorAll('h2,h3').forEach(h=>{if(/فاضل على الامتحان|خطة العد التنازلي/.test(h.textContent))hide(h.closest('section,.hc'))})}},2000));</script>
 </body>
 </html>
