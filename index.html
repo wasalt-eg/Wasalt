@@ -1685,9 +1685,34 @@ firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbt
  if(!adm){body.append(mk('p','ابعت رسالة لو عندك مشكلة أو اقتراح، وهتوصل للمدير باسمك ورقمك.'));const ta=mk('textarea'),go=mk('button','ابعت'),res=mk('p');ta.rows=4;ta.maxLength=500;ta.style.width='100%';ta.placeholder='اكتب فكرتك أو مشكلتك';body.append(ta,go,res);
   go.onclick=async()=>{const text=ta.value.trim();if(!text)return;go.disabled=true;res.textContent='ثواني…';
    try{const p=(await db.doc('users/'+u.uid).get()).data()||{};await db.collection('inbox').add({uid:u.uid,name:p.name||'',phone:p.phone||'',text,at:Date.now()});ta.value='';res.textContent='وصلت للمدير ✅'}catch(e){res.textContent='ماتبعتتش: '+e.code}go.disabled=false}}
- btn.onclick=async()=>{d.showModal();if(!adm)return;body.textContent='بيحمّل…';
+ let newest=0,told=0;const seenKey='inboxseen_'+u.uid;
+ if(adm)db.collection('inbox').onSnapshot(q=>{const seen=+localStorage.getItem(seenKey)||0,fresh=q.docs.map(x=>x.data()).filter(m=>m.at>seen).sort((a,b)=>b.at-a.at);
+  newest=Math.max(newest,...q.docs.map(x=>x.data().at||0));
+  btn.textContent='📥 رسايل الطلبة'+(fresh.length?' 🔴 '+fresh.length:'');
+  let bar=document.getElementById('mnew');if(!fresh.length){if(bar)bar.remove();return}
+  if(fresh[0].at<=told)return;told=fresh[0].at;
+  const title='📩 عندك '+fresh.length+' رسالة جديدة',text=(fresh[0].name||'طالب')+': '+String(fresh[0].text).slice(0,80);
+  if(!bar){bar=mk('button');bar.id='mnew';bar.type='button';bar.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:98;padding:12px;border-radius:14px;font-weight:bold;box-shadow:0 4px 14px #0008';bar.onclick=()=>{bar.remove();btn.click()};document.body.append(bar)}
+  bar.textContent=title+' - '+text;
+  try{navigator.vibrate&&navigator.vibrate([300,150,300]);if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body:text,icon:'icon-192.png',tag:'inbox',renotify:true}))}catch(e){}
+ },()=>{});
+ const mine=mk('div'),replyKey='replyseen_'+u.uid;let latest=0,toldR=0;
+ const read=()=>{localStorage.setItem(replyKey,latest);btn.textContent='✉️ بلّغ عن مشكلة';document.getElementById('mrep')?.remove()};
+ if(!adm){body.append(mine);db.collection('inbox').where('uid','==',u.uid).onSnapshot(q=>{const all=q.docs.map(x=>x.data()).sort((a,b)=>b.at-a.at);mine.textContent='';
+  all.forEach(m=>{const row=mk('div');row.style.cssText='border-top:1px solid var(--line);padding:6px 0;white-space:pre-wrap';row.append(mk('p','إنت: '+m.text));if(m.reply)row.append(mk('b','↩️ رد المدير: '+m.reply));mine.append(row)});
+  latest=Math.max(0,...all.map(m=>m.replyAt||0));const n=all.filter(m=>(m.replyAt||0)>(+localStorage.getItem(replyKey)||0)).length;
+  if(!n)return;if(d.open){read();return}
+  btn.textContent='✉️ رد المدير 🔴 '+n;if(latest<=toldR)return;toldR=latest;
+  let bar=document.getElementById('mrep');if(!bar){bar=mk('button','📩 المدير رد على رسالتك');bar.id='mrep';bar.type='button';bar.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:98;padding:12px;border-radius:14px;font-weight:bold;box-shadow:0 4px 14px #0008';bar.onclick=()=>btn.click();document.body.append(bar)}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300]);if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('📩 المدير رد على رسالتك',{icon:'icon-192.png',tag:'reply',renotify:true}))}catch(e){}
+ },()=>{})}
+ btn.onclick=async()=>{d.showModal();if(!adm){read();return}body.textContent='بيحمّل…';
   try{const q=await db.collection('inbox').get();body.textContent=q.docs.length?'':'مفيش رسايل.';
-   q.docs.sort((a,b)=>b.data().at-a.data().at).forEach(x=>{const m=x.data(),row=mk('div'),del=mk('button','امسح');row.append(mk('b',m.name+' - '+m.phone),mk('p',m.text),del);del.onclick=async()=>{if(confirm('تمسح الرسالة؟')){await x.ref.delete();row.remove()}};body.append(row)})}catch(e){body.textContent='ماتحمّلتش: '+e.code}}
+   localStorage.setItem(seenKey,Math.max(newest,...q.docs.map(x=>x.data().at||0)));btn.textContent='📥 رسايل الطلبة';document.getElementById('mnew')?.remove();
+   q.docs.sort((a,b)=>b.data().at-a.data().at).forEach(x=>{const m=x.data(),row=mk('div'),del=mk('button','امسح');row.append(mk('b',m.name+' - '+m.phone),mk('p',m.text));
+    const done=mk('p',m.reply?'↩️ ردك: '+m.reply:''),ta=mk('textarea'),send=mk('button',m.reply?'عدّل الرد':'↩️ رد');done.style.whiteSpace='pre-wrap';ta.rows=2;ta.maxLength=500;ta.style.width='100%';ta.placeholder='اكتب ردك';ta.value=m.reply||'';
+    send.onclick=async()=>{const reply=ta.value.trim();if(!reply){ta.focus();return}send.disabled=true;try{await x.ref.update({reply,replyAt:Date.now()});done.textContent='↩️ ردك: '+reply;send.textContent='عدّل الرد'}catch(e){alert('الرد ماتبعتش: '+e.code)}send.disabled=false};
+    row.append(done,ta,send,del);row.style.cssText='border-bottom:1px solid var(--line);padding:8px 0';del.onclick=async()=>{if(confirm('تمسح الرسالة؟')){await x.ref.delete();row.remove()}};body.append(row)})}catch(e){body.textContent='ماتحمّلتش: '+e.code}}
 });
 })();
 </script>
