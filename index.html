@@ -2045,5 +2045,38 @@ w.onclick=e=>{const m=e.target.dataset.m;if(!m)return;try{localStorage.setItem('
 (()=>{const f=document.getElementById('af');if(!f)return;const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent='💬 نسيت الباسورد؟ كلمنا واتساب';
 a.href='https://wa.me/201009707887?text='+encodeURIComponent('نسيت الباسورد بتاع حسابي على Wasalt، ورقمي المسجل: ');a.style.cssText='display:block;text-align:center;padding:10px;color:var(--a);font-weight:bold';f.append(a)})();
 </script>
+<style>
+#map{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;padding:12px;box-sizing:border-box;overflow:auto;background:linear-gradient(var(--bg),color-mix(in srgb,var(--a) 22%,var(--bg)),var(--bg));color:var(--ink);text-align:center}
+#map .top{font-weight:bold;margin:6px}#map .path{max-width:360px;margin:auto;padding:20px 0}
+#map .n{display:block;width:66px;height:66px;margin:0 auto;border-radius:50%;border:4px solid #fff6;background:var(--card);color:var(--ink);font:bold 18px/1.1 inherit;padding:0;box-shadow:0 6px 0 #0005;position:relative}
+#map .n.win{background:var(--a);color:var(--bg)}#map .n.lock{opacity:.45}#map .n.miss{filter:grayscale(1);opacity:.7}
+#map .n.now{width:82px;height:82px;border-color:#ffd54a;animation:hop 1s infinite alternate}@keyframes hop{to{transform:translateY(-8px)}}
+#map i{display:block;width:8px;height:8px;margin:12px auto;border-radius:50%;background:var(--a);opacity:.5}#map small{display:block;font-size:12px}#map .mark{font-size:44px;height:0;position:relative}#map .gate{display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){#map .n.now{animation:none}}
+</style>
+<script>
+(()=>{const iso=d=>d.toLocaleDateString('en-CA'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const CITIES='القاهرة,🔺🐫🕌,#c98a2b;الإسكندرية,🌊⚓📚,#1f7fb8;المنصورة,🌳🌉🌸,#3d9a55;الفيوم,💧🦩🌾,#2a9d8f;بورسعيد,🚢🗼🐟,#35679a;سيوة,🏜️🌴⛺,#b5652b;الأقصر,🏛️🎈🗿,#a9772f;أسوان,⛵🐊🌅,#c2543a;الغردقة,🐠🤿🏖️,#0f8b9d;شرم الشيخ,🐬🪸🌴,#1565c0;سانت كاترين,⛰️✨🐪,#6d5d8f;العلمين,🏙️🎡🌊,#00838f;الفضاء,🚀🛰️⭐,#3f3d99;القمر,🌕👨‍🚀🌌,#56616f;المريخ,🪐🤖🔴,#a8432f;مدينة الوصول,🏆🎓🎉,#a9860f'.split(';').map(c=>c.split(','));
+const PER=12;
+const P=t=>t.split(';').map(c=>c.split(','));
+const LIFEMAP=P('حي البداية,🌱🚪☕,#4f8a5b;شارع العادات,🔁🏃📖,#2a7f9e;سوق المهارات,🧰💻🗣️,#8a5fb0;برج الشغل,🏢📈🤝,#3b5b8c;ميناء المشاريع,🚢🧩🚀,#0f7c80;جبل التحدي,⛰️🧗🚩,#8c5a3c;واحة التوازن,🌴🧘❤️,#3d9a6b;قمة الهدف,🏔️🏆✨,#a9860f');
+const UNIMAP=P('بوابة الجامعة,🏛️🎒🪪,#3b5b8c;المكتبة,📚🔦☕,#7a5230;المعامل,🧪🔬💡,#2a9d8f;المدرج,🎤📝👥,#8a5fb0;أسبوع الميدترم,⏳📄🔥,#b5522b;التدريب,💼🤝🏢,#35679a;مشروع التخرج,🛠️📊🚀,#0f7c80;حفلة التخرج,🎓🎉🏆,#a9860f');
+function open(){const d=el('dialog');d.id='map';let br='';try{br=JSON.parse(localStorage.getItem('sess')).br||''}catch(e){}
+const life=document.body.classList.contains('life'),uni=/جامع/.test(br),MAP=life?LIFEMAP:uni?UNIMAP:CITIES,place=life||uni?'المرحلة':'المدينة';const x=el('button','','اقفل');x.type='button';x.onclick=()=>d.close();d.onclose=()=>d.remove();
+const today=iso(new Date());if(!S.mapStart){S.mapStart=today;save()}
+const all=S.days||{},won=k=>{const a=all[k]||[];return a.length>0&&a.every(v=>v.d)},wins=Object.keys(all).filter(k=>k>=S.mapStart&&k<=today).reduce((t,k)=>t+(life?Math.min(3,(all[k]||[]).filter(v=>v.d).length):won(k)?1:0),0),stop=!life&&won(today);
+const ci=Math.min(Math.floor(wins/PER),MAP.length-1),[name,icons,color]=MAP[ci],done=Math.min(wins-ci*PER,PER),marks=[...new Intl.Segmenter().segment(icons)].map(v=>v.segment);
+d.style.background='linear-gradient(var(--bg),'+color+' 55%,var(--bg))';
+d.append(x,el('h2','',icons+' '+name),el('div','top',place+' '+(ci+1)+' من '+MAP.length+' | ⭐ '+wins),el('p','',life?'كل مهمة تخلصها بتحرّكك محطة (لحد 3 في اليوم).':stop?'كسبت محطة النهارده، ارجع بكرة 👏':'خلّص كل مهام النهارده عشان تتحرك محطة.'));
+if(MAP[ci+1])d.append(el('div','n lock gate','🔒'),el('div','top','اللي بعدها: '+MAP[ci+1][0]));
+const path=el('div','path');let now;
+for(let n=0;n<PER;n++){const w=n<done,cur=n===done&&!stop,b=el('button','n '+(w?'win':cur?'now':'lock'));b.type='button';b.textContent=w?'⭐':cur?'🧍':String(n+1);
+b.style.transform='translateX('+Math.round(Math.sin(n*.9)*90)+'px)';if(cur||(w&&n===done-1))now=b;
+b.onclick=()=>{if(cur){d.close();location.hash='tasks'}else alert(w?'محطة خلصانة ⭐':'لسه ماوصلتش هنا 🔒')};
+const dot=el('i');path.prepend(dot);path.prepend(b);if(n%3===1){const m=el('div','mark',marks[((n-1)/3)%marks.length]);m.style.transform='translateX('+(Math.sin(n*.9)>0?-110:110)+'px)';b.before(m)}}
+d.append(path);document.body.append(d);d.showModal();setTimeout(()=>now&&now.scrollIntoView({block:'center'}),50)}
+document.addEventListener('click',()=>setTimeout(()=>{const m=document.getElementById('menu');if(!m||m.hidden||m.querySelector('#mapbtn'))return;const b=el('button','','🗺️ طريق الوصول');b.id='mapbtn';b.type='button';b.onclick=()=>{m.hidden=true;open()};const h=m.querySelector('h2');h?h.after(b):m.prepend(b)},0),true)})();
+</script>
+<style>#land{display:none!important}</style>
 </body>
 </html>
