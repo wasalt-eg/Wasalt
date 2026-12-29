@@ -424,7 +424,7 @@ $('skip').onclick=()=>set(!rest);
  if((k==='r')===rest)set(rest);
 }});
 function make(p,k){const s=$(p+'s').value,type=$(p+'k').value,i=$(p==='f'?'t':'dt'),t=i.value.trim();
- (S.days[k]=S.days[k]||[]).push({t:s+' | '+type+(t?': '+t:'')+($(p+'h').value?' ('+$(p+'h').value+' ساعة)':''),s,d:false,h:p==='f'&&$('fd').value==='1',...(p==='f'?($('h24').checked?{at:Date.now()}:{tmp:1}):{})});i.value=$(p+'h').value='';save();refresh()}
+ (S.days[k]=S.days[k]||[]).push({t:s+' | '+type+(t?': '+t:'')+($(p+'h').value?' ('+$(p+'h').value+' ساعة)':''),s,d:false,h:p==='f'&&$('fd').value==='1',...($(p==='f'?'h24':'h24d').checked?{at:p==='f'?Date.now():new Date(k+'T'+new Date().toTimeString().slice(0,8)).getTime()}:k>=key()?{tmp:1}:{})});i.value=$(p+'h').value='';save();refresh()}
 function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return list.map((x,i)=>{
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
@@ -435,7 +435,7 @@ function tasks(){const y=key(1),old=rows(y).filter((_,i)=>Date.now()-((S.days[y]
 const purge=()=>{let ch=0;for(const k in S.days){if(k>=key())continue;const l=S.days[k].filter(x=>!x.tmp||x.d);if(l.length!==S.days[k].length){ch=1;if(l.length)S.days[k]=l;else delete S.days[k]}}if(ch)save()};
 setTimeout(()=>{purge();refresh()});setInterval(()=>{purge();tasks()},60000);
 function refresh(){tasks();cal()}
-$('f').insertAdjacentHTML('beforeend','<label style="display:flex;gap:8px;align-items:center;width:100%"><input type="checkbox" id="h24" checked style="width:auto"> تفضل 24 ساعة من وقت كتابتها</label>');
+for(const [fm,id] of [['f','h24'],['df','h24d']])$(fm).insertAdjacentHTML('afterbegin','<label style="display:flex;gap:8px;align-items:center;width:100%;flex-basis:100%;grid-column:1/-1;font-weight:bold"><input type="checkbox" id="'+id+'" checked style="width:auto"> ⏳ تفضل المهمة 24 ساعة</label>');
 $('f').onsubmit=e=>{e.preventDefault();make('f',key())};
 $('goal').value=S.goal/60;$('goal').onchange=()=>{S.goal=Math.min(16,Math.max(.5,+$('goal').value||2))*60;$('goal').value=S.goal/60;save();stats()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[S.w,S.r]=b.dataset.p.split(',').map(Number);$('w').value=S.w;$('r').value=S.r;save();set(false)});
@@ -2014,6 +2014,7 @@ html[data-bg=grid] #sbg{animation:sbgg 3s linear infinite}@keyframes sbgg{to{bac
 @keyframes pdrop{from{transform:translateY(-12vh)}to{transform:translateY(112vh)}}
 @keyframes pfly{0%,100%{transform:translate(0,0);opacity:.15}25%{transform:translate(30px,-40px);opacity:.9}50%{transform:translate(-20px,-10px);opacity:.3}75%{transform:translate(15px,35px);opacity:.8}}
 html[data-bg] #sbg{background-image:none!important;opacity:1!important;animation:none!important}
+body{isolation:isolate}html[data-bg] #sbg{z-index:-1!important}
 @keyframes pswing{0%{transform:translate(-20px,-12vh) rotate(-25deg)}25%{transform:translate(25px,19vh) rotate(20deg)}50%{transform:translate(-25px,50vh) rotate(-20deg)}75%{transform:translate(25px,81vh) rotate(20deg)}100%{transform:translate(-20px,112vh) rotate(-25deg)}}
 @keyframes pzoom{0%,100%{transform:scale(.3) rotate(0);opacity:0}50%{transform:scale(1.35) rotate(90deg);opacity:.65}}
 @media(prefers-reduced-motion:reduce){#sbg i{animation:none!important;display:none}}
@@ -2112,7 +2113,7 @@ let raf=0,last=0;const still=matchMedia('(prefers-reduced-motion:reduce)').match
 const extra=k=>{mv=['',''];if(k==='ball'){const a=W/2+Math.sin(tt*.9)*W*.38,b=H/2+Math.sin(tt*.6)*H*.4;O('#fff',a,b,11);P('#111',poly(a,b,5,5,tt*3));return}
  if(k)for(let i=0;i<45;i++){const a=(i*97%101)/101*W+Math.sin(tt+i)*14,y=((i*53%89)/89*H+tt*(18+i%5*7))%H;k==='snow'?O('#fff',a,y,1.5+i%3):C('#ffffff99',1,a,k==='dust'||k==='bubble'?H-y:y,2+i%6)}};
 const run=()=>{cancelAnimationFrame(raf);const box=document.getElementById('sbg'),id=document.documentElement.dataset.bg,i=id&&id[0]==='w'?+id.slice(1):-1,l=L[i];box.textContent='';if(!l)return;
- const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.6';x=c.getContext('2d');box.append(c);
+ const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.16';x=c.getContext('2d');box.append(c);
  const draw=()=>{x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);z=1234+i;n=0;mv=V[i];l[1]();extra(V[i][2]==='1'?'':V[i][2])};
  tt=0;draw();if(still)return;
  const loop=ms=>{raf=requestAnimationFrame(loop);if(document.hidden||ms-last<50)return;last=ms;tt=ms/1000;V[i][1]==='h'?c.style.filter='hue-rotate('+(tt*20%360)+'deg)':draw()};raf=requestAnimationFrame(loop)};
