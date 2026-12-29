@@ -286,7 +286,7 @@ const inUse=()=>end||/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||doc
 let lastW=0;const push=async force=>{const c=localStorage.getItem(DK);if(!ready||!got||!c)return;
  try{const L=JSON.parse(c),base=localStorage.getItem(BK),R=remote?JSON.parse(remote):null,M=!R?L:base?m3(JSON.parse(base),L,R):R;
   if(!eq(M,L)){if(inUse())return;localStorage.setItem('bak_'+me.uid,c);localStorage.setItem(DK,JSON.stringify(M));localStorage.setItem(BK,remote);location.reload();return}
-  if(!R||!eq(M,R)){if(force!==true&&document.visibilityState==='visible'&&Date.now()-lastW<120000)return;lastW=Date.now();remote=c;await db.doc('data/'+me.uid).set({s:c})}
+  if(!R||!eq(M,R)){if(force!==true&&document.visibilityState==='visible'&&Date.now()-lastW<120000)return;lastW=Date.now();remote=c;await db.doc('data/'+me.uid).set({s:c},{merge:true})}
   localStorage.setItem(BK,c)}catch(e){}};
 const two=n=>String(n||'').trim().split(/\s+/).filter(w=>/\p{L}{2}/u.test(w)).length>=2;
 function askName(u,p){if(two(p.name)||document.getElementById('nmd'))return;
@@ -379,7 +379,7 @@ function stats(){
 let counted=0;
 function count(){
  const done=dur()-left;
- if(!rest&&done>counted){S.log[key()]=(S.log[key()]||0)+(done-counted)/60;const sb=$('cur').value;if(sb)S.sub[sb]=(S.sub[sb]||0)+(done-counted)/60;counted=done;save();stats()}
+ if(!window.tmFollow&&!rest&&done>counted){S.log[key()]=(S.log[key()]||0)+(done-counted)/60;const sb=$('cur').value;if(sb)S.sub[sb]=(S.sub[sb]||0)+(done-counted)/60;counted=done;save();stats()}
 }
 function set(isRest){bgAlarm.stop();rest=isRest;long=isRest&&(S.n[key()]||0)>0&&S.n[key()]%4===0;end=0;counted=0;left=dur();draw()}
 function beep(){
@@ -402,7 +402,7 @@ function tick(){
  if(!end)return;
  left=Math.max(0,Math.round((end-Date.now())/1000));
  count();
- if(!left){beep();if(!rest){S.n[key()]=(S.n[key()]||0)+1;save()}set(!rest)}else draw();
+ if(!left){beep();if(!rest&&!window.tmFollow){S.n[key()]=(S.n[key()]||0)+1;save()}set(!rest)}else draw();
 }
 setInterval(tick,500);
 $('go').onclick=()=>{
@@ -1826,6 +1826,7 @@ const two=n=>String(n).padStart(2,'0'),swText=()=>{const x=Math.floor((w.a+(w.t?
 const swDraw=()=>{id('swT').textContent=swText();id('swG').textContent=swGo()};
 const credit=()=>{const m=Math.min(240,(Date.now()-w.t)/60000);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+m;save();points()},swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
 id('swG').onclick=()=>{if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}else{if(end){alert('وقّف التايمر الأول عشان الوقت مايتحسبش مرتين.');return}w.t=Date.now()}swSave()};
+window.swSync={get:()=>({a:w.a,t:w.t}),set:v=>{w={a:v.a||0,t:v.t||0};swSave()}};
 id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){if(w.t)credit();w={a:0,t:0};swSave()}};
 swDraw();
 id('go').addEventListener('click',()=>{if(w.t)id('swG').click()},true);
@@ -2270,5 +2271,20 @@ function label(){const t=isFree()?'🎁 المتجر المجاني ليك: شغ
 hide(document.getElementById('tdays')?.closest('section,.hc'));hide(document.getElementById('phases')?.closest('section'));
 if(document.body.classList.contains('noexam')){hide(document.getElementById('left')?.closest('section'));document.querySelectorAll('button').forEach(b=>{if(/فاضل على الامتحان|خطة العد التنازلي|ورقة ليلة الامتحان/.test(b.textContent))hide(b)});
 document.querySelectorAll('h2,h3').forEach(h=>{if(/فاضل على الامتحان|خطة العد التنازلي/.test(h.textContent))hide(h.closest('section,.hc'))})}},2000));</script>
+<script>
+// مزامنة التايمر وساعة الإيقاف بين أجهزة نفس الحساب
+(()=>{const g=id=>document.getElementById(id);let dev,doc,lastAt=0,queued=false;
+try{dev=localStorage.getItem('devid');if(!dev){dev=Math.random().toString(36).slice(2);localStorage.setItem('devid',dev)}}catch(e){dev='x'}
+const push=()=>{queued=false;if(!doc||!window.swSync)return;lastAt=Date.now();
+ doc.set({tm:{at:lastAt,by:dev,rest,long,end,left,w:S.w,r:S.r,sw:swSync.get()}},{merge:true}).catch(e=>console.warn('tm',e.code))};
+// الجهاز اللي بيدوس هو اللي الوقت بيتحسب عليه
+const act=()=>{if(window.tmFollow){counted=Math.max(0,dur()-(end?Math.round((end-Date.now())/1000):left));window.tmFollow=false}if(!queued){queued=true;setTimeout(push,50)}};
+for(const t of ['click','change'])addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(t==='click'?'#go,#reset,#skip,#swG,#swR':'#w,#r');if(b)act()},true);
+const apply=v=>{if(!v||v.at<=lastAt||!window.swSync)return;lastAt=v.at;window.tmFollow=v.by!==dev;
+ if(!v.end||v.end>Date.now()){S.w=v.w;S.r=v.r;g('w').value=v.w;g('r').value=v.r;rest=v.rest;long=v.long;if(end!==v.end)bgAlarm.stop(true);end=v.end;left=end?Math.max(0,Math.round((end-Date.now())/1000)):v.left;counted=Math.max(0,dur()-left);draw()}
+ swSync.set(v.sw||{})};
+const wait=setInterval(()=>{let u;try{u=firebase.auth().currentUser}catch(e){return}if(!u||!window.swSync)return;clearInterval(wait);
+ doc=firebase.firestore().doc('data/'+u.uid);doc.onSnapshot(d=>{if(!d.metadata||!d.metadata.hasPendingWrites)apply(d.data()&&d.data().tm)},()=>{})},1000)})();
+</script>
 </body>
 </html>
