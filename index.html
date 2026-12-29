@@ -2210,8 +2210,12 @@ const v=(await db.doc('votes/'+u.uid).get()).data();if(v&&v.poll===p.id)return;i
 </script>
 <style>.soc{display:flex!important;justify-content:center;gap:22px;flex-wrap:wrap}.soc a{display:inline-flex!important;flex-direction:column;align-items:center;gap:6px;min-width:72px;text-decoration:none}.soc a span{font-size:13px}.soc svg{display:block}</style>
 <style>
-#pet{position:fixed;left:0;top:0;width:76px;height:66px;z-index:9;pointer-events:none;display:none;transition:transform .7s ease-out}
-#pet svg{width:100%;height:100%;overflow:visible}
+#pet{position:fixed;left:0;top:0;width:76px;height:66px;z-index:9;pointer-events:none;display:none;will-change:transform}
+#pet .in{width:100%;height:100%;transform-origin:50% 60%}
+#pet.jump .in{animation:pjump .8s ease-in-out}#pet.flip .in{animation:pflip 1s ease-in-out}
+@keyframes pjump{0%,100%{transform:none}12%{transform:scale(1.12,.85)}50%{transform:translateY(-70px) scale(.95,1.08)}88%{transform:scale(1.1,.88)}}
+@keyframes pflip{0%{transform:none}12%{transform:scale(1.12,.85)}50%{transform:translateY(-90px) rotate(180deg)}88%{transform:translateY(0) rotate(360deg) scale(1.08,.9)}100%{transform:rotate(360deg)}}
+#pet svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 1px #fff)}
 #pet .tl{transform-origin:22px 52px;animation:wag 1.1s ease-in-out infinite alternate}
 #pet .lg{animation:none}#pet.walk .lg{animation:step .28s linear infinite alternate}#pet.walk .b{animation:step .28s linear infinite alternate}
 @keyframes wag{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}@keyframes step{to{transform:translateY(-4px)}}
@@ -2227,10 +2231,24 @@ html[data-frame=flame] :is(#mypic,#picl){border:4px solid #ff6a00!important;box-
 const sh=document.getElementById('sbal');if(!sh)return;const sec=sh.closest('section');
 const st=()=>{const x=S.store=S.store||{};x.own=x.own||{};x.on=x.on||{};return x};
 const h=document.createElement('h3');h.textContent='🎒 حاجات خاصة';const box=document.createElement('div');box.id='petshop';sec.append(h,box);
-const pet=document.createElement('div');pet.id='pet';pet.innerHTML='<svg viewBox="0 0 100 86"><path class="tl" d="M22 52C2 52 2 30 12 18" fill="none" stroke="#e8913a" stroke-width="9" stroke-linecap="round"/><g fill="#c9741f"><rect class="lg" x="28" y="62" width="9" height="18" rx="4"/><rect class="lg" x="60" y="62" width="9" height="18" rx="4" style="animation-delay:-.14s"/></g><g class="b"><ellipse cx="45" cy="55" rx="28" ry="18" fill="#f4a547"/><path d="M58 30L60 6L72 20ZM78 20L92 7L91 32Z" fill="#f4a547"/><circle cx="75" cy="35" r="19" fill="#f4a547"/><circle cx="68" cy="32" r="3" fill="#222"/><circle cx="83" cy="32" r="3" fill="#222"/><path d="M73 40h5l-2.5 3z" fill="#d6457a"/><path d="M70 43l-14 1M70 46l-13 5M81 43l15 1M81 46l13 5" stroke="#fff" stroke-width="1.2"/></g></svg>';document.body.append(pet);
-let face=1,idle;const put=(x,y)=>pet.style.transform=`translate(${x}px,${y}px) scaleX(${face})`;
-const rest=()=>{pet.classList.remove('walk');face=1;put(8,innerHeight-150)};
-const go=(x,y)=>{if(pet.style.display!=='block')return;const old=pet.getBoundingClientRect().left+38;if(Math.abs(x-old)>10)face=x>old?1:-1;pet.classList.add('walk');put(Math.max(0,Math.min(innerWidth-76,x-face*55-38)),Math.max(0,y-20));clearTimeout(idle);idle=setTimeout(rest,2500)};
+const pet=document.createElement('div');pet.id='pet';pet.innerHTML='<div class="in"><svg viewBox="0 0 100 86"><path class="tl" d="M22 52C2 52 2 30 12 18" fill="none" stroke="#e8913a" stroke-width="9" stroke-linecap="round"/><g fill="#c9741f"><rect class="lg" x="28" y="62" width="9" height="18" rx="4"/><rect class="lg" x="60" y="62" width="9" height="18" rx="4" style="animation-delay:-.14s"/></g><g class="b"><ellipse cx="45" cy="55" rx="28" ry="18" fill="#f4a547"/><path d="M58 30L60 6L72 20ZM78 20L92 7L91 32Z" fill="#f4a547"/><circle cx="75" cy="35" r="19" fill="#f4a547"/><circle cx="68" cy="32" r="3" fill="#222"/><circle cx="83" cy="32" r="3" fill="#222"/><path d="M73 40h5l-2.5 3z" fill="#d6457a"/><path d="M70 43l-14 1M70 46l-13 5M81 43l15 1M81 46l13 5" stroke="#fff" stroke-width="1.2"/></g></svg></div>';document.body.append(pet);
+const PETS=['cat','dog','bunny','panda'],CAT=pet.firstElementChild.innerHTML;
+const animal=(body,dark,tail,ears,face)=>`<svg viewBox="0 0 100 86">${tail}<g fill="${dark}"><rect class="lg" x="28" y="62" width="9" height="18" rx="4"/><rect class="lg" x="60" y="62" width="9" height="18" rx="4" style="animation-delay:-.14s"/></g><g class="b"><ellipse cx="45" cy="55" rx="28" ry="18" fill="${body}"/>${ears}<circle cx="75" cy="35" r="19" fill="${body}"/>${face}</g></svg>`;
+const eyes='<circle cx="68" cy="32" r="3" fill="#222"/><circle cx="83" cy="32" r="3" fill="#222"/>';
+const ART={cat:CAT,
+dog:animal('#c99a6b','#8a5a33','<path class="tl" d="M22 52Q6 46 8 32" fill="none" stroke="#c99a6b" stroke-width="8" stroke-linecap="round"/>','',eyes+'<ellipse cx="57" cy="34" rx="7" ry="16" fill="#8a5a33" transform="rotate(18 57 34)"/><ellipse cx="93" cy="34" rx="6" ry="15" fill="#8a5a33" transform="rotate(-18 93 34)"/><ellipse cx="77" cy="42" rx="5" ry="3.5" fill="#222"/><path d="M75 47q3 10 6 0z" fill="#e8607a"/>'),
+bunny:animal('#f1eef2','#cfc8d2','<circle class="tl" cx="17" cy="50" r="9" fill="#fff"/>','<g fill="#f1eef2"><ellipse cx="66" cy="12" rx="6" ry="17" transform="rotate(-10 66 12)"/><ellipse cx="83" cy="12" rx="6" ry="17" transform="rotate(10 83 12)"/></g><g fill="#f4b6c2"><ellipse cx="66" cy="12" rx="2.5" ry="11" transform="rotate(-10 66 12)"/><ellipse cx="83" cy="12" rx="2.5" ry="11" transform="rotate(10 83 12)"/></g>',eyes+'<path d="M73 40h5l-2.5 3z" fill="#d6457a"/><path d="M73 45h5v6h-5z" fill="#fff" stroke="#bbb"/>'),
+panda:animal('#fafafa','#222','<circle class="tl" cx="18" cy="50" r="7" fill="#222"/>','<g fill="#222"><circle cx="61" cy="19" r="8"/><circle cx="89" cy="19" r="8"/></g>','<g fill="#222"><ellipse cx="68" cy="33" rx="6" ry="7"/><ellipse cx="83" cy="33" rx="6" ry="7"/><ellipse cx="76" cy="43" rx="4" ry="3"/></g><g fill="#fff"><circle cx="69" cy="32" r="2"/><circle cx="82" cy="32" r="2"/></g>')};
+let face=1,idle,raf=0,last=0,px=8,py=innerHeight-150,tx=px,ty=py,walked=0;
+const inner=pet.firstElementChild,draw1=()=>pet.style.transform=`translate(${px}px,${py}px) scaleX(${face})`;
+const trick=t=>{if(pet.style.display!=='block'||/jump|flip/.test(pet.className)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;pet.classList.add(t||(Math.random()<.5?'jump':'flip'))};
+inner.addEventListener('animationend',e=>{if(e.target===inner)pet.classList.remove('jump','flip')});
+const step=now=>{const k=1-Math.exp(-Math.min(50,now-last)/220);last=now;px+=(tx-px)*k;py+=(ty-py)*k;const d=Math.hypot(tx-px,ty-py);pet.classList.toggle('walk',d>4);draw1();if(d>.5)raf=requestAnimationFrame(step);else{raf=0;if(walked>120)trick('jump');walked=0}};
+const move=(x,y)=>{walked=Math.max(walked,Math.hypot(x-px,y-py));tx=x;ty=y;if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
+const rest=()=>{face=1;move(8,innerHeight-150);draw1()};
+const go=(x,y)=>{if(pet.style.display!=='block')return;const old=px+38;if(Math.abs(x-old)>40)face=x>old?1:-1;move(Math.max(0,Math.min(innerWidth-76,x-face*55-38)),Math.max(0,y-20));clearTimeout(idle);idle=setTimeout(rest,2500)};
+setInterval(()=>{if(!document.hidden&&!raf)trick()},5000);
+addEventListener('pointerdown',e=>{const r=pet.getBoundingClientRect();if(pet.style.display==='block'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)trick('flip')});
 addEventListener('touchstart',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
 addEventListener('touchmove',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
 addEventListener('mousemove',e=>go(e.clientX,e.clientY));
@@ -2244,11 +2262,11 @@ k==='birds'?l*.4+(t%1.3<.18?Math.sin(2*Math.PI*(2600*t+1400*(t%1.3)**2*3))*.12*M
 k==='night'?l*.5+(t%1.6<.7&&(t*16)%1<.5?S2(4200)*.06:0):k==='space'?(S2(110)+S2(110.5)+S2(165))*.08+l*.6:
 C[Math.floor(t/2)].reduce((a,f)=>a+S2(f),0)*.09*Math.min(1,(t%2)*20)*Math.exp(-(t%2))}
 src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(ac.destination);src.start();if(sec)stopT=setTimeout(()=>{src&&src.stop();src=null;playing='';sig=''},sec*1000)};
-const ITEMS=[['cat','🐱 قطة المذاكرة',2000],['party','🎉 احتفال المهام',700],['ring:fire','🔥 تايمر نار',900],['ring:rain','🌈 تايمر قوس قزح',900],['frame:gold','🖼️ إطار دهبي',1000],['frame:flame','🖼️ إطار نار',1000],['frz','🧊 تجميد الالتزام',300],['water','💧 مية للشجرة 3 أيام',250],['boost','⚡ نقط وقت دبل يوم',30]];
+const ITEMS=[['cat','🐱 قطة المذاكرة',2000],['dog','🐶 كلب المذاكرة',2000],['bunny','🐰 أرنب المذاكرة',2000],['panda','🐼 باندا المذاكرة',2000],['party','🎉 احتفال المهام',700],['ring:fire','🔥 تايمر نار',900],['ring:rain','🌈 تايمر قوس قزح',900],['frame:gold','🖼️ إطار دهبي',1000],['frame:flame','🖼️ إطار نار',1000],['frz','🧊 تجميد الالتزام',300],['water','💧 مية للشجرة 3 أيام',250],['boost','⚡ نقط وقت دبل يوم',30]];
 const party=()=>{for(let i=0;i<40;i++){const c=document.createElement('div');c.className='cf';c.textContent=['🎉','⭐','🎊','✨'][i%4];c.style.left=Math.random()*95+'vw';c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}};
 let tryOn={},sig='';
 const on=id=>{const [k,v]=id.split(':'),x=st(),have=x.own['x'+id];return tryOn[id]||(have&&x.on[k]===(v||1))};
-const apply=()=>{pet.style.display=on('cat')?'block':'none';for(const k of ['ring','frame']){const v=['fire','rain','gold','flame'].find(v=>on(k+':'+v));if(v)document.documentElement.dataset[k]=v;else delete document.documentElement.dataset[k]}};
+const apply=()=>{const a=PETS.find(p=>tryOn[p])||PETS.find(on);if(a&&pet.dataset.a!==a){pet.dataset.a=a;pet.firstElementChild.innerHTML=ART[a]}pet.style.display=a?'block':'none';if(a)draw1();for(const k of ['ring','frame']){const v=['fire','rain','gold','flame'].find(v=>on(k+':'+v));if(v)document.documentElement.dataset[k]=v;else delete document.documentElement.dataset[k]}};
 const pay=(name,price)=>{const F=S.fo=S.fo||{own:{lemon:0},sel:'lemon',seen:0,spent:0},c=isFree()?0:price,bal=Math.max(0,(window.PTS||0)-F.spent);if(bal<c){alert('فاضلك '+(c-bal)+' نقطة');return false}if(!confirm('تاخد '+name+' بـ '+c+' نقطة؟'))return false;F.spent+=c;return true};
 const hs=document.createElement('h3');hs.textContent='🎧 الأصوات';const sbox=document.createElement('div');sbox.id='snds';sec.append(hs,sbox);
 const heads=[...sec.querySelectorAll(':scope>h3')],tabs=document.createElement('div');tabs.id='stabs';heads[0].before(tabs);let cur=0;
@@ -2261,8 +2279,8 @@ const draw=()=>{drawSnd();box.textContent='';const x=st();for(const [id,name,pri
 const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{f();save();apply();draw()};c.append(b)},[k,v]=id.split(':'),buy='اشتري '+(isFree()?0:price);
 if(id==='frz'){btn(buy,()=>{if(pay(name,price))x.frz=(x.frz||0)+1});c.append('عندك '+(x.frz||0));continue}
 if(id==='water'||id==='boost'){const act=x[id]>Date.now();btn(act?'✅ شغال':buy,()=>{if(!act&&pay(name,price))x[id]=Date.now()+(id==='water'?3:1)*864e5});continue}
-if(!x.own['x'+id]){btn(tryOn[id]?'👀 بتجرّب':'جرّب',()=>{tryOn={[id]:1};if(id==='party')party()});btn('🔒 '+buy,()=>{if(pay(name,price)){x.own['x'+id]=1;x.on[k]=v||1;tryOn={}}});continue}
-btn(x.on[k]===(v||1)?'✅ شغال (وقّف)':'استخدم',()=>{x.on[k]=x.on[k]===(v||1)?0:v||1})}};
+if(!x.own['x'+id]){btn(tryOn[id]?'👀 بتجرّب':'جرّب',()=>{tryOn={[id]:1};if(id==='party')party()});btn('🔒 '+buy,()=>{if(pay(name,price)){x.own['x'+id]=1;if(PETS.includes(id))PETS.forEach(p=>x.on[p]=0);x.on[k]=v||1;tryOn={}}});continue}
+btn(x.on[k]===(v||1)?'✅ شغال (وقّف)':'استخدم',()=>{const n=x.on[k]===(v||1)?0:v||1;tryOn={};if(PETS.includes(id))PETS.forEach(p=>x.on[p]=0);x.on[k]=n})}};
 let wasDone=null,lastMin=null;
 setInterval(()=>{const l=S.days[key()]||[],done=l.length>0&&l.every(t=>t.d);if(done&&wasDone===false&&on('party'))party();wasDone=done;
 const x=st(),m=+S.log[key()]||0;if(lastMin!==null&&m>lastMin&&x.boost>Date.now()){S.boostMin=(S.boostMin||0)+m-lastMin;save()}lastMin=m;
