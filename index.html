@@ -2272,19 +2272,24 @@ hide(document.getElementById('tdays')?.closest('section,.hc'));hide(document.get
 if(document.body.classList.contains('noexam')){hide(document.getElementById('left')?.closest('section'));document.querySelectorAll('button').forEach(b=>{if(/فاضل على الامتحان|خطة العد التنازلي|ورقة ليلة الامتحان/.test(b.textContent))hide(b)});
 document.querySelectorAll('h2,h3').forEach(h=>{if(/فاضل على الامتحان|خطة العد التنازلي/.test(h.textContent))hide(h.closest('section,.hc'))})}},2000));</script>
 <script>
-// مزامنة التايمر وساعة الإيقاف بين أجهزة نفس الحساب
-(()=>{const g=id=>document.getElementById(id);let dev,doc,lastAt=0,queued=false;
-try{dev=localStorage.getItem('devid');if(!dev){dev=Math.random().toString(36).slice(2);localStorage.setItem('devid',dev)}}catch(e){dev='x'}
-const push=()=>{queued=false;if(!doc||!window.swSync)return;lastAt=Date.now();
- doc.set({tm:{at:lastAt,by:dev,rest,long,end,left,w:S.w,r:S.r,sw:swSync.get()}},{merge:true}).catch(e=>console.warn('tm',e.code))};
-// الجهاز اللي بيدوس هو اللي الوقت بيتحسب عليه
-const act=()=>{if(window.tmFollow){counted=Math.max(0,dur()-(end?Math.round((end-Date.now())/1000):left));window.tmFollow=false}if(!queued){queued=true;setTimeout(push,50)}};
-for(const t of ['click','change'])addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(t==='click'?'#go,#reset,#skip,#swG,#swR':'#w,#r');if(b)act()},true);
-const apply=v=>{if(!v||v.at<=lastAt||!window.swSync)return;lastAt=v.at;window.tmFollow=v.by!==dev;
- if(!v.end||v.end>Date.now()){S.w=v.w;S.r=v.r;g('w').value=v.w;g('r').value=v.r;rest=v.rest;long=v.long;if(end!==v.end)bgAlarm.stop(true);end=v.end;left=end?Math.max(0,Math.round((end-Date.now())/1000)):v.left;counted=Math.max(0,dur()-left);draw()}
- swSync.set(v.sw||{})};
+// مزامنة التايمر وساعة الإيقاف بين أجهزة نفس الحساب (كل واحد لوحده، عشان واحد مايمسحش التاني)
+(()=>{const g=id=>document.getElementById(id);let dev,doc,lastT=0,lastS=0;const todo={};
+try{dev=localStorage.getItem('devid');if(!dev){dev=Math.random().toString(36).slice(2);localStorage.setItem('devid',dev)}lastS=+localStorage.getItem('swAt')||0}catch(e){dev='x'}
+const markS=at=>{lastS=at;try{localStorage.setItem('swAt',at)}catch(e){}};
+const push=k=>{todo[k]=false;if(!doc||!window.swSync)return;const at=Date.now(),tm={};
+ if(k==='t'){lastT=at;Object.assign(tm,{tat:at,by:dev,rest,long,end,left,w:S.w,r:S.r})}else{markS(at);Object.assign(tm,{sat:at,sw:swSync.get()})}
+ doc.set({tm},{merge:true}).catch(e=>console.warn('tm',e.code))};
+const queue=k=>{if(!todo[k]){todo[k]=true;setTimeout(push,50,k)}};
+// الجهاز اللي بيدوس على التايمر هو اللي الوقت بيتحسب عليه
+const act=()=>{if(window.tmFollow){counted=Math.max(0,dur()-(end?Math.round((end-Date.now())/1000):left));window.tmFollow=false}queue('t')};
+for(const t of ['click','change'])addEventListener(t,e=>{const c=s=>e.target.closest&&e.target.closest(s);if(c(t==='click'?'#go,#reset,#skip':'#w,#r'))act();if(t==='click'&&c('#swG,#swR'))queue('s')},true);
+const apply=v=>{if(!v||!window.swSync)return;
+ if(v.tat>lastT){lastT=v.tat;window.tmFollow=v.by!==dev;if(!v.end||v.end>Date.now()){S.w=v.w;S.r=v.r;g('w').value=v.w;g('r').value=v.r;rest=v.rest;long=v.long;if(end!==v.end)bgAlarm.stop(true);end=v.end;left=end?Math.max(0,Math.round((end-Date.now())/1000)):v.left;counted=Math.max(0,dur()-left);draw()}}
+ if(v.sw&&v.sat>lastS){markS(v.sat);swSync.set(v.sw)}};
+// استرجاع ساعة و5 دقايق للمدير (مرة واحدة بس)
+const restore=()=>{if(!window.admUid||!admUid()||S.swFix||key()>'2027-01-05')return;S.swFix=1;const w=swSync.get();w.a+=65*60000;swSync.set(w);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+65;save();stats();push('s')};
 const wait=setInterval(()=>{let u;try{u=firebase.auth().currentUser}catch(e){return}if(!u||!window.swSync)return;clearInterval(wait);
- doc=firebase.firestore().doc('data/'+u.uid);doc.onSnapshot(d=>{if(!d.metadata||!d.metadata.hasPendingWrites)apply(d.data()&&d.data().tm)},()=>{})},1000)})();
+ doc=firebase.firestore().doc('data/'+u.uid);doc.onSnapshot(d=>{if(!d.metadata||!d.metadata.hasPendingWrites)apply(d.data()&&d.data().tm)},()=>{});setTimeout(restore,8000)},1000)})();
 </script>
 </body>
 </html>
