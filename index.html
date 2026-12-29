@@ -757,6 +757,7 @@ const baseSkin=skin;skin=n=>{baseSkin(n);const r=document.documentElement;let g=
 skin(S.skin||'light');
 SKINS.olive=['أخضر زيتوني','#0c0f0c','#1a1f1b','#8fbf60','#e4f25a'];addSkin('olive','أخضر زيتوني').style.borderColor='#8fbf60';
 if(!S.olive){S.olive=1;skin('olive')}else if(S.skin==='olive')skin('olive');
+if(localStorage.getItem('wmode')==='sun')skin('light');
 const colors=document.querySelector('button[data-skin]').closest('section');colors.classList.add('colors');
 const isAdm=()=>{try{const u=JSON.parse(localStorage.getItem('sess')).uid;return localStorage.getItem('adm_'+u)==='1'}catch(e){return false}};
 document.documentElement.classList.toggle('adm',isAdm());
@@ -2100,7 +2101,7 @@ const publish=async()=>{if(sc.value!=='all')return;msg.textContent='ثواني�
 sec.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.skin||b.textContent.includes('🎲')))publish()});
 sec.addEventListener('change',e=>{if(e.target.type==='color'||e.target===sc)publish()});
 let stop;firebase.auth().onAuthStateChanged(u=>{if(stop)stop();if(!u)return;
- stop=firebase.firestore().doc('ann/theme').onSnapshot(d=>{localStorage.setItem('gskin',JSON.stringify(d.data()||{}));if(!document.documentElement.classList.contains('adm'))skin('olive')},()=>{})});
+ stop=firebase.firestore().doc('ann/theme').onSnapshot(d=>{localStorage.setItem('gskin',JSON.stringify(d.data()||{}));if(!document.documentElement.classList.contains('adm'))skin(localStorage.getItem('wmode')==='sun'?'light':'olive')},()=>{})});
 })();
 </script>
 <style>
@@ -2108,9 +2109,20 @@ html body #dchip#dchip,html body #tbox#tbox,html body #sfab#sfab,html body butto
 #more{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:7;width:72px;height:48px;margin:0;padding:0;font-size:36px;font-weight:700;line-height:1;border-radius:14px;border:2px solid var(--a);background:var(--card);color:var(--ink)}
 #morelist{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:8px;z-index:7;display:grid;gap:8px;width:min(230px,75vw);padding:10px;border-radius:16px;border:2px solid var(--a);background:var(--card);box-shadow:0 8px 24px #0008}
 #morelist[hidden]{display:none}#morelist button{width:100%;margin:0;min-height:48px;font-size:16px}
+#wmode,#wbell{position:fixed;right:8px;z-index:6;width:72px;height:46px;margin:0;padding:0;font-size:24px;line-height:1;border-radius:14px;border:2px solid var(--a);background:var(--card);color:var(--ink)}
+#wmode{top:calc(62px + env(safe-area-inset-top,0px))}#wbell{top:calc(114px + env(safe-area-inset-top,0px))}
+#wbell[data-n]::after{content:attr(data-n);position:absolute;top:-6px;left:-6px;min-width:20px;border-radius:10px;background:#e5383b;color:#fff;font:bold 13px/20px sans-serif}
 </style>
 <script>
 (()=>{try{if(!localStorage.getItem('sess'))return}catch(e){return}
+const mode=document.createElement('button'),bell=document.createElement('button');mode.id='wmode';bell.id='wbell';mode.type=bell.type='button';bell.textContent='🔔';bell.setAttribute('aria-label','الإشعارات');
+const icon=()=>{const sun=document.documentElement.dataset.skin==='light';mode.textContent=sun?'☀️':'🌙';mode.setAttribute('aria-label',sun?'الوضع العادي، دوس للمظلم':'الوضع المظلم، دوس للعادي')};
+mode.onclick=()=>{const sun=document.documentElement.dataset.skin!=='light';localStorage.setItem('wmode',sun?'sun':'moon');skin(sun?'light':'olive')};
+new MutationObserver(icon).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin']});icon();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-skin]');if(b)localStorage.setItem('wmode',b.dataset.skin==='light'?'sun':'moon')});
+bell.onclick=()=>{try{if(window.Notification&&Notification.permission==='default')window.OneSignal&&OneSignal.Notifications?OneSignal.Notifications.requestPermission():Notification.requestPermission()}catch(e){}const m=document.getElementById('mbtn');if(m)m.click()};
+let watched;new MutationObserver(()=>{const m=document.getElementById('mbtn');if(!m||m===watched)return;watched=m;const count=()=>{const n=(m.textContent.match(/🔴 (\d+)/)||[])[1];if(n)bell.dataset.n=n;else delete bell.dataset.n};new MutationObserver(count).observe(m,{childList:true,characterData:true,subtree:true});count()}).observe(document.body,{childList:true,subtree:true});
+document.body.append(mode,bell);
 const more=document.createElement('button'),list=document.createElement('div');more.id='more';more.type='button';more.textContent='⋯';more.setAttribute('aria-label','المزيد');list.id='morelist';list.hidden=true;document.body.append(more,list);
 document.addEventListener('DOMContentLoaded',()=>{if(!document.body.classList.contains('life'))return;const f=document.createElement('button');f.id='fdopen';f.hidden=true;f.onclick=()=>{document.querySelectorAll('#bar button')[1].click();const m=[...document.querySelectorAll('#menu div button')].find(x=>x.textContent.includes('أدوات مجالك'));if(m)m.click()};document.body.append(f)});
 const items=[['fdopen',()=>'🧰 أدوات مجالك'],['dchip',()=>document.body.classList.contains('life')?'🌟 هدفي':'🌟 حلمي'],['tbox',()=>'🌳 شجرتك'],['sfab',()=>'🛍️ متجر وصلت'],['mbtn',b=>b.textContent],['mapgo',()=>'🗺️ طريق الوصول']];
