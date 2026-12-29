@@ -1658,10 +1658,11 @@ const build=()=>{const subs=[...fs.options].map(o=>o.text),types=[...document.ge
   if(!on.length){msg.textContent='علّم على مادة واحدة على الأقل.';return}
   for(const d of on){const [h,m]=d.querySelectorAll('[type=number]'),[df,ty]=d.querySelectorAll('select'),min=Math.max(0,Math.round((+h.value||0)*60+(+m.value||0))),H=Math.floor(min/60),M=min%60,
     time=[H?H+' ساعة':'',M?M+' دقيقة':''].filter(Boolean).join(' و');
-   const nt=d.querySelector('.nt'),note=nt.value.trim();nt.value='';(S.days[key()]=S.days[key()]||[]).push({t:d.dataset.s+' | '+ty.value+(note?': '+note:'')+(time?' ('+time+')':''),s:d.dataset.s,d:false,h:df.value==='1',m:min});
+   const nt=d.querySelector('.nt'),note=nt.value.trim();nt.value='';(S.days[key()]=S.days[key()]||[]).push({t:d.dataset.s+' | '+ty.value+(note?': '+note:'')+(time?' ('+time+')':''),s:d.dataset.s,d:false,h:df.value==='1',m:min,...(box.querySelector('#h24m').checked?{at:Date.now()}:{tmp:1})});
    d.querySelector('[type=checkbox]').checked=false;d.querySelector('.op').hidden=true;h.value=m.value=''}
   save();refresh();msg.textContent='اتضافوا '+on.length+' مواد ✓'};
- box.append(b,msg)};
+ const k=document.createElement('label');k.style.cssText='padding:14px;border:2px solid var(--a);border-radius:16px;margin:10px 0;font-weight:bold';k.innerHTML='<input type="checkbox" id="h24m" checked style="width:22px;height:22px;flex:none"> ⏳ خلّي المهام تفضل 24 ساعة';
+ box.append(k,b,msg)};
 build();addEventListener('hashchange',build);setTimeout(build,1500);
 })();
 </script>
@@ -2015,6 +2016,7 @@ html[data-bg=grid] #sbg{animation:sbgg 3s linear infinite}@keyframes sbgg{to{bac
 @keyframes pfly{0%,100%{transform:translate(0,0);opacity:.15}25%{transform:translate(30px,-40px);opacity:.9}50%{transform:translate(-20px,-10px);opacity:.3}75%{transform:translate(15px,35px);opacity:.8}}
 html[data-bg] #sbg{background-image:none!important;opacity:1!important;animation:none!important}
 body{isolation:isolate}html[data-bg] #sbg{z-index:-1!important}
+html[data-bg] main section{background:color-mix(in srgb,var(--card) 68%,transparent)!important}
 @keyframes pswing{0%{transform:translate(-20px,-12vh) rotate(-25deg)}25%{transform:translate(25px,19vh) rotate(20deg)}50%{transform:translate(-25px,50vh) rotate(-20deg)}75%{transform:translate(25px,81vh) rotate(20deg)}100%{transform:translate(-20px,112vh) rotate(-25deg)}}
 @keyframes pzoom{0%,100%{transform:scale(.3) rotate(0);opacity:0}50%{transform:scale(1.35) rotate(90deg);opacity:.65}}
 @media(prefers-reduced-motion:reduce){#sbg i{animation:none!important;display:none}}
@@ -2113,7 +2115,7 @@ let raf=0,last=0;const still=matchMedia('(prefers-reduced-motion:reduce)').match
 const extra=k=>{mv=['',''];if(k==='ball'){const a=W/2+Math.sin(tt*.9)*W*.38,b=H/2+Math.sin(tt*.6)*H*.4;O('#fff',a,b,11);P('#111',poly(a,b,5,5,tt*3));return}
  if(k)for(let i=0;i<45;i++){const a=(i*97%101)/101*W+Math.sin(tt+i)*14,y=((i*53%89)/89*H+tt*(18+i%5*7))%H;k==='snow'?O('#fff',a,y,1.5+i%3):C('#ffffff99',1,a,k==='dust'||k==='bubble'?H-y:y,2+i%6)}};
 const run=()=>{cancelAnimationFrame(raf);const box=document.getElementById('sbg'),id=document.documentElement.dataset.bg,i=id&&id[0]==='w'?+id.slice(1):-1,l=L[i];box.textContent='';if(!l)return;
- const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.16';x=c.getContext('2d');box.append(c);
+ const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.32';x=c.getContext('2d');box.append(c);
  const draw=()=>{x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);z=1234+i;n=0;mv=V[i];l[1]();extra(V[i][2]==='1'?'':V[i][2])};
  tt=0;draw();if(still)return;
  const loop=ms=>{raf=requestAnimationFrame(loop);if(document.hidden||ms-last<50)return;last=ms;tt=ms/1000;V[i][1]==='h'?c.style.filter='hue-rotate('+(tt*20%360)+'deg)':draw()};raf=requestAnimationFrame(loop)};
