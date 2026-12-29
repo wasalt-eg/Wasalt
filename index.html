@@ -1601,7 +1601,7 @@ const mk=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e
 firebase.auth().onAuthStateChanged(async u=>{if(!u||document.getElementById('mbtn'))return;
  const db=firebase.firestore(),btn=mk('button'),d=mk('dialog'),body=mk('div'),close=mk('button','اقفل');let adm=false;
  try{adm=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}
- btn.textContent=adm?'📥 رسايل الطلبة':'✉️ رسالة للمدير';btn.id='mbtn';btn.type='button';btn.title='رسالة للمدير';btn.style.cssText='position:fixed;left:6px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;max-width:72vw;min-height:52px;border-radius:26px;padding:8px 18px;font-size:15px;font-weight:bold;line-height:1.4;box-shadow:0 4px 12px #0008';
+ btn.textContent=adm?'📥 رسايل الطلبة':'✉️ بلّغ عن مشكلة';btn.id='mbtn';btn.type='button';btn.title='رسالة للمدير';btn.style.cssText='position:fixed;left:6px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;max-width:72vw;min-height:52px;border-radius:26px;padding:8px 18px;font-size:15px;font-weight:bold;line-height:1.4;box-shadow:0 4px 12px #0008';
  d.style.cssText='width:min(92%,420px);max-height:80vh;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink)';
  d.append(mk('h2',adm?'📥 رسايل الطلبة':'✉️ رسالة للمدير'),body,close);close.onclick=()=>d.close();document.body.append(btn,d);
  if(!adm){body.append(mk('p','ابعت رسالة لو عندك مشكلة أو اقتراح، وهتوصل للمدير باسمك ورقمك.'));const ta=mk('textarea'),go=mk('button','ابعت'),res=mk('p');ta.rows=4;ta.maxLength=500;ta.style.width='100%';ta.placeholder='اكتب فكرتك أو مشكلتك';body.append(ta,go,res);
@@ -2040,6 +2040,10 @@ w.innerHTML='<header><b>Wasalt</b><button data-m="in">تسجيل الدخول</b
 document.body.append(w);
 w.onclick=e=>{const m=e.target.dataset.m;if(!m)return;try{localStorage.setItem('welcomed','1')}catch(x){}w.remove();const an=document.getElementById('an');if(an&&(!an.hidden)!==(m==='up'))document.getElementById('asw').click()};
 })();
+</script>
+<script>
+(()=>{const f=document.getElementById('af');if(!f)return;const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent='💬 نسيت الباسورد؟ كلمنا واتساب';
+a.href='https://wa.me/201009707887?text='+encodeURIComponent('نسيت الباسورد بتاع حسابي على Wasalt، ورقمي المسجل: ');a.style.cssText='display:block;text-align:center;padding:10px;color:var(--a);font-weight:bold';f.append(a)})();
 </script>
 </body>
 </html>
