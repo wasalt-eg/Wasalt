@@ -2078,5 +2078,20 @@ d.append(path);document.body.append(d);d.showModal();setTimeout(()=>now&&now.scr
 document.addEventListener('click',()=>setTimeout(()=>{const m=document.getElementById('menu');if(!m||m.hidden||m.querySelector('#mapbtn'))return;const b=el('button','','🗺️ طريق الوصول');b.id='mapbtn';b.type='button';b.onclick=()=>{m.hidden=true;open()};const h=m.querySelector('h2');h?h.after(b):m.prepend(b)},0),true)})();
 </script>
 <style>#land{display:none!important}</style>
+<style>dialog.poll{width:min(92%,420px);max-height:85vh;overflow:auto;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink)}.poll button,.poll input,.poll textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0}</style>
+<script>
+(()=>{const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e},btn=x=>{const b=el('button',x);b.type='button';return b};
+async function open(){const u=firebase.auth().currentUser;if(!u)return alert('استنى ثانية وجرّب تاني.');const db=firebase.firestore(),adm=localStorage.getItem('adm_'+u.uid)==='1';
+const d=el('dialog');d.className='poll';const x=btn('اقفل'),body=el('div');x.onclick=()=>d.close();d.onclose=()=>d.remove();d.append(x,el('h2','🗳️ صوت المنصة'),body);document.body.append(d);d.showModal();
+const load=async()=>{body.textContent='ثواني…';try{const p=(await db.doc('poll/now').get()).data();body.textContent='';
+if(!p)body.append(el('p','مفيش تصويت دلوقتي.'));else{body.append(el('h3',p.q));const mine=(await db.doc('votes/'+u.uid).get()).data(),my=mine&&mine.poll===p.id?mine.c:-1;
+let all=[];if(adm)all=(await db.collection('votes').where('poll','==',p.id).get()).docs.map(v=>v.data().c);
+p.o.forEach((t,i)=>{const b=btn((my===i?'✅ ':'')+t+(adm?' ('+all.filter(c=>c===i).length+')':''));b.onclick=async()=>{try{await db.doc('votes/'+u.uid).set({poll:p.id,c:i});load()}catch(e){alert('صوتك ماتسجلش: '+e.code)}};body.append(b)});
+if(my>=0)body.append(el('p','صوتك اتسجل، وتقدر تغيّره.'))}
+if(adm){const q=el('input'),op=el('textarea'),go=btn('انشر تصويت جديد');q.placeholder='السؤال';q.maxLength=150;op.placeholder='الاختيارات، كل اختيار في سطر';op.rows=4;
+go.onclick=async()=>{const list=op.value.split('\n').map(v=>v.trim()).filter(Boolean).slice(0,6);if(!q.value.trim()||list.length<2)return alert('اكتب السؤال واختيارين على الأقل.');if(!confirm('تنشر التصويت للكل؟'))return;try{await db.doc('poll/now').set({id:String(Date.now()),q:q.value.trim(),o:list});load()}catch(e){alert('ماتنشرش: '+e.code)}};
+body.append(el('h3','لوحة المدير'),q,op,go)}}catch(e){body.textContent=e.code==='permission-denied'?'لازم تضيف قواعد التصويت في Firebase.':'مفيش اتصال، جرّب تاني.'}};load()}
+document.addEventListener('click',()=>setTimeout(()=>{const m=document.getElementById('menu');if(!m||m.hidden||m.querySelector('#pollbtn'))return;const b=btn('🗳️ صوت المنصة');b.id='pollbtn';b.onclick=()=>{m.hidden=true;open()};const h=m.querySelector('h2');h?h.after(b):m.prepend(b)},0),true)})();
+</script>
 </body>
 </html>
