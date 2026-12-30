@@ -2110,14 +2110,21 @@ const L=[
 ];
 L.push(['دهب على أسود',()=>{bg('#0c0c0e');each(14,i=>{Ln('#d4af37',i%3?1:2.5,[[0,H*i/14],[W,H*((i*5)%14)/14]])});Ln('#d4af37',5,poly(W/2,H/2,M*.3,6))}]);
 L.push(['بالونات هوا',()=>{bg('#8ecdf7','#fde2e4');each(9,i=>{const a=W*(.1+R()*.8),b=H*(.08+i*.095),r=18+R()*26,h=R()*360;O('hsl('+h+',75%,55%)',a,b,r);F('#fff8',()=>x.ellipse(a,b,r*.4,r,0,0,T));Ln('#5b3a29',1,[[a-r*.7,b+r*.7],[a-6,b+r*1.7],[a+6,b+r*1.7],[a+r*.7,b+r*.7]]);Q('#8b5e3c',a-7,b+r*1.7,14,10)})}]);
-D.bg=[['','من غير',0],...L.map((l,i)=>['w'+i,l[0],500+i*50])];
+L.push(['تلج',()=>{bg('#0d1726','#3b5478');['#7d95b8','#b9cbe6','#eaf3ff'].forEach((c,i)=>wave(c,H*(.78+i*.07),14,.012,i*3));for(let i=0;i<150;i++){const a=R()*W+Math.sin(tt+i)*16,b=(R()*H+tt*(18+i%5*9))%H;O('#fff',a,b,1+i%4)}}]);
+L.push(['مطر وبرد',()=>{bg('#0a121c','#2c4761');for(let i=0;i<6;i++)O('#9fb8d022',R()*W,R()*H*.18,50+R()*60);for(let i=0;i<150;i++){const a=R()*W,b=(R()*H+tt*(260+i%5*50))%H;Ln('#c4e2ff99',1.4,[[a,b],[a-4,b+15]])}}]);
+const PAL={w0:['#ff9e6d','#ffd29a','#1c1030','#2c1a42','#57325c'],w1:['#f5b85a','#ffd98a','#1a1520','#2b2128','#5a4230'],w2:['#9fc0ff','#e3ecff','#0e1830','#18264a','#31467a'],w3:['#ffe08a','#9fb4ff','#070b1c','#111a38','#2a3766'],w6:['#8fd6b0','#d3f2df','#0b1a17','#132b25','#2b5245'],w9:['#e8c468','#5fc9bd','#05222a','#0a3540','#1d5c66'],w10:['#3be39a','#aef7d4','#03140f','#08251c','#155c42'],w12:['#c99bff','#5ec8ff','#0b0524','#1a0e3d','#41277a'],w18:['#3cff78','#a6ffc0','#000000','#07140b','#14452a'],w25:['#48d6ee','#90e0ef','#031a3d','#06295a','#135a8c'],w35:['#ff7ab8','#ffd166','#070b1d','#151a36','#37305e'],w36:['#7dd3fc','#e0f2fe','#0b1222','#16213b','#2c4266'],w37:['#ffcf56','#d99bff','#150c32','#27174d','#523484'],w38:['#ffab7a','#ffd6a5','#171522','#2a2232','#5c3f45'],w39:['#9cc4ff','#ffffff','#10151f','#1c2433','#3a4a66'],w42:['#3df0b8','#c084fc','#04161f','#0a2733','#1b5565'],w46:['#a8e2ff','#e6f7ff','#0a1a2a','#12293f','#2f5878'],w48:['#d4af37','#f4dc9c','#0c0c0e','#191711','#453a1c'],w50:['#bfe3ff','#ffffff','#0d1726','#172640','#33507a'],w51:['#7fb8e8','#c4e2ff','#0a121c','#142231','#2c4761']};
+D.bg=[['','من غير',0],...L.map((l,i)=>['w'+i,l[0],500+Math.min(i,49)*50]).filter(e=>PAL[e[0]])];
+{const X=S.store||{},o=X.own||{};let back=0;for(const k in o){const m=/^bgw(\d+)$/.exec(k);if(m&&!PAL['w'+m[1]]){back+=500+ +m[1]*50;delete o[k]}}
+ if(X.bg&&!PAL[X.bg])X.bg='';if(back&&S.fo)S.fo.spent=Math.max(0,(S.fo.spent||0)-back);if(back)save()}
+const paint=id=>{const st=document.documentElement.style,p=PAL[id],v=['--a','--b','--bg','--card','--line','--ink','--mute'];v.forEach((k,j)=>p?st.setProperty(k,[...p,'#f4f7fb','#b4c0d0'][j]):st.removeProperty(k));p?st.setProperty('color-scheme','dark'):st.removeProperty('color-scheme')};
+
 // لكل خلفية: [العناصر اللي بتتحرك، نوع الحركة، إضافة]
-const V='Q,s O,b O,k,snow O,k Qs,k -,- P,s O,b P,k LP,z O,k L,z O,b P,k OP,z L,z P,o,1 -,- T,- L,s O,b Q,b O,u,dust T,b LO,o L,s,bubble Q,b P,z O,o L,z Q,r L,s O,z -,h Qc,r LO,k -,- LP,s L,s L,j OP,u -,- -,- T,b L,k OQ,b L,z,snow -,-,ball L,k OPLQ,u'.split(' ').map(v=>v.split(',').map(e=>e==='-'?'':e));
+const V='Q,s O,b O,k,snow O,k Qs,k -,- P,s O,b P,k LP,z O,k L,z O,b P,k OP,z L,z P,o,1 -,- T,- L,s O,b Q,b O,u,dust T,b LO,o L,s,bubble Q,b P,z O,o L,z Q,r L,s O,z -,h Qc,r LO,k -,- LP,s L,s L,j OP,u -,- -,- T,b L,k OQ,b L,z,snow -,-,ball L,k OPLQ,u -,-,snow -,-'.split(' ').map(v=>v.split(',').map(e=>e==='-'?'':e));
 let raf=0,last=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const extra=k=>{mv=['',''];if(k==='ball'){const a=W/2+Math.sin(tt*.9)*W*.38,b=H/2+Math.sin(tt*.6)*H*.4;O('#fff',a,b,11);P('#111',poly(a,b,5,5,tt*3));return}
  if(k)for(let i=0;i<45;i++){const a=(i*97%101)/101*W+Math.sin(tt+i)*14,y=((i*53%89)/89*H+tt*(18+i%5*7))%H;k==='snow'?O('#fff',a,y,1.5+i%3):C('#ffffff99',1,a,k==='dust'||k==='bubble'?H-y:y,2+i%6)}};
-const run=()=>{cancelAnimationFrame(raf);const box=document.getElementById('sbg'),id=document.documentElement.dataset.bg,i=id&&id[0]==='w'?+id.slice(1):-1,l=L[i];box.textContent='';if(!l)return;
- const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.32';x=c.getContext('2d');box.append(c);
+const run=()=>{cancelAnimationFrame(raf);const box=document.getElementById('sbg'),id=document.documentElement.dataset.bg,i=PAL[id]?+id.slice(1):-1,l=L[i];box.textContent='';paint(l?id:'');if(!l)return;
+ const c=document.createElement('canvas'),q=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);c.width=W*q;c.height=H*q;c.style.cssText='width:100%;height:100%;opacity:.5';x=c.getContext('2d');box.append(c);
  const draw=()=>{x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);z=1234+i;n=0;mv=V[i];l[1]();extra(V[i][2]==='1'?'':V[i][2])};
  tt=0;draw();if(still)return;
  const loop=ms=>{raf=requestAnimationFrame(loop);if(document.hidden||ms-last<50)return;last=ms;tt=ms/1000;V[i][1]==='h'?c.style.filter='hue-rotate('+(tt*20%360)+'deg)':draw()};raf=requestAnimationFrame(loop)};
@@ -2723,7 +2730,7 @@ const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(
   if(wide){if(slot.contains(fab))return;const last=side.querySelectorAll('p')[3];if(!last)return;last.after(slot);slot.append(fab,tip);
    fab.style.cssText=fabCss+';position:static;width:54px!important;height:54px;min-height:54px!important;flex:0 0 54px';tip.style.cssText=tipCss+';position:static;pointer-events:auto';tip.style.setProperty('opacity','1','important')}
   else if(slot.contains(fab)){fab.style.cssText=fabCss;tip.style.cssText=tipCss;document.body.append(fab,tip);slot.remove()}};
- tip.addEventListener('click',open);place();addEventListener('resize',place);setTimeout(place,1500)};setTimeout(add,900);
+ tip.addEventListener('click',open);const sync=()=>{fab.style.visibility=tip.style.visibility=localStorage.getItem('sess')?'':'hidden'};sync();setInterval(sync,1000);place();addEventListener('resize',place);setTimeout(place,1500)};setTimeout(add,900);
 })();
 </script>
 <script>
