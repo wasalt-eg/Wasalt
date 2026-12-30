@@ -1889,27 +1889,27 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener('load',()=>sho
 [data-ts=neon] :is(#clock,#fsT){color:#fff!important;text-shadow:0 0 8px var(--tc,#4fa3ff),0 0 30px var(--tc,#4fa3ff)!important}
 [data-tc] #clock{color:var(--tc)}
 [data-ts=cards] #clock{background:var(--tc,#2563eb);color:#fff!important;border-radius:18px;padding:0 14px;display:inline-block;text-shadow:none!important}
-#fs{position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-#fs[hidden]{display:none}
+#fsO{position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#fsO[hidden]{display:none}
 #fsT{direction:ltr;font-size:min(27vw,62vh);font-weight:900;line-height:1.1;color:var(--tc,#fff);font-variant-numeric:tabular-nums;white-space:nowrap}
 [data-ts=cards] #fsT{font-size:min(23vw,52vh);display:flex;gap:.06em}
 [data-ts=cards] #fsT span{background:var(--tc,#2563eb);color:#fff;border-radius:.12em;min-width:.8em;text-align:center}
 [data-ts=cards] #fsT span.c{background:none;min-width:0}
 #fsM{opacity:.6}
-#fs.long #fsT{font-size:min(19vw,55vh)}
-[data-ts=cards] #fs.long #fsT{font-size:min(15vw,45vh)}
+#fsO.long #fsT{font-size:min(19vw,55vh)}
+[data-ts=cards] #fsO.long #fsT{font-size:min(15vw,45vh)}
 #swBox{text-align:center;margin-top:18px}
 #swT{direction:ltr;font-size:3rem;font-weight:900;font-variant-numeric:tabular-nums}
 [data-tc] #swT{color:var(--tc)}
 #fsB{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;transition:opacity .3s}
-#fs.idle #fsB{opacity:0;pointer-events:none}
+#fsO.idle #fsB{opacity:0;pointer-events:none}
 #fsB :is(button,select){width:auto;margin:0;padding:8px 14px;border-radius:10px;border:1px solid #555;background:#1c1c1c;color:#fff;font:inherit}
 #fsH{width:100%;max-width:360px;height:14px;appearance:none;-webkit-appearance:none;border-radius:9px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
 #fsH::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #000}
 </style>
 <script>
 (()=>{const id=x=>document.getElementById(x),R=document.documentElement;let c={};try{c=JSON.parse(localStorage.getItem('timerLook'))||{}}catch(e){}
-const o=document.createElement('div');o.id='fs';o.hidden=true;o.dir='rtl';
+const o=document.createElement('div');o.id='fsO';o.hidden=true;o.dir='rtl';
 o.innerHTML='<div id="fsM"></div><div id="fsT"></div><div id="fsB"><input id="fsH" type="range" max="360" aria-label="لون الأرقام"><button id="fsW">أبيض</button><select id="fsS" aria-label="شكل الأرقام"><option value="">عادي</option><option value="digital">رقمي</option><option value="classic">كلاسيك</option><option value="thin">رفيع</option><option value="outline">مفرّغ</option><option value="neon">نيون</option><option value="cards">كروت</option></select><button id="fsG"></button><button id="fsX">خروج</button></div>';
 document.body.append(o);
 const look=()=>{R.dataset.ts=c.s||'';const on=c.h!=null;R.toggleAttribute('data-tc',on);on?R.style.setProperty('--tc',`hsl(${c.h} 90% 58%)`):R.style.removeProperty('--tc');id('fsS').value=c.s||'';id('fsH').value=c.h??210;try{localStorage.setItem('timerLook',JSON.stringify(c))}catch(e){}};
@@ -2490,7 +2490,7 @@ let mode='follow';
 const bar=document.createElement('div');bar.id='pmode';box.before(bar);
 const sync=()=>{[...bar.children].forEach(b=>b.className=b.dataset.m===mode?'main':'')};
 for(const [m,t] of [['follow','👆 يمشي ورا صباعك'],['pin','📌 ثابت تحت شمال (كبير)']]){const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=t;b.onclick=()=>{mode=m;try{localStorage.setItem('petmode',m)}catch(e){}sync();place()};bar.append(b)}
-const place=()=>{const fs=document.getElementById('fs'),full=fs&&!fs.hidden,home=full&&mode==='pin'?fs:document.body;if(pet.parentElement!==home)home.append(pet);
+const place=()=>{const fs=document.getElementById('fsO'),full=fs&&!fs.hidden,home=full&&mode==='pin'?fs:document.body;if(pet.parentElement!==home)home.append(pet);
  pet.classList.toggle('pin',mode==='pin'&&!full);pet.classList.toggle('roam',mode==='pin'&&full);if(mode==='pin')pet.classList.toggle('walk',true)};
 sync();setInterval(place,500);
 })();
@@ -2787,7 +2787,7 @@ addEventListener('load',()=>setTimeout(()=>{
  }
  const ytCmd=func=>yt.querySelector('iframe')?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:''}),'*');
   const quiet=()=>{ytCmd('pauseVideo');yt.hidden=true;tune.classList.remove('on')};
-  setInterval(()=>{const fs=document.getElementById('fs');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild&&!yt.hidden))},200);
+  setInterval(()=>{const fs=document.getElementById('fsO');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild&&!yt.hidden))},200);
  document.querySelectorAll('[data-m]:not([data-m="white"]):not([data-m="waves"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
  btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
 
@@ -2837,10 +2837,10 @@ addEventListener('load',()=>setTimeout(()=>{
 },600));
 </script>
 <style>
-@media (min-width:700px) and (min-height:500px){#tmYt iframe{display:block;width:min(520px,70%)!important;height:auto!important;aspect-ratio:1;margin:12px auto!important}}
+#tmYt iframe{display:block;width:min(420px,90%,75vh)!important;height:auto!important;aspect-ratio:1;margin:12px auto!important}
 html.fsv section:has(#tmYt){transform:none!important;animation:none!important;filter:none!important;backdrop-filter:none!important;contain:none!important}
 html.fsv #tmYt iframe{position:fixed!important;left:12px;top:12px;width:44vw!important;height:auto!important;aspect-ratio:16/9;margin:0!important;z-index:100000}
-@media (orientation:landscape){html.fsv #tmYt iframe{width:28vw!important;top:50%;transform:translateY(-50%)}html.fsv #fs{padding-left:30vw;box-sizing:border-box}html.fsv #fs #fsT{font-size:min(16vw,50vh)}html.fsv #fs.long #fsT{font-size:min(12vw,40vh)}}
+@media (orientation:landscape){html.fsv #tmYt iframe{width:28vw!important;top:50%;transform:translateY(-50%)}html.fsv #fsO{padding-left:30vw;box-sizing:border-box}html.fsv #fsO #fsT{font-size:min(16vw,50vh)}html.fsv #fsO.long #fsT{font-size:min(12vw,40vh)}}
 </style>
 </body>
 </html>
