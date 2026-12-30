@@ -2760,7 +2760,7 @@ addEventListener('load',()=>setTimeout(()=>{
   const all=id?[id,...saved().filter(x=>x!==id)]:[];
   f.src=pl?'https://www.youtube.com/embed/videoseries?list='+pl+'&autoplay=1&loop=1&playsinline=1':'https://www.youtube.com/embed/'+id+'?autoplay=1&loop=1&playsinline=1&playlist='+(all.length>1?[...all.slice(1),id].join(','):id);
   f.style.cssText='width:100%;height:200px;border:0;border-radius:12px;margin-top:8px';tune.classList.add('on')};
- const tune=btn('🎼 النغمة',row,()=>{
+ const tune=btn('✨ شغّل موسيقى التركيز',row,()=>{
   if(yt.firstChild){yt.textContent='';tune.classList.remove('on');return}
   playYt('jqwjbaYSMrU')});
  const link=el('input','',box);link.type='url';link.dir='ltr';link.placeholder='https://youtu.be/...';link.setAttribute('aria-label','رابط يوتيوب');link.style.cssText='width:100%;box-sizing:border-box;margin-top:8px';
@@ -2785,9 +2785,6 @@ addEventListener('load',()=>setTimeout(()=>{
   const res=el('div','',box);
  }
  const quiet=()=>{yt.textContent='';tune.classList.remove('on')};
-  let started=false;const auto=setInterval(()=>{const land=document.getElementById('land');
-   if(started||!localStorage.getItem('sess')||(land&&land.getClientRects().length)||!go.getClientRects().length)return;
-   started=true;clearInterval(auto);if(!yt.firstChild)playYt('jqwjbaYSMrU')},300);
   setInterval(()=>{const fs=document.getElementById('fs');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild))},200);
  document.querySelectorAll('[data-m]:not([data-m="white"]):not([data-m="waves"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
  btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
