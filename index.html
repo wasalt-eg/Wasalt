@@ -2773,16 +2773,29 @@ addEventListener('load',()=>setTimeout(()=>{
  const inp=el('input','',body);inp.type='url';inp.dir='ltr';inp.placeholder='https://open.spotify.com/playlist/...';inp.setAttribute('aria-label','رابط Spotify');inp.style.cssText='width:100%;box-sizing:border-box;margin:6px 0';
  const out=el('div','',body);
  const app=el('a','افتح تطبيق Spotify',body);app.target='_blank';app.rel='noopener';app.style.cssText='color:#1db954;display:inline-block;margin-top:6px';
- let big=false,shown=null,frame=null;
- const size=()=>{win.style.width=big?'calc(100vw - 16px)':'min(300px,calc(100vw - 16px))';win.style.maxWidth='520px';if(frame)frame.height=big?'352':'152'};
+ let big=false,shown=null,ctrl=null,api=null,making=false;
+ const list=()=>{try{return JSON.parse(localStorage.getItem('tmList'))||[]}catch(e){return []}};
+ const parse=v=>{const m=v.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/);return m?'spotify:'+m[1]+':'+m[2]:''};
+ const size=()=>{win.style.width=big?'calc(100vw - 16px)':'min(300px,calc(100vw - 16px))';win.style.maxWidth='520px';const f=out.querySelector('iframe');if(f)f.height=big?'352':'152'};
  const min=btn('—',bar,()=>{body.hidden=!body.hidden;min.textContent=body.hidden?'▲':'—'});
  btn('⛶',bar,()=>{big=!big;body.hidden=false;min.textContent='—';size()}).setAttribute('aria-label','تكبير');
- btn('✕',bar,()=>{win.hidden=true;out.textContent='';frame=null;shown=null});
- const show=()=>{const v=inp.value.trim(),m=v.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/),u=m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:'';
+ btn('✕',bar,()=>{win.hidden=true;ctrl?.destroy?.();ctrl=null;out.textContent='';shown=null;making=false});
+ const ctl=el('div','',win);ctl.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:6px;direction:ltr';
+ const note=el('small','',body);note.style.display='block';
+ const show=()=>{const v=inp.value.trim(),u=parse(v);
   app.href=v.startsWith('https://open.spotify.com/')?v:'https://open.spotify.com/';
-  if(u===shown)return;shown=u;out.textContent='';frame=null;
-  if(!u){el('small','الزق هنا رابط قايمة أو أغنية من Spotify.',out);return}
-  frame=el('iframe','',out);frame.src=u;frame.title='Spotify';frame.allow='autoplay; encrypted-media';frame.style.cssText='width:100%;border:0;border-radius:12px';size()};
+  if(u){const l=list();if(!l.includes(v)&&!l.some(x=>parse(x)===u)){l.push(v);localStorage.setItem('tmList',JSON.stringify(l.slice(-30)))}}
+  note.textContent=u?'في قايمتك '+list().length+' روابط. ⏮ ⏭ بيقلّبوا بينهم.':'الزق رابط أغنية أو قايمة من Spotify، وكل رابط بيتحفظ.';
+  if(!u||!api||u===shown||making)return;shown=u;
+  if(ctrl){ctrl.loadUri(u);ctrl.play();return}
+  making=true;out.textContent='';const holder=el('div','',out);
+  api.createController(holder,{uri:u,width:'100%',height:big?352:152},c=>{ctrl=c;making=false;shown=u;size();if(parse(inp.value.trim())!==u)show()})};
+ const skip=d=>{const l=list();if(!l.length)return;const k=l.findIndex(x=>parse(x)===parse(inp.value.trim()));inp.value=l[(k+d+l.length)%l.length];localStorage.setItem('tmSpotify',inp.value);show()};
+ btn('⏮',ctl,()=>skip(-1)).setAttribute('aria-label','اللي قبلها');
+ btn('⏯',ctl,()=>ctrl?.togglePlay()).setAttribute('aria-label','تشغيل أو إيقاف');
+ btn('⏭',ctl,()=>skip(1)).setAttribute('aria-label','اللي بعدها');
+ window.onSpotifyIframeApiReady=a=>{api=a;if(!win.hidden)show()};
+ el('script','',document.head).src='https://open.spotify.com/embed/iframe-api/v1';
  inp.oninput=()=>{localStorage.setItem('tmSpotify',inp.value.trim());show()};
  const openWin=()=>{win.hidden=false;body.hidden=false;min.textContent='—';inp.value=localStorage.getItem('tmSpotify')||document.getElementById('sp')?.value||'';show()};
  btn('🟢 Spotify',row,openWin);
