@@ -127,7 +127,8 @@ d.fill(128,44);const F=[880,1100,1320,1100,1320];for(let c=0;c<10;c++)F.forEach(
 url=URL.createObjectURL(new Blob([d],{type:'audio/wav'}));a=new Audio(url);a.play().catch(()=>{})}catch(e){a=null}};
 return{start,stop,playing:()=>!!a&&!a.paused}})();
 // ترتيب كارت التايمر
-addEventListener('load',()=>setTimeout(()=>{const g=document.getElementById('go'),w=document.getElementById('w'),sw=document.getElementById('swBox');if(!g||!w)return;g.parentElement.after(w.closest('.row'));if(sw)g.closest('section').append(sw)},800));
+addEventListener('load',()=>setTimeout(()=>{const g=document.getElementById('go'),w=document.getElementById('w'),sw=document.getElementById('swBox');if(!g||!w)return;const nz=document.getElementById('noise'),p=nz.closest('.row'),third=document.createElement('div');third.className='row';third.append(nz);const f=document.getElementById('focus');if(f)third.append(f);
+g.parentElement.after(...[sw,p,w.closest('.row'),third].filter(Boolean))},800));
 </script>
 <script>
 // جرس الصلاة، ومعاه صوت ساكت متكرر يخلي المنصة صاحية وانت برة
@@ -1933,7 +1934,7 @@ const draw=()=>{const v=sw?swText():id('clock').textContent;o.classList.toggle('
 const wake=()=>{o.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>o.classList.add('idle'),3500)};
 const close=()=>{o.hidden=true;if(document.fullscreenElement)document.exitFullscreen()};
 const b=document.createElement('button');b.type='button';b.textContent='⛶ ملء الشاشة';id('go').parentElement.append(b);
-const open=x=>{sw=x;o.hidden=false;draw();wake();o.requestFullscreen?.().catch(()=>{})};
+const open=x=>{sw=x;o.hidden=false;draw();wake();R.requestFullscreen?.().catch(()=>{})};
 b.onclick=()=>open(false);id('swF').onclick=()=>open(true);
 setInterval(()=>{swDraw();if(!o.hidden)draw()},200);
 o.addEventListener('pointerdown',wake);o.addEventListener('input',wake);
@@ -2485,7 +2486,7 @@ S_('giraffe','🦒 زرافة','#f6c955','#8c6414',{spot:'#94561c',tall:1,neck:1
 S_('wolf','🐺 ديب','#9aa0aa','#454b57',{tail:66});S_('pig','🐷 خنزير','#f7b1bd','#b9606f',{muz:'#ee8d9d',fat:1});
 S_('deer','🦌 غزال','#c98a4b','#6e451f',{ear:'horn',tall:1,neck:1});S_('leopard','🐆 فهد','#eec36a','#8a601c',{ear:'round',spot:'#35220c'});
 S_('husky','🐕 هاسكي','#dfe6ee','#4a5566',{tail:18});S_('monkey','🐵 قرد','#9b6436','#4f2f15',{ear:'round',muz:'#f0c9a0',tail:8});
-let mode='follow';try{mode=localStorage.getItem('petmode')||'follow'}catch(e){}
+let mode='follow';
 const bar=document.createElement('div');bar.id='pmode';box.before(bar);
 const sync=()=>{[...bar.children].forEach(b=>b.className=b.dataset.m===mode?'main':'')};
 for(const [m,t] of [['follow','👆 يمشي ورا صباعك'],['pin','📌 ثابت تحت شمال (كبير)']]){const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=t;b.onclick=()=>{mode=m;try{localStorage.setItem('petmode',m)}catch(e){}sync();place()};bar.append(b)}
@@ -2610,7 +2611,7 @@ for(const el of [c,h.querySelector('b')]){el.setAttribute('role','button');el.ta
 #pet.pin{transform:none!important;left:8px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:132px;height:116px}
 #pet.roam{left:0;top:0;width:150px;height:132px;animation:proam 24s linear infinite}
 @keyframes proam{0%{transform:translate(2vw,70vh) scaleX(1)}30%{transform:translate(62vw,65vh) scaleX(1)}31%{transform:translate(62vw,65vh) scaleX(-1)}55%{transform:translate(5vw,8vh) scaleX(-1)}56%{transform:translate(5vw,8vh) scaleX(1)}80%{transform:translate(60vw,30vh) scaleX(1)}81%{transform:translate(60vw,30vh) scaleX(-1)}100%{transform:translate(2vw,70vh) scaleX(-1)}}
-#pmode{display:flex;gap:8px;margin-bottom:8px}#pmode button{flex:1}
+#pmode{display:none!important}#pmode button{flex:1}
 #stabs{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}#stabs button{font-size:1.2rem!important;min-height:64px;font-weight:700}
 #petshop>div,#snds>div,#stg>div{font-size:1.1rem!important}#petshop button,#snds button,#stg button{font-size:1rem!important;min-height:44px}
 </style>
@@ -2750,7 +2751,7 @@ addEventListener('load',()=>setTimeout(()=>{
  const box=el('div','',go.closest('section'));box.id='tmSound';
  el('h3','🎧 أصوات وSpotify',box);
  const row=el('div','',box);row.className='row';
- const yt=el('div','',box);
+ const yt=el('div','',box);yt.id='tmYt';
  const saved=()=>{try{return JSON.parse(localStorage.getItem('ytList'))||[]}catch(e){return []}};
  const vid=v=>(v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1];
  const plist=v=>/youtu/.test(v)&&(v.match(/[?&]list=([\w-]+)/)||[])[1];
@@ -2764,10 +2765,11 @@ addEventListener('load',()=>setTimeout(()=>{
   playYt('jqwjbaYSMrU')});
  const link=el('input','',box);link.type='url';link.dir='ltr';link.placeholder='https://youtu.be/...';link.setAttribute('aria-label','رابط يوتيوب');link.style.cssText='width:100%;box-sizing:border-box;margin-top:8px';
  const yrow=el('div','',box);yrow.className='row';
- btn('▶ شغّل الرابط',yrow,()=>{const v=link.value.trim(),pl=plist(v),id=vid(v);
+ const playLink=()=>{const v=link.value.trim(),pl=plist(v),id=vid(v);
   if(!pl&&!id){link.value='';link.placeholder='الزق رابط يوتيوب صحيح';return}
   if(!pl){localStorage.setItem('ytList',JSON.stringify([...saved().filter(x=>x!==id),id].slice(-30)))}
-  playYt(id,pl);link.value=''});
+  playYt(id,pl);link.value=''};
+  link.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();playLink()}};link.onpaste=()=>setTimeout(playLink,50);
  btn('🔎 دوّر في يوتيوب',yrow,()=>window.open('https://www.youtube.com/','_blank','noopener'));
  const YT_KEY='AIzaSyBuwzf8Epzq38ysnqvwb_eJYqmZ_45ArPQ';
  if(YT_KEY){
@@ -2783,7 +2785,11 @@ addEventListener('load',()=>setTimeout(()=>{
   const res=el('div','',box);
  }
  const quiet=()=>{yt.textContent='';tune.classList.remove('on')};
- document.querySelectorAll('[data-m]:not([data-m="white"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
+  let started=false;const auto=setInterval(()=>{const land=document.getElementById('land');
+   if(started||!localStorage.getItem('sess')||(land&&land.getClientRects().length)||!go.getClientRects().length)return;
+   started=true;clearInterval(auto);if(!yt.firstChild)playYt('jqwjbaYSMrU')},300);
+  setInterval(()=>{const fs=document.getElementById('fs');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild))},200);
+ document.querySelectorAll('[data-m]:not([data-m="white"]):not([data-m="waves"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
  btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
 
  const win=el('div','',document.body);win.hidden=true;
@@ -2831,5 +2837,11 @@ addEventListener('load',()=>setTimeout(()=>{
   move(full.hidden?document.body:full)},300);
 },600));
 </script>
+<style>
+@media (min-width:700px) and (min-height:500px){#tmYt iframe{display:block;width:min(520px,70%)!important;height:auto!important;aspect-ratio:1;margin:12px auto!important}}
+html.fsv section:has(#tmYt){transform:none!important;animation:none!important;filter:none!important;backdrop-filter:none!important;contain:none!important}
+html.fsv #tmYt iframe{position:fixed!important;left:12px;top:12px;width:44vw!important;height:auto!important;aspect-ratio:16/9;margin:0!important;z-index:100000}
+@media (orientation:landscape){html.fsv #tmYt iframe{width:28vw!important;top:50%;transform:translateY(-50%)}html.fsv #fs{padding-left:30vw;box-sizing:border-box}html.fsv #fs #fsT{font-size:min(16vw,50vh)}html.fsv #fs.long #fsT{font-size:min(12vw,40vh)}}
+</style>
 </body>
 </html>
