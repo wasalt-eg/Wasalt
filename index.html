@@ -140,7 +140,7 @@ a.onended=keep;
 addEventListener('pointerdown',()=>{if(on()&&a.paused&&!ringing)keep()},true);
 return{on,quiet:()=>{if(ringing){a.pause();keep()}},
 toggle:()=>{localStorage.setItem('praybg',on()?'0':'1');if(on()){try{Notification.requestPermission()}catch(e){}}keep()},
-ring:n=>{ringing=true;ringUrl=ringUrl||wav(20,true);a.src=ringUrl;a.loop=false;a.play().catch(()=>{ringing=false});
+ring:n=>{ringing=true;a.src='Sounds_Athan%20Ahmad%20Nuyne3.mp3';a.loop=false;a.play().catch(()=>{ringUrl=ringUrl||wav(20,true);a.src=ringUrl;a.play().catch(()=>{ringing=false})});
 try{if(document.hidden&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('🕌 حان وقت صلاة '+n,{body:'قوم صلي وارجع كمّل.',icon:'icon-192.png',tag:'prayer',vibrate:[500,200,500]}))}catch(e){}}}})();
 addEventListener('load',()=>setTimeout(()=>{const h=[...document.querySelectorAll('h2,h3')].find(x=>x.textContent.includes('مواقيت الصلاة'));if(!h)return;
 const b=document.createElement('button'),n=document.createElement('p');b.type='button';n.style.fontSize='13px';n.textContent='لازم تفضل المنصة مفتوحة في الخلفية، وممكن توقف الموسيقى من تطبيقات تانية.';
@@ -2690,7 +2690,7 @@ let hist=[],model=null,busy=false;
 try{hist=JSON.parse(localStorage.getItem('wai')||'[]')}catch(e){}
 const keep=()=>{try{localStorage.setItem('wai',JSON.stringify(hist.slice(-30)))}catch(e){}};
 const bubble=(t,me)=>{const d=E('div',t,'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:8px 0;border-radius:16px;border:2px solid var(--a);line-height:1.8'+(me?';margin-inline-start:40px;font-weight:bold':''));d.dir='auto';log.append(d);log.scrollTop=log.scrollHeight;return d};
-const show=()=>{log.textContent='';if(!hist.length)bubble('أنا مساعد وصلت 🤖 اسألني في العلم أو الدنيا، أو ابعت صورة مسألة وأنا أحلها بالخطوات.');hist.forEach(m=>bubble(m.t,m.r==='user'))};
+const show=()=>{log.textContent='';if(!hist.length)bubble('أنا مساعد وصلت 😊 اسألني في العلم أو الدنيا، أو ابعت صورة مسألة وأنا أحلها بالخطوات.');hist.forEach(m=>bubble(m.t,m.r==='user'))};
 const load=async()=>{if(model)return model;const g='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
  const [A,C,I]=await Promise.all([import(g+'app.js'),import(g+'app-check.js'),import(g+'ai.js')]);
  const app=A.initializeApp(firebase.app().options,'wai');
@@ -2709,12 +2709,12 @@ const send=async()=>{const q=ta.value.trim(),f=file.files[0];if(busy||!(q||f))re
   if(!all)throw new Error('empty');hist.push({r:'user',t:shown},{r:'model',t:all});keep();ta.value='';file.value=''}
  catch(e){console.error(e);out.textContent=/429|quota/i.test(e.message)?'الحد المجاني خلص دلوقتي، جرّب بعد شوية.':/failed to fetch|network|abort|timeout|timed out/i.test(e.message)?'معرفتش أوصل للمساعد. اتأكد من النت (أو اقفل الـ VPN ومانع الإعلانات) وجرّب تاني.':'حصلت مشكلة: '+String(e.message).slice(0,200)}
  busy=false};
-head.append(btn('✕',()=>dg.close()),E('b','🤖 مساعد وصلت'),btn('محادثة جديدة',()=>{if(busy)return;hist=[];keep();show()}));
+head.append(btn('✕',()=>dg.close()),E('b','😊 مساعد وصلت'),btn('محادثة جديدة',()=>{if(busy)return;hist=[];keep();show()}));
 bar.append(file,btn('ابعت',send));box.append(head,log,ta,bar,E('small','ممكن يغلط، راجع الإجابة المهمة.'));dg.append(box);document.body.append(dg);
-const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const open=()=>{show();dg.showModal();load().catch(()=>{})};t.append(btn('🤖 مساعد وصلت',open));
+const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const open=()=>{show();dg.showModal();load().catch(()=>{})};
  const top='calc(env(safe-area-inset-top,0px) + 70px)';
- const fab=btn('🤖',open),tip=E('div','مساعد وصلت','position:fixed;z-index:999;left:72px;top:calc(env(safe-area-inset-top,0px) + 80px);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:4px 12px;font-weight:bold;pointer-events:none;transition:opacity .4s');
- fab.setAttribute('aria-label','مساعد وصلت');fab.style.cssText='position:fixed;z-index:999;left:10px;top:'+top+';width:54px;height:54px;border-radius:50%;padding:0;margin:0;font-size:28px;border:2px solid var(--a);background:var(--card);box-shadow:0 4px 12px #0006';
+ const fab=btn('',open),tip=E('div','مساعد وصلت','position:fixed;z-index:999;left:72px;top:calc(env(safe-area-inset-top,0px) + 80px);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:4px 12px;font-weight:bold;pointer-events:none;transition:opacity .4s');
+ fab.setAttribute('aria-label','مساعد وصلت');fab.innerHTML='<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" style="display:block;margin:auto"><path d="M24 5C13 5 5 12.500 5 22c0 5 2.300 9.300 6 12.400L9 43l9.500-4.800c1.700.500 3.600.800 5.500.800 11 0 19-7.500 19-17S35 5 24 5z" fill="#7ed6a5"/><circle cx="17" cy="20" r="2.800" fill="#10231a"/><circle cx="31" cy="20" r="2.800" fill="#10231a"/><path d="M16 27q8 7 16 0" fill="none" stroke="#10231a" stroke-width="3" stroke-linecap="round"/></svg>';fab.style.cssText='position:fixed;z-index:999;left:10px;top:'+top+';width:54px;height:54px;border-radius:50%;padding:0;margin:0;font-size:28px;border:2px solid var(--a);background:var(--card);box-shadow:0 4px 12px #0006';
  document.body.append(fab,tip);const blink=()=>{tip.style.opacity=1;setTimeout(()=>tip.style.opacity=0,4000)};blink();setInterval(blink,30000)};setTimeout(add,900);
 })();
 </script>
