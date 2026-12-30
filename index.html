@@ -2628,7 +2628,7 @@ const wk=()=>{let t=live();for(let i=0;i<7&&key(i)>=week();i++)t+=mins(key(i));r
 // الشبح: كنت مذاكر قد إيه لحد نفس الساعة من أسبوع (أو امبارح)
 const clock=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const ghost=()=>{const d=R().h[key(7)]?key(7):key(1),c=clock();return{t:(R().h[d]||[]).reduce((a,x)=>a+Math.max(0,Math.min(x[1],c-x[0])),0),all:mins(d),name:d===key(7)?'الأسبوع اللي فات':'امبارح'}};
-const dg=E('dialog',null,'width:100%;max-width:480px;height:100%;max-height:100%;border:0;padding:14px;background:var(--card);color:inherit;overflow:auto;direction:rtl');document.body.append(dg);
+const dg=E('dialog',null,'width:100%;max-width:480px;height:100%;max-height:100%;border:0;padding:14px;background:var(--card);color:inherit;overflow:auto;direction:rtl');dg.id='roomdg';document.body.append(dg);const rs=E('style','@media (min-width:700px) and (min-height:500px){#roomdg{max-width:100vw!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:24px 5%!important;box-sizing:border-box}}');document.head.append(rs);
 let tab=0,others=[],unsub=null,err='';
 const fdb=()=>firebase.firestore(),uid=()=>firebase.auth().currentUser?.uid;
 const push=async()=>{try{const u=uid();if(!u)return;const p=(await fdb().doc('users/'+u).get()).data()||{},r=R().run;
