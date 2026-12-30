@@ -2673,5 +2673,40 @@ setInterval(()=>{if(dg.open&&R().run&&(focus||tab===0))draw()},1000);
 const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const b=E('button','👻 أوضة المذاكرة');b.type='button';b.onclick=open;t.append(b)};setTimeout(add,800);
 })();
 </script>
+<script>
+(()=>{const SITE_KEY='6LfoVlQuAAAAAPZt4vU5KTyyjS8wyCUXkAPVxrG1'; // مفتاح reCAPTCHA Enterprise (App Check)
+const V='13.5.1',MODEL='gemini-3.8-flash';
+const E=(t,x,css)=>{const e=document.createElement(t);if(x)e.textContent=x;if(css)e.style.cssText=css;return e};
+const dg=E('dialog','','width:100%;max-width:560px;height:100%;max-height:100%;border:0;padding:10px;background:var(--card);color:inherit;direction:rtl');
+const box=E('div','','display:flex;flex-direction:column;height:100%;gap:8px'),log=E('div','','flex:1;overflow:auto'),head=E('div','','display:flex;gap:8px;justify-content:space-between;align-items:center');
+const ta=E('textarea','','width:100%;min-height:64px;font:inherit'),file=E('input'),bar=E('div','','display:flex;gap:8px;align-items:center');
+file.type='file';file.accept='image/*';file.style.cssText='flex:1;min-width:0';ta.placeholder='اسأل أي سؤال، أو صوّر المسألة…';
+const btn=(t,f)=>{const b=E('button',t);b.type='button';b.onclick=f;return b};
+let hist=[],model=null,busy=false;
+try{hist=JSON.parse(localStorage.getItem('wai')||'[]')}catch(e){}
+const keep=()=>{try{localStorage.setItem('wai',JSON.stringify(hist.slice(-30)))}catch(e){}};
+const bubble=(t,me)=>{const d=E('div',t,'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:8px 0;border-radius:16px;border:2px solid var(--a);line-height:1.8'+(me?';margin-inline-start:40px;font-weight:bold':''));d.dir='auto';log.append(d);log.scrollTop=log.scrollHeight;return d};
+const show=()=>{log.textContent='';if(!hist.length)bubble('أنا مساعد وصلت 🤖 اسألني في العلم أو الدنيا، أو ابعت صورة مسألة وأنا أحلها بالخطوات.');hist.forEach(m=>bubble(m.t,m.r==='user'))};
+const load=async()=>{if(model)return model;const g='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
+ const [A,C,I]=await Promise.all([import(g+'app.js'),import(g+'app-check.js'),import(g+'ai.js')]);
+ const app=A.initializeApp(firebase.app().options,'wai');
+ C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(SITE_KEY),isTokenAutoRefreshEnabled:true});
+ return model=I.getGenerativeModel(I.getAI(app,{backend:new I.GoogleAIBackend()}),{model:MODEL,systemInstruction:'أنت مساعد وصلت لطلبة الثانوية العامة والأزهرية في مصر. رد بالعربي المصري البسيط إلا لو السؤال بلغة تانية أو طلب غيرها. في المسائل اشرح خطوة بخطوة وراجع الحساب. اكتب المعادلات بنص عادي من غير LaTeX ولا Markdown. لو مش متأكد قول كده.'})};
+const img=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=E('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({inlineData:{mimeType:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}})};i.onerror=no;i.src=u});
+const send=async()=>{const q=ta.value.trim(),f=file.files[0];if(busy||!(q||f))return;
+ if(!SITE_KEY){bubble('المساعد لسه مش متفعّل، استنى المدير يكمّل الإعداد.');return}
+ busy=true;const shown=(f?'📷 ':'')+(q||'حل الصورة دي');bubble(shown,true);const out=bubble('بيفكر…');
+ try{const m=await load(),history=hist.slice(-10).map(x=>({role:x.r,parts:[{text:x.t}]}));while(history.length&&history[0].role!=='user')history.shift();
+  const parts=[{text:q||'حل اللي في الصورة واشرحه'}];if(f)parts.push(await img(f));
+  const res=await m.startChat({history}).sendMessageStream(parts);let all='';
+  for await(const ch of res.stream){all+=ch.text();out.textContent=all;log.scrollTop=log.scrollHeight}
+  if(!all)throw new Error('empty');hist.push({r:'user',t:shown},{r:'model',t:all});keep();ta.value='';file.value=''}
+ catch(e){console.error(e);out.textContent=/429|quota/i.test(e.message)?'الحد المجاني خلص دلوقتي، جرّب بعد شوية.':'حصلت مشكلة: '+String(e.message).slice(0,200)}
+ busy=false};
+head.append(btn('✕',()=>dg.close()),E('b','🤖 مساعد وصلت'),btn('محادثة جديدة',()=>{if(busy)return;hist=[];keep();show()}));
+bar.append(file,btn('ابعت',send));box.append(head,log,ta,bar,E('small','ممكن يغلط، راجع الإجابة المهمة.'));dg.append(box);document.body.append(dg);
+const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);t.append(btn('🤖 مساعد وصلت',()=>{show();dg.showModal()}))};setTimeout(add,900);
+})();
+</script>
 </body>
 </html>
