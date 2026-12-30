@@ -2665,9 +2665,13 @@ function draw(){if(!dg.open)return;const y=dg.scrollTop;dg.textContent='';const 
  if(focus&&r){const m=live(),p=m%30;dg.append(E('h2',r.s,'text-align:center;margin-top:30%'),E('h1',hm(m),'text-align:center;font-size:64px'));
   if(R().pomo){const br=p>=25,ph=Math.floor(m/30)*2+(br?1:0);if(ph!==pomo){pomo=ph;navigator.vibrate&&navigator.vibrate([300,100,300])}dg.append(E('h3',br?'☕ راحة: '+hm(30-p):'🍅 ركّز: '+hm(25-p),'text-align:center'))}
   dg.append(btn('⏸️ وقف',()=>{stop();leave()},1),btn('رجوع',leave));return}
- focus=false;const head=E('div');head.append(btn('✕',()=>dg.close()),...['⏱️ التايمر','👥 الجروب','🏆 الترتيب','📊 إحصائياتي','🗓️ المخطط'].map((t,i)=>btn(t,()=>{tab=i;draw()},tab===i)));dg.append(head);
+ focus=false;const head=E('div');head.append(btn('✕',()=>dg.close()),btn('ℹ️',()=>intro()),...['⏱️ التايمر','👥 الجروب','🏆 الترتيب','📊 إحصائياتي','🗓️ المخطط'].map((t,i)=>btn(t,()=>{tab=i;draw()},tab===i)));dg.append(head);
  if(err&&(tab===1||tab===2))dg.append(E('p',err));[timer,group,rank,stats,plan][tab]();dg.scrollTop=y}
-const open=()=>{if(R().run&&live()>=CAP)stop();dg.showModal();draw();if(!unsub&&uid())unsub=fdb().collection('room').onSnapshot(q=>{others=q.docs.map(d=>({...d.data(),id:d.id}));if(tab===1||tab===2)draw()},()=>{err='الأوضة الجماعية لسه مش متفعّلة (قواعد Firebase) أو مفيش نت.';unsub=null;draw()})};
+const intro=()=>{const d=E('dialog',null,'max-width:420px;width:92%;max-height:85%;overflow:auto;padding:16px;border:2px solid var(--a);border-radius:16px;background:var(--card);color:inherit;direction:rtl;line-height:1.9');
+ d.append(E('h2','👻 أهلًا بيك في أوضة المذاكرة'));
+ ['⏱️ التايمر: ضيف موادك، ودوس على المادة علشان يبدأ يعد وقت مذاكرتك.','🍅 بومودورو: 25 دقيقة تركيز و5 راحة. 🔒 التركيز الصارم: لو خرجت من التطبيق الجلسة بتقف.','🎯 حدد هدف يومي، واعمل عد تنازلي للامتحان.','👥 الجروب: اعمل جروب وابعت الكود لصحابك، أو ذاكر في الأوضة العامة.','🏆 الترتيب و📊 إحصائياتك و🗓️ مخطط يومك.','👀 خد بالك: اسمك الأول والمادة ووقت مذاكرتك بيظهروا للطلبة التانيين.'].forEach(t=>d.append(E('p',t)));
+ const ok=E('button','تمام، يلا نذاكر 💪');ok.type='button';ok.onclick=()=>d.close();d.onclose=()=>{try{localStorage.setItem('roomintro','1')}catch(e){}d.remove()};d.append(ok);document.body.append(d);d.showModal()};
+const open=()=>{if(R().run&&live()>=CAP)stop();dg.showModal();draw();try{if(!localStorage.getItem('roomintro'))intro()}catch(e){}if(!unsub&&uid())unsub=fdb().collection('room').onSnapshot(q=>{others=q.docs.map(d=>({...d.data(),id:d.id}));if(tab===1||tab===2)draw()},()=>{err='الأوضة الجماعية لسه مش متفعّلة (قواعد Firebase) أو مفيش نت.';unsub=null;draw()})};
 dg.onclose=()=>{focus=false;unsub&&unsub();unsub=null};
 setInterval(()=>{if(dg.open&&R().run&&(focus||tab===0))draw()},1000);
 const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const b=E('button','👻 أوضة المذاكرة');b.type='button';b.onclick=open;t.append(b)};setTimeout(add,800);
@@ -2675,7 +2679,7 @@ const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(
 </script>
 <script>
 (()=>{const SITE_KEY='6LfoVlQuAAAAAPZt4vU5KTyyjS8wyCUXkAPVxrG1'; // مفتاح reCAPTCHA Enterprise (App Check)
-const V='13.5.1',MODEL='gemini-3.8-flash';
+const V='13.5.1',MODEL='gemini-3.5-flash-lite';
 const E=(t,x,css)=>{const e=document.createElement(t);if(x)e.textContent=x;if(css)e.style.cssText=css;return e};
 const dg=E('dialog','','width:100%;max-width:560px;height:100%;max-height:100%;border:0;padding:10px;background:var(--card);color:inherit;direction:rtl');
 const box=E('div','','display:flex;flex-direction:column;height:100%;gap:8px'),log=E('div','','flex:1;overflow:auto'),head=E('div','','display:flex;gap:8px;justify-content:space-between;align-items:center');
@@ -2691,21 +2695,27 @@ const load=async()=>{if(model)return model;const g='https://www.gstatic.com/fire
  const [A,C,I]=await Promise.all([import(g+'app.js'),import(g+'app-check.js'),import(g+'ai.js')]);
  const app=A.initializeApp(firebase.app().options,'wai');
  C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(SITE_KEY),isTokenAutoRefreshEnabled:true});
- return model=I.getGenerativeModel(I.getAI(app,{backend:new I.GoogleAIBackend()}),{model:MODEL,systemInstruction:'أنت مساعد وصلت لطلبة الثانوية العامة والأزهرية في مصر. رد بالعربي المصري البسيط إلا لو السؤال بلغة تانية أو طلب غيرها. في المسائل اشرح خطوة بخطوة وراجع الحساب. اكتب المعادلات بنص عادي من غير LaTeX ولا Markdown. لو مش متأكد قول كده.'})};
+ return model=I.getGenerativeModel(I.getAI(app,{backend:new I.GoogleAIBackend()}),{model:MODEL,systemInstruction:'أنت مساعد وصلت لطلبة الثانوية العامة والأزهرية في مصر. رد بالعربي المصري البسيط إلا لو السؤال بلغة تانية أو طلب غيرها. في المسائل اشرح خطوة بخطوة وراجع الحساب. اكتب المعادلات بنص عادي من غير LaTeX ولا Markdown. لو مش متأكد قول كده.'},{timeout:45000})};
 const img=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=E('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({inlineData:{mimeType:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}})};i.onerror=no;i.src=u});
 const send=async()=>{const q=ta.value.trim(),f=file.files[0];if(busy||!(q||f))return;
  if(!SITE_KEY){bubble('المساعد لسه مش متفعّل، استنى المدير يكمّل الإعداد.');return}
  busy=true;const shown=(f?'📷 ':'')+(q||'حل الصورة دي');bubble(shown,true);const out=bubble('بيفكر…');
  try{const m=await load(),history=hist.slice(-10).map(x=>({role:x.r,parts:[{text:x.t}]}));while(history.length&&history[0].role!=='user')history.shift();
   const parts=[{text:q||'حل اللي في الصورة واشرحه'}];if(f)parts.push(await img(f));
-  const res=await m.startChat({history}).sendMessageStream(parts);let all='';
-  for await(const ch of res.stream){all+=ch.text();out.textContent=all;log.scrollTop=log.scrollHeight}
+  let all='';
+  for(let n=0;;n++){try{const res=await m.startChat({history}).sendMessageStream(parts);
+   for await(const ch of res.stream){all+=ch.text();out.textContent=all;log.scrollTop=log.scrollHeight}break}
+   catch(e){if(n||all||!/failed to fetch|network/i.test(e.message))throw e;out.textContent='النت ضعيف، بجرّب تاني…';await new Promise(r=>setTimeout(r,2000))}}
   if(!all)throw new Error('empty');hist.push({r:'user',t:shown},{r:'model',t:all});keep();ta.value='';file.value=''}
- catch(e){console.error(e);out.textContent=/429|quota/i.test(e.message)?'الحد المجاني خلص دلوقتي، جرّب بعد شوية.':'حصلت مشكلة: '+String(e.message).slice(0,200)}
+ catch(e){console.error(e);out.textContent=/429|quota/i.test(e.message)?'الحد المجاني خلص دلوقتي، جرّب بعد شوية.':/failed to fetch|network|abort|timeout|timed out/i.test(e.message)?'معرفتش أوصل للمساعد. اتأكد من النت (أو اقفل الـ VPN ومانع الإعلانات) وجرّب تاني.':'حصلت مشكلة: '+String(e.message).slice(0,200)}
  busy=false};
 head.append(btn('✕',()=>dg.close()),E('b','🤖 مساعد وصلت'),btn('محادثة جديدة',()=>{if(busy)return;hist=[];keep();show()}));
 bar.append(file,btn('ابعت',send));box.append(head,log,ta,bar,E('small','ممكن يغلط، راجع الإجابة المهمة.'));dg.append(box);document.body.append(dg);
-const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);t.append(btn('🤖 مساعد وصلت',()=>{show();dg.showModal()}))};setTimeout(add,900);
+const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const open=()=>{show();dg.showModal();load().catch(()=>{})};t.append(btn('🤖 مساعد وصلت',open));
+ const top='calc(env(safe-area-inset-top,0px) + 70px)';
+ const fab=btn('🤖',open),tip=E('div','مساعد وصلت','position:fixed;z-index:999;left:72px;top:calc(env(safe-area-inset-top,0px) + 80px);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:4px 12px;font-weight:bold;pointer-events:none;transition:opacity .4s');
+ fab.setAttribute('aria-label','مساعد وصلت');fab.style.cssText='position:fixed;z-index:999;left:10px;top:'+top+';width:54px;height:54px;border-radius:50%;padding:0;margin:0;font-size:28px;border:2px solid var(--a);background:var(--card);box-shadow:0 4px 12px #0006';
+ document.body.append(fab,tip);const blink=()=>{tip.style.opacity=1;setTimeout(()=>tip.style.opacity=0,4000)};blink();setInterval(blink,30000)};setTimeout(add,900);
 })();
 </script>
 </body>
