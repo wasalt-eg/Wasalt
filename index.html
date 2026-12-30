@@ -2744,19 +2744,53 @@ addEventListener('load',()=>{add();setTimeout(add,4000)});addEventListener('hash
 <script>
 addEventListener('load',()=>setTimeout(()=>{
  const go=document.getElementById('go');if(!go||document.getElementById('tmSound'))return;
- const box=document.createElement('div');box.id='tmSound';
- box.innerHTML='<h3>🎧 أصوات وSpotify</h3><div class="row"></div><input type="url" dir="ltr" placeholder="https://open.spotify.com/playlist/..." aria-label="رابط Spotify"><div></div>';
- go.closest('section').append(box);
- const row=box.querySelector('.row'),inp=box.querySelector('input'),out=box.lastElementChild;
- const add=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;row.append(b)};
- document.querySelectorAll('[data-m]').forEach(o=>add(o.textContent,()=>o.click()));
- add('وقّف الصوت',()=>document.getElementById('stop')?.click());
- let shown='';
- const show=()=>{const m=inp.value.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/),u=m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:'';
-  if(u===shown)return;shown=u;out.textContent='';if(!u)return;
-  const f=document.createElement('iframe');f.src=u;f.title='Spotify';f.height='152';f.allow='autoplay; encrypted-media';f.style.cssText='width:100%;border:0;border-radius:12px;margin-top:8px';out.append(f)};
- inp.value=localStorage.getItem('tmSpotify')||document.getElementById('sp')?.value||'';
- inp.oninput=()=>{localStorage.setItem('tmSpotify',inp.value.trim());show()};show();
+ const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e};
+ const btn=(text,parent,fn)=>{const b=el('button',text,parent);b.type='button';b.onclick=fn;return b};
+ document.querySelectorAll('[data-m="white"]').forEach(b=>b.hidden=true);
+ const box=el('div','',go.closest('section'));box.id='tmSound';
+ el('h3','🎧 أصوات وSpotify',box);
+ const row=el('div','',box);row.className='row';
+ const yt=el('div','',box);
+ const tune=btn('🎼 النغمة',row,()=>{
+  if(yt.firstChild){yt.textContent='';tune.classList.remove('on');return}
+  document.getElementById('stop')?.click();
+  const f=el('iframe','',yt);f.title='النغمة';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src='https://www.youtube.com/embed/QWFn-8L0xVQ?autoplay=1&loop=1&playlist=QWFn-8L0xVQ&playsinline=1';
+  f.style.cssText='width:100%;height:200px;border:0;border-radius:12px;margin-top:8px';tune.classList.add('on')});
+ const quiet=()=>{yt.textContent='';tune.classList.remove('on')};
+ document.querySelectorAll('[data-m]:not([data-m="white"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
+ btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
+
+ const win=el('div','',document.body);win.hidden=true;
+ win.style.cssText='position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;width:min(300px,calc(100vw - 16px));background:#121212;color:#fff;border-radius:14px;padding:8px;box-shadow:0 6px 24px #0008';
+ const bar=el('div','',win);bar.style.cssText='display:flex;gap:6px;align-items:center';
+ el('b','Spotify',bar).style.flex='1';
+ const body=el('div','',win);
+ const links=el('div','',body);links.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+ const open_=el('a','📱 افتح التطبيق',links);open_.href='spotify:';
+ btn('🌐 موقع Spotify',links,()=>window.open('https://open.spotify.com/','spotifyWin','popup,width=420,height=700'));
+ open_.style.cssText='background:#1db954;color:#000;border-radius:8px;padding:8px 12px;text-decoration:none';
+ const inp=el('input','',body);inp.type='url';inp.dir='ltr';inp.placeholder='https://open.spotify.com/playlist/...';inp.setAttribute('aria-label','رابط Spotify');inp.style.cssText='width:100%;box-sizing:border-box;margin:6px 0';
+ const out=el('div','',body);
+ const app=el('a','افتح تطبيق Spotify',body);app.target='_blank';app.rel='noopener';app.style.cssText='color:#1db954;display:inline-block;margin-top:6px';
+ let big=false,shown=null,frame=null;
+ const size=()=>{win.style.width=big?'calc(100vw - 16px)':'min(300px,calc(100vw - 16px))';win.style.maxWidth='520px';if(frame)frame.height=big?'352':'152'};
+ const min=btn('—',bar,()=>{body.hidden=!body.hidden;min.textContent=body.hidden?'▲':'—'});
+ btn('⛶',bar,()=>{big=!big;body.hidden=false;min.textContent='—';size()}).setAttribute('aria-label','تكبير');
+ btn('✕',bar,()=>{win.hidden=true;out.textContent='';frame=null;shown=null});
+ const show=()=>{const v=inp.value.trim(),m=v.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/),u=m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:'';
+  app.href=v.startsWith('https://open.spotify.com/')?v:'https://open.spotify.com/';
+  if(u===shown)return;shown=u;out.textContent='';frame=null;
+  if(!u){el('small','الزق هنا رابط قايمة أو أغنية من Spotify.',out);return}
+  frame=el('iframe','',out);frame.src=u;frame.title='Spotify';frame.allow='autoplay; encrypted-media';frame.style.cssText='width:100%;border:0;border-radius:12px';size()};
+ inp.oninput=()=>{localStorage.setItem('tmSpotify',inp.value.trim());show()};
+ const openWin=()=>{win.hidden=false;body.hidden=false;min.textContent='—';inp.value=localStorage.getItem('tmSpotify')||document.getElementById('sp')?.value||'';show()};
+ btn('🟢 Spotify',row,openWin);
+ const move=p=>{if(win.parentElement===p)return;p.moveBefore?p.moveBefore(win,null):p.append(win)};
+ let fsBtn=null;
+ setInterval(()=>{const full=document.getElementById('fsT')?.parentElement;if(!full)return;
+  if(!fsBtn){fsBtn=btn('🎧 Spotify',document.getElementById('fsB')||full,openWin)}
+  move(full.hidden?document.body:full)},300);
 },600));
 </script>
 </body>
