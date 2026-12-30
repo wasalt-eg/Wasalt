@@ -780,9 +780,9 @@ function phases(){const n=Math.max(0,gap(key(),S.final)),a=Math.round(n*.6),b=Ma
  $('phases').replaceChildren(...[['مذاكرة المنهج',0,a],['مراجعة',a,a+b],['امتحانات كاملة',a+b,n]].map(([t,x,y])=>{const li=document.createElement('li');li.textContent=t+': من '+f(x)+' لحد '+f(y)+' ('+(y-x)+' يوم)';return li}))}
 $('final').addEventListener('change',phases);phases();
 function points(){const qd=S.qd=S.qd||{};if(!S.since){S.since=key();save()}
-let tk=0;for(const [d,l] of Object.entries(S.days)){const n=l.filter(x=>x.d&&x.t!=='ورد القرآن').length;tk+=d<S.since?n:Math.min(n,Math.floor(((S.log||{})[d]||0)/15))}
+let tk=0;for(const [d,l] of Object.entries(S.days)){const n=l.filter(x=>x.d&&x.t!=='ورد القرآن').length;tk+=d<S.since?n:Math.min(n,Math.floor(((S.log||{})[d]||0)/30))}
 const hr=Math.floor(Object.values(S.log||{}).reduce((a,b)=>a+(+b||0),0)/60),p=(tk+Object.keys(qd).length+hr)*10;
-const info=document.getElementById('ptInfo');if(info){const n=(S.days[key()]||[]).filter(x=>x.d&&x.t!=='ورد القرآن').length;info.textContent='⭐ اتحسبلك '+Math.min(n,Math.floor(((S.log||{})[key()]||0)/15))+' من '+n+' مهمة خلصتها النهارده. كل مهمة لازم قصادها 15 دقيقة مذاكرة بالتايمر أو ساعة الإيقاف.'}
+const info=document.getElementById('ptInfo');if(info){const n=(S.days[key()]||[]).filter(x=>x.d&&x.t!=='ورد القرآن').length;info.textContent='⭐ اتحسبلك '+Math.min(n,Math.floor(((S.log||{})[key()]||0)/30))+' من '+n+' مهمة خلصتها النهارده. كل مهمة لازم قصادها نص ساعة مذاكرة بالتايمر أو ساعة الإيقاف.'}
 $('pts').textContent=p+' نقطة، مستوى '+(Math.floor(p/200)+1);$('lvl').value=(p%200)/2}
 const t2=tasks;tasks=()=>{t2();points()};
 $('tdays').textContent='فاضل '+Math.max(0,gap(key(),S.final))+' يوم';
@@ -1603,11 +1603,11 @@ if(tiles)['⚡ سباق الكلمات','❓ سؤال لنفسك','📄 ورقة
 <script>
 addEventListener('load',()=>setTimeout(()=>{
 if(!localStorage.getItem('sess'))return;
-const CUT='2026-12-29';
+const CUT='2026-12-29',HALF='2026-12-30';
 const parts=()=>{const done=Object.values(S.les||{}).flat().filter(x=>x.d).length,bm=S.boostMin||0;
  if(!S.p2){S.p2={les:done,boost:bm};save()}
  let ot=0,hard=0,easy=0,op=0,np=0,om=0,nm=0,oq=0,nq=0;
- for(const [k,l] of Object.entries(S.days||{}))for(const x of l){if(!x.d)continue;if(k<CUT)ot++;else if(x.h)hard++;else easy++}
+ for(const [k,l] of Object.entries(S.days||{})){let c=l.filter(x=>x.d);if(k>=HALF)c=c.filter(x=>x.t!=='ورد القرآن').sort((a,b)=>!!b.h-!!a.h).slice(0,Math.floor((+(S.log||{})[k]||0)/30));for(const x of c){if(k<CUT)ot++;else if(x.h)hard++;else easy++}}
  for(const [k,l] of Object.entries(S.pray||{}))k<CUT?op+=l.length:np+=new Set(l).size>=5?1:0;
  for(const [k,v] of Object.entries(S.log||{}))k<CUT?om+=+v||0:nm+=+v||0;
  for(const k of S.qdays||[])k<CUT?oq++:nq++;
@@ -1626,7 +1626,7 @@ const why=()=>{const d=document.createElement('dialog'),h=document.createElement
  const all=total(),spent=(S.fo&&S.fo.spent)||0;row('المجموع',all);if(spent){row('صرفت في المتجر','-'+spent);row('رصيدك',Math.max(0,all-spent))}row('فاضلك للمستوى الجاي',200-all%200);
  d.append(c);document.body.append(d);d.showModal()};
 const bar=document.createElement('div');bar.id='ptbar';const tiles=document.getElementById('tiles');if(tiles)tiles.before(bar);
-const show=()=>{if(S.q&&S.q.last===key()&&!(S.qdays||[]).includes(key())){(S.qdays=S.qdays||[]).push(key());save()}
+const show=()=>{const info=document.getElementById('ptInfo');if(info){const n=(S.days[key()]||[]).filter(x=>x.d&&x.t!=='ورد القرآن').length,txt='⭐ اتحسبلك '+Math.min(n,Math.floor(((S.log||{})[key()]||0)/30))+' من '+n+' مهمة خلصتها النهارده. كل مهمة لازم قصادها نص ساعة مذاكرة بالتايمر أو ساعة الإيقاف.';if(info.textContent!==txt)info.textContent=txt}if(S.q&&S.q.last===key()&&!(S.qdays||[]).includes(key())){(S.qdays=S.qdays||[]).push(key());save()}
  const p=window.PTS=total(),t=p+' نقطة، مستوى '+(Math.floor(p/200)+1);
  const a=document.getElementById('pts'),txt='🏆 نقطك: '+t;if(a.textContent!==t)a.textContent=t;document.getElementById('lvl').value=(p%200)/2;
  if(bar.textContent!==txt)bar.textContent=txt;if(tiles)bar.hidden=tiles.hidden};
@@ -2030,7 +2030,7 @@ html[data-bg] main section{background:color-mix(in srgb,var(--card) 68%,transpar
 if(!localStorage.getItem('sess'))return;
 const sec=document.createElement('section');sec.className='xs';sec.innerHTML='<h2>🛍️ المتجر</h2><p id="sbal"></p><p>دوس «جرّب» وشوف. لو خرجت من المتجر من غير ما تشتري، كل حاجة بترجع.</p><h3>السمات</h3><div></div><h3>الأشكال</h3><div></div><h3>الخلفيات</h3><div></div><h3>الألقاب</h3><div></div>';
 document.querySelector('main').append(sec);
-addHelp(sec.querySelector('h2'),['💰 إزاي تجمع نقط:','🔥 المهمة الصعبة = 12، والسهلة = 6','🕌 الصلوات الخمسة كلها = 10 (مفيش نقط غير لما تكملهم)','🌤️ أذكار الصباح كلها = 15، والمساء = 15','📚 الدرس = 8','⏱️ كل ساعة مذاكرة = 12','❓ تحدي اليوم أو الورد = 15','⭐ كل مستوى = 200 نقطة']);
+addHelp(sec.querySelector('h2'),['💰 إزاي تجمع نقط:','🔥 المهمة الصعبة = 12، والسهلة = 6 (وكل مهمة لازم قصادها نص ساعة بالتايمر أو ساعة الإيقاف)','🕌 الصلوات الخمسة كلها = 10 (مفيش نقط غير لما تكملهم)','🌤️ أذكار الصباح كلها = 15، والمساء = 15','📚 الدرس = 8','⏱️ كل ساعة مذاكرة = 12','❓ تحدي اليوم أو الورد = 15','⭐ كل مستوى = 200 نقطة']);
 const ttl=()=>{const t=D.tt.find(x=>x[0]&&x[0]===document.documentElement.dataset.tt);document.querySelectorAll('.wsttl').forEach(e=>e.remove());if(t)document.querySelectorAll('header h1').forEach(h=>{const e=document.createElement('div');e.className='wsttl';e.textContent=t[1];h.after(e)})};
 new MutationObserver(ttl).observe(document.documentElement,{attributes:true,attributeFilter:['data-tt']});
 const sbg=document.createElement('div');sbg.id='sbg';document.body.append(sbg);
@@ -2740,6 +2740,24 @@ const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(
  const sec=document.createElement('section');sec.id='visits';sec.innerHTML='<h2>📊 عدد الزوار</h2><a href="https://analytics.google.com/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;border:2px solid var(--a);border-radius:14px;color:inherit;text-decoration:none;font-weight:bold">افتح عدد الزوار</a>';
  document.querySelector('main').append(sec);secs.push(sec);pages.push('tools');route()};
 addEventListener('load',()=>{add();setTimeout(add,4000)});addEventListener('hashchange',add)})();
+</script>
+<script>
+addEventListener('load',()=>setTimeout(()=>{
+ const go=document.getElementById('go');if(!go||document.getElementById('tmSound'))return;
+ const box=document.createElement('div');box.id='tmSound';
+ box.innerHTML='<h3>🎧 أصوات وSpotify</h3><div class="row"></div><input type="url" dir="ltr" placeholder="https://open.spotify.com/playlist/..." aria-label="رابط Spotify"><div></div>';
+ go.closest('section').append(box);
+ const row=box.querySelector('.row'),inp=box.querySelector('input'),out=box.lastElementChild;
+ const add=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;row.append(b)};
+ document.querySelectorAll('[data-m]').forEach(o=>add(o.textContent,()=>o.click()));
+ add('وقّف الصوت',()=>document.getElementById('stop')?.click());
+ let shown='';
+ const show=()=>{const m=inp.value.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/),u=m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:'';
+  if(u===shown)return;shown=u;out.textContent='';if(!u)return;
+  const f=document.createElement('iframe');f.src=u;f.title='Spotify';f.height='152';f.allow='autoplay; encrypted-media';f.style.cssText='width:100%;border:0;border-radius:12px;margin-top:8px';out.append(f)};
+ inp.value=localStorage.getItem('tmSpotify')||document.getElementById('sp')?.value||'';
+ inp.oninput=()=>{localStorage.setItem('tmSpotify',inp.value.trim());show()};show();
+},600));
 </script>
 </body>
 </html>
