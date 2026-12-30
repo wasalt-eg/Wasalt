@@ -2689,7 +2689,7 @@ const btn=(t,f)=>{const b=E('button',t);b.type='button';b.onclick=f;return b};
 let hist=[],model=null,busy=false;
 try{hist=JSON.parse(localStorage.getItem('wai')||'[]')}catch(e){}
 const keep=()=>{try{localStorage.setItem('wai',JSON.stringify(hist.slice(-30)))}catch(e){}};
-const bubble=(t,me)=>{const d=E('div',t,'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:8px 0;border-radius:16px;border:2px solid var(--a);line-height:1.8'+(me?';margin-inline-start:40px;font-weight:bold':''));d.dir='auto';log.append(d);log.scrollTop=log.scrollHeight;return d};
+const bubble=(t,me)=>{const d=E('div',t,'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:8px 0;border-radius:16px;line-height:1.8'+(me?';margin-inline-start:48px;background:#2563eb;color:#fff;border:2px solid #2563eb':';margin-inline-end:24px;background:var(--bg);border:2px solid #8886'));d.dir='auto';log.append(d);log.scrollTop=log.scrollHeight;return d};
 const show=()=>{log.textContent='';if(!hist.length)bubble('أنا مساعد وصلت 😊 اسألني في العلم أو الدنيا، أو ابعت صورة مسألة وأنا أحلها بالخطوات.');hist.forEach(m=>bubble(m.t,m.r==='user'))};
 const load=async()=>{if(model)return model;const g='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
  const [A,C,I]=await Promise.all([import(g+'app.js'),import(g+'app-check.js'),import(g+'ai.js')]);
@@ -2716,7 +2716,7 @@ const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(
  const fab=btn('',open),tip=E('div','مساعد وصلت','position:fixed;z-index:999;left:72px;top:calc(env(safe-area-inset-top,0px) + 80px);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:4px 12px;font-weight:bold;pointer-events:none;transition:opacity .4s');
  fab.setAttribute('aria-label','مساعد وصلت');fab.innerHTML='<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" style="display:block;margin:auto"><path d="M24 5C13 5 5 12.500 5 22c0 5 2.300 9.300 6 12.400L9 43l9.500-4.800c1.700.500 3.600.800 5.500.800 11 0 19-7.500 19-17S35 5 24 5z" fill="#7ed6a5"/><circle cx="17" cy="20" r="2.800" fill="#10231a"/><circle cx="31" cy="20" r="2.800" fill="#10231a"/><path d="M16 27q8 7 16 0" fill="none" stroke="#10231a" stroke-width="3" stroke-linecap="round"/></svg>';fab.style.cssText='position:fixed;z-index:999;left:10px;top:'+top+';width:54px;height:54px;border-radius:50%;padding:0;margin:0;font-size:28px;border:2px solid var(--a);background:var(--card);box-shadow:0 4px 12px #0006';
  document.body.append(fab,tip);const blink=()=>{tip.style.opacity=1;setTimeout(()=>tip.style.opacity=0,4000)};blink();setInterval(blink,30000);
- const fabCss=fab.style.cssText,tipCss=tip.style.cssText,slot=E('div','','display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer');
+ const fabCss=fab.style.cssText,tipCss=tip.style.cssText,slot=E('div','','display:flex;direction:ltr;align-items:center;gap:10px;margin:10px 0;cursor:pointer');
  const place=()=>{const side=document.querySelector('aside#day'),wide=side&&getComputedStyle(side).display!=='none';
   if(wide){if(slot.contains(fab))return;const last=side.querySelectorAll('p')[3];if(!last)return;last.after(slot);slot.append(fab,tip);
    fab.style.cssText=fabCss+';position:static;width:54px!important;height:54px;min-height:54px!important;flex:0 0 54px';tip.style.cssText=tipCss+';position:static;pointer-events:auto';tip.style.setProperty('opacity','1','important')}
