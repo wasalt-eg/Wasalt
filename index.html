@@ -2755,13 +2755,14 @@ addEventListener('load',()=>setTimeout(()=>{
  const saved=()=>{try{return JSON.parse(localStorage.getItem('ytList'))||[]}catch(e){return []}};
  const vid=v=>(v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1];
  const plist=v=>/youtu/.test(v)&&(v.match(/[?&]list=([\w-]+)/)||[])[1];
- const playYt=(id,pl)=>{document.getElementById('stop')?.click();yt.textContent='';
+ const playYt=(id,pl)=>{document.getElementById('stop')?.click();yt.textContent='';yt.hidden=false;
   const f=el('iframe','',yt);f.title='يوتيوب';f.allow='autoplay; encrypted-media; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
   const all=id?[id,...saved().filter(x=>x!==id)]:[];
-  f.src=pl?'https://www.youtube.com/embed/videoseries?list='+pl+'&autoplay=1&loop=1&playsinline=1':'https://www.youtube.com/embed/'+id+'?autoplay=1&loop=1&playsinline=1&playlist='+(all.length>1?[...all.slice(1),id].join(','):id);
+  f.src=pl?'https://www.youtube.com/embed/videoseries?list='+pl+'&enablejsapi=1&autoplay=1&loop=1&playsinline=1':'https://www.youtube.com/embed/'+id+'?enablejsapi=1&autoplay=1&loop=1&playsinline=1&playlist='+(all.length>1?[...all.slice(1),id].join(','):id);
   f.style.cssText='width:100%;height:200px;border:0;border-radius:12px;margin-top:8px';tune.classList.add('on')};
  const tune=btn('✨ شغّل موسيقى التركيز',row,()=>{
-  if(yt.firstChild){yt.textContent='';tune.classList.remove('on');return}
+  if(yt.firstChild){if(!yt.hidden){quiet();return}
+    document.getElementById('stop')?.click();yt.hidden=false;ytCmd('playVideo');tune.classList.add('on');return}
   playYt('jqwjbaYSMrU')});
  const link=el('input','',box);link.type='url';link.dir='ltr';link.placeholder='https://youtu.be/...';link.setAttribute('aria-label','رابط يوتيوب');link.style.cssText='width:100%;box-sizing:border-box;margin-top:8px';
  const yrow=el('div','',box);yrow.className='row';
@@ -2784,8 +2785,9 @@ addEventListener('load',()=>setTimeout(()=>{
   q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go2.click()}};
   const res=el('div','',box);
  }
- const quiet=()=>{yt.textContent='';tune.classList.remove('on')};
-  setInterval(()=>{const fs=document.getElementById('fs');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild))},200);
+ const ytCmd=func=>yt.querySelector('iframe')?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:''}),'*');
+  const quiet=()=>{ytCmd('pauseVideo');yt.hidden=true;tune.classList.remove('on')};
+  setInterval(()=>{const fs=document.getElementById('fs');document.documentElement.classList.toggle('fsv',!!(fs&&!fs.hidden&&yt.firstChild&&!yt.hidden))},200);
  document.querySelectorAll('[data-m]:not([data-m="white"]):not([data-m="waves"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
  btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
 
