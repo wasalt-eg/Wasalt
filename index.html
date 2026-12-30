@@ -2751,12 +2751,37 @@ addEventListener('load',()=>setTimeout(()=>{
  el('h3','🎧 أصوات وSpotify',box);
  const row=el('div','',box);row.className='row';
  const yt=el('div','',box);
+ const saved=()=>{try{return JSON.parse(localStorage.getItem('ytList'))||[]}catch(e){return []}};
+ const vid=v=>(v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1];
+ const plist=v=>/youtu/.test(v)&&(v.match(/[?&]list=([\w-]+)/)||[])[1];
+ const playYt=(id,pl)=>{document.getElementById('stop')?.click();yt.textContent='';
+  const f=el('iframe','',yt);f.title='يوتيوب';f.allow='autoplay; encrypted-media; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
+  const all=id?[id,...saved().filter(x=>x!==id)]:[];
+  f.src=pl?'https://www.youtube.com/embed/videoseries?list='+pl+'&autoplay=1&loop=1&playsinline=1':'https://www.youtube.com/embed/'+id+'?autoplay=1&loop=1&playsinline=1&playlist='+(all.length>1?[...all.slice(1),id].join(','):id);
+  f.style.cssText='width:100%;height:200px;border:0;border-radius:12px;margin-top:8px';tune.classList.add('on')};
  const tune=btn('🎼 النغمة',row,()=>{
   if(yt.firstChild){yt.textContent='';tune.classList.remove('on');return}
-  document.getElementById('stop')?.click();
-  const f=el('iframe','',yt);f.title='النغمة';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
-  f.src='https://www.youtube.com/embed/QWFn-8L0xVQ?autoplay=1&loop=1&playlist=QWFn-8L0xVQ&playsinline=1';
-  f.style.cssText='width:100%;height:200px;border:0;border-radius:12px;margin-top:8px';tune.classList.add('on')});
+  playYt('jqwjbaYSMrU')});
+ const link=el('input','',box);link.type='url';link.dir='ltr';link.placeholder='https://youtu.be/...';link.setAttribute('aria-label','رابط يوتيوب');link.style.cssText='width:100%;box-sizing:border-box;margin-top:8px';
+ const yrow=el('div','',box);yrow.className='row';
+ btn('▶ شغّل الرابط',yrow,()=>{const v=link.value.trim(),pl=plist(v),id=vid(v);
+  if(!pl&&!id){link.value='';link.placeholder='الزق رابط يوتيوب صحيح';return}
+  if(!pl){localStorage.setItem('ytList',JSON.stringify([...saved().filter(x=>x!==id),id].slice(-30)))}
+  playYt(id,pl);link.value=''});
+ btn('🔎 دوّر في يوتيوب',yrow,()=>window.open('https://www.youtube.com/','_blank','noopener'));
+ const YT_KEY='AIzaSyBuwzf8Epzq38ysnqvwb_eJYqmZ_45ArPQ';
+ if(YT_KEY){
+  const q=el('input','',box);q.type='search';q.placeholder='ابحث في يوتيوب';q.style.cssText='width:100%;box-sizing:border-box;margin-top:8px';
+  const go2=btn('ابحث',box,async()=>{const t=q.value.trim();if(!t)return;go2.disabled=true;res.textContent='بيدوّر…';
+   try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&safeSearch=strict&maxResults=8&q='+encodeURIComponent(t)+'&key='+YT_KEY);
+    if(!r.ok)throw 0;const d=await r.json();res.textContent=d.items.length?'':'مفيش نتايج.';
+    for(const it of d.items){const title=new DOMParser().parseFromString(it.snippet.title,'text/html').body.textContent;
+     const b=btn(title,res,()=>{const id=it.id.videoId;localStorage.setItem('ytList',JSON.stringify([...saved().filter(x=>x!==id),id].slice(-30)));playYt(id)});b.style.cssText='display:block;width:100%;margin-top:4px;text-align:start'}
+   }catch(e){res.textContent='البحث مش متاح دلوقتي، ممكن حد النهارده خلص.'}
+   go2.disabled=false});
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go2.click()}};
+  const res=el('div','',box);
+ }
  const quiet=()=>{yt.textContent='';tune.classList.remove('on')};
  document.querySelectorAll('[data-m]:not([data-m="white"])').forEach(o=>{btn(o.textContent,row,()=>o.click());o.addEventListener('click',quiet)});
  btn('وقّف الصوت',row,()=>{quiet();document.getElementById('stop')?.click()});
