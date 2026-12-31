@@ -2907,11 +2907,13 @@ const c=document.createElement('div');c.id='dawn';c.style.background='linear-gra
 const add=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;c.append(e);return e};
 const orb=add('i','','orb');orb.style.background=night?'#f4f1d0':'#ffd35a';orb.style.boxShadow='0 0 44px 12px '+(night?'#f4f1d055':'#ffd35a88');
 if(night)for(let k=0;k<22;k++){const x=add('i','','st');x.style.cssText='left:'+(k*47+n*13)%97+'%;top:'+(k*29+n*7)%70+'%;animation-delay:'+k%7/3+'s'}
-add('b',(h<12&&h>=4?'صباح الفل':'مساء الفل')+(me.name?' يا '+String(me.name).split(' ')[0]:''));
+add('b',h<12&&h>=4?'صباح الفل':'مساء الفل');
+const nm=add('b','','nm'),setName=v=>{if(v)nm.textContent='يا '+String(v).trim().split(' ')[0]};setName(me.name);
+const wait=setInterval(()=>{const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;if(!u)return;clearInterval(wait);firebase.firestore().doc('users/'+u.uid).get().then(x=>setName((x.data()||{}).name)).catch(()=>{})},700);
 const d=Math.ceil((new Date(S.final)-now)/864e5);
 if(!/^حياتي/.test(me.br||'')&&d>0){add('strong',String(d));add('p','يوم على الامتحان')}
 const y=Math.round(+(S.log||{})[key(1)]||0);
-add('p',y?'امبارح ذاكرت '+y+' دقيقة. النهارده زوّد عليهم 10.':'ابدأ النهارده بـ 10 دقايق بس، والباقي هيسحبك.');
+add('p',y?'امبارح ذاكرت '+(Math.round(y/6)/10)+' ساعة. النهارده زوّد عليهم 10.':'ابدأ النهارده بـ 10 دقايق بس، والباقي هيسحبك.');
 add('p',['صفحة واحدة دلوقتي أحسن من عشرة «بعدين».','ابدأ بأصعب حاجة وانت فايق.','مش لازم يوم مثالي، لازم يوم يتحسب.','اقفل الموبايل ربع ساعة وشوف الفرق.','اللي بتراجعه النهارده مش هتخاف منه بعدين.','اشرح الدرس لنفسك بصوت عالي.','خد بريك وانت مستاهله.'][n%7]);
 (document.getElementById('ptbar')||t).before(c);setInterval(()=>c.hidden=t.hidden,500)},700));
 </script>
@@ -2935,7 +2937,8 @@ addEventListener('load',()=>setTimeout(sky,900));
 let watching=false;
 const tick=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!window.applyStore)return;const db=firebase.firestore();
  if(!watching&&firebase.auth().currentUser){watching=true;db.doc('ann/bg').onSnapshot(d=>{window.allBg=(d.data()||{}).id||'';applyStore()},()=>{})}
- const a=document.getElementById('adm');if(!a||a.querySelector('#abg'))return;
+ const a=document.querySelector('[data-skin]')?.closest('section');let ad=false;try{ad=localStorage.getItem('adm_'+JSON.parse(localStorage.getItem('sess')).uid)==='1'}catch(e){}
+ if(!ad||!a||a.querySelector('#abg'))return;
  const box=el('div');box.id='abg';const h=el('h3'),sel=el('select','','width:100%'),msg=el('p');h.textContent='🖼️ الخلفيات المتحركة';
  window.bgList.forEach(([id,name])=>sel.add(new Option(name,id)));
  const b=(txt,f)=>{const x=el('button','','margin:4px');x.type='button';x.textContent=txt;x.onclick=f;return x};
@@ -2943,5 +2946,14 @@ const tick=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!window.
  box.append(h,sel,b('شغّلها على حسابي',()=>{pickBg(sel.value);msg.textContent='تمام ✅'}),b('شغّلها للكل',()=>all(sel.value)),b('رجّع لكل واحد خلفيته',()=>all('')),msg);a.append(box)},1000);
 })();
 </script>
+<style id="phonefix">
+#dawn[hidden],body.one #dawn{display:none!important}
+#dawn b{display:block;line-height:1.6;position:relative;z-index:1}#dawn .nm{overflow-wrap:anywhere}
+#hub>.hc{max-height:none!important;height:auto!important;overflow:visible!important}
+@media(max-width:700px){
+#bar{overflow-x:auto;gap:4px!important;padding-inline:6px!important;justify-content:safe center}
+#bar button{flex:1 0 auto!important;white-space:nowrap;padding:0 10px!important;font-size:.78rem!important}
+}
+</style>
 </body>
 </html>
