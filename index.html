@@ -107,8 +107,8 @@ body.zen main>.tm{display:block!important}
 body.adaby section.sci{display:none!important}</style><link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png">
 <meta property="og:site_name" content="Wasalt">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wasalt","alternateName":"وصلت","url":"https://wasalt-eg.github.io/"}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D5E03581G8"></script>
@@ -149,7 +149,7 @@ addEventListener('pointerdown',()=>{if(on()&&a.paused&&!ringing)keep()},true);
 return{on,quiet:()=>{if(ringing){a.pause();keep()}},
 toggle:()=>{localStorage.setItem('praybg',on()?'0':'1');if(on()){try{Notification.requestPermission()}catch(e){}}keep()},
 ring:n=>{ringing=true;a.src='Sounds_Athan%20Ahmad%20Nuyne3.mp3';a.loop=false;a.play().catch(()=>{ringUrl=ringUrl||wav(20,true);a.src=ringUrl;a.play().catch(()=>{ringing=false})});
-try{if(document.hidden&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('🕌 حان وقت صلاة '+n,{body:'قوم صلي وارجع كمّل.',icon:'icon-192.png',tag:'prayer',vibrate:[500,200,500]}))}catch(e){}}}})();
+try{if(document.hidden&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('🕌 حان وقت صلاة '+n,{body:'قوم صلي وارجع كمّل.',icon:'icon-192-v2.png',tag:'prayer',vibrate:[500,200,500]}))}catch(e){}}}})();
 addEventListener('load',()=>setTimeout(()=>{const h=[...document.querySelectorAll('h2,h3')].find(x=>x.textContent.includes('مواقيت الصلاة'));if(!h)return;
 const b=document.createElement('button'),n=document.createElement('p');b.type='button';n.style.fontSize='13px';n.textContent='لازم تفضل المنصة مفتوحة في الخلفية، وممكن توقف الموسيقى من تطبيقات تانية.';
 const label=()=>{b.textContent=prayerAlarm.on()?'🔔 تنبيه الصلاة وانت برة: شغال':'🔕 شغّل تنبيه الصلاة وانت برة';b.className=prayerAlarm.on()?'main':''};b.onclick=()=>{prayerAlarm.toggle();label()};label();h.parentElement.append(b,n)},1500));
@@ -411,7 +411,7 @@ function beep(){
  h.textContent=rest?'⏰ الراحة خلصت':'🎉 وقت المذاكرة خلص';q.textContent=rest?'يلا نرجع نذاكر.':'برافو عليك، خد راحتك.';ok.type='button';ok.className='main';ok.textContent='تمام';
  x.stopIt=()=>{stopAll();x.remove()};ok.onclick=x.stopIt;x.oncancel=x.stopIt;x.append(h,q,ok);document.body.append(x);try{x.showModal()}catch(e){x.open=true}
  ring();loop=setInterval(ring,2000);
- try{if(document.hidden&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(h.textContent,{body:q.textContent,icon:'icon-192.png',tag:'timer',vibrate:[500,200,500]}))}catch(e){}
+ try{if(document.hidden&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(h.textContent,{body:q.textContent,icon:'icon-192-v2.png',tag:'timer',vibrate:[500,200,500]}))}catch(e){}
 }
 function tick(){
  if(!end)return;
@@ -3018,6 +3018,12 @@ window.alert=m=>{q.push([String(m),null]);next()};
 window.confirm=m=>{m=String(m);if(ok===m){ok=null;return true}const t=window.event&&window.event.target,el=t&&(t.closest('button')||t);
 q.push([m,()=>{if(el){ok=m;el.click();ok=null}}]);next();return false};
 })();
+</script>
+<script>
+/* رسالة الأيقونة الجديدة: مرة واحدة للي مثبّت التطبيق */
+addEventListener('load',()=>{try{
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)||localStorage.getItem('icon3'))return;
+setTimeout(()=>{alert('✨ أيقونة وصلت اتغيرت\n\nدوس على التلات نقط ⋮ بتاعة المتصفح فوق التطبيق، واختار "Review app update"، ووافق.\nلو الاختيار مش ظاهر، اقفل التطبيق وافتحه بعدين.');localStorage.setItem('icon3','1')},2500)}catch(e){}});
 </script>
 </body>
 </html>

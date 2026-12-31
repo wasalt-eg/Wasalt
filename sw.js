@@ -1,5 +1,5 @@
-const C='wasalt-v2';
-const LOCAL=['./','index.html','manifest.json','icon-192.png'];
+const C='wasalt-v3';
+const LOCAL=['./','index.html','manifest.json','icon-192-v2.png'];
 const LIBS=['app','auth','firestore'].map(n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`);
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.allSettled([...LOCAL,...LIBS].map(u=>c.add(u)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('wasalt')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
