@@ -2863,5 +2863,56 @@ d.querySelector('button').onclick=()=>d.close();
 const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const b=document.createElement('button');b.type='button';b.textContent='🎀 Leelo Study Hub';b.onclick=()=>{if(!window.open(URL_,'_blank'))location.href=URL_};t.append(b)};setTimeout(add,900);
 })();
 </script>
+<style id="polish">
+html{font-size:17px}
+body{line-height:1.7}
+header{padding:16px 12px 8px}
+h1{font-size:2rem;letter-spacing:0}
+h2{font-size:1.15rem;margin:4px 0 12px}
+main{max-width:760px;padding:14px;gap:14px}
+section,.hc{border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:none;animation:none}
+.hc h3{color:var(--ink);font-size:1.05rem}
+button,input,select,textarea{border-width:1px;border-radius:12px}
+button,input,select{min-height:46px}
+button{font-weight:700;transition:transform .1s,background-color .15s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input,textarea,select{background-color:var(--card)}
+#tiles{gap:10px}
+#tiles button{min-height:84px;border-radius:16px;font-size:1rem;background:var(--card);border:1px solid var(--line);border-bottom:3px solid var(--a);padding:10px;line-height:1.5}
+#tiles button.on{background:var(--a);color:var(--card)}
+#clock{font-weight:700}
+progress{height:10px}
+dialog{border-radius:18px}
+#bar{gap:4px;padding-top:8px}
+#bar button{border-color:transparent;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+#dawn{grid-column:1/-1;position:relative;overflow:hidden;border-radius:22px;padding:20px;min-height:220px;color:#fff;direction:rtl;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 1px 6px #0008}
+#dawn i{position:absolute;border-radius:50%;pointer-events:none}
+#dawn .orb{width:74px;height:74px;top:22px;left:26px;animation:rise 1.6s ease-out both}
+#dawn .st{width:3px;height:3px;background:#fff;animation:tw 3s ease-in-out infinite}
+#dawn b{font-size:1.5rem}#dawn strong{font-size:3.6rem;line-height:1.2}#dawn p{margin:2px 0;position:relative}
+@keyframes rise{from{transform:translateY(120px);opacity:0}}@keyframes tw{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){#dawn i{animation:none!important}}
+</style>
+<script>
+addEventListener('load',()=>setTimeout(()=>{const t=document.getElementById('tiles');if(!t)return;
+let me={};try{me=JSON.parse(localStorage.getItem('sess'))||{}}catch(e){}
+const now=new Date(),h=now.getHours(),n=Math.floor((now-now.getTimezoneOffset()*6e4)/864e5);
+const night=h<5||h>=19,sky=night?['#0b1446,#3b2a78','#061a2e,#135b6b','#1a0b2e,#6b2d6e']:h<11?['#3d5a98,#e8895c','#22577a,#d9799a','#4a3f8c,#f0a35e']:h<16?['#0369a1,#38a3d1','#0f766e,#4aa8c0','#3451a1,#6c8fe0']:['#4c1d70,#d9603b','#7a2650,#e08a3c','#233a7a,#c4527a'];
+const c=document.createElement('div');c.id='dawn';c.style.background='linear-gradient(160deg,'+sky[n%3]+')';
+const add=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;c.append(e);return e};
+const orb=add('i','','orb');orb.style.background=night?'#f4f1d0':'#ffd35a';orb.style.boxShadow='0 0 44px 12px '+(night?'#f4f1d055':'#ffd35a88');
+if(night)for(let k=0;k<22;k++){const x=add('i','','st');x.style.cssText='left:'+(k*47+n*13)%97+'%;top:'+(k*29+n*7)%70+'%;animation-delay:'+k%7/3+'s'}
+add('b',(h<12&&h>=4?'صباح الفل':'مساء الفل')+(me.name?' يا '+String(me.name).split(' ')[0]:''));
+const d=Math.ceil((new Date(S.final)-now)/864e5);
+if(!/^حياتي/.test(me.br||'')&&d>0){add('strong',String(d));add('p','يوم على الامتحان')}
+const y=Math.round(+(S.log||{})[key(1)]||0);
+add('p',y?'امبارح ذاكرت '+y+' دقيقة. النهارده زوّد عليهم 10.':'ابدأ النهارده بـ 10 دقايق بس، والباقي هيسحبك.');
+add('p',['صفحة واحدة دلوقتي أحسن من عشرة «بعدين».','ابدأ بأصعب حاجة وانت فايق.','مش لازم يوم مثالي، لازم يوم يتحسب.','اقفل الموبايل ربع ساعة وشوف الفرق.','اللي بتراجعه النهارده مش هتخاف منه بعدين.','اشرح الدرس لنفسك بصوت عالي.','خد بريك وانت مستاهله.'][n%7]);
+(document.getElementById('ptbar')||t).before(c);setInterval(()=>c.hidden=t.hidden,500)},700));
+</script>
 </body>
 </html>
