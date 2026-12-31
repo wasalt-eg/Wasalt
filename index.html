@@ -2860,7 +2860,7 @@ d.innerHTML='<div style="display:flex;flex-direction:column;height:100%"><div di
 document.body.append(d);
 const f=d.querySelector('iframe');d.querySelector('a').href=URL_;
 d.querySelector('button').onclick=()=>d.close();
-const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const b=document.createElement('button');b.type='button';b.textContent='🎀 Leelo Study Hub';b.onclick=()=>{if(!f.src)f.src=URL_;d.showModal()};t.append(b)};setTimeout(add,900);
+const add=()=>{const t=document.getElementById('tiles');if(!t)return setTimeout(add,500);const b=document.createElement('button');b.type='button';b.textContent='🎀 Leelo Study Hub';b.onclick=()=>{if(!window.open(URL_,'_blank'))location.href=URL_};t.append(b)};setTimeout(add,900);
 })();
 </script>
 </body>
