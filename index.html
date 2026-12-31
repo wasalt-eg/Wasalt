@@ -2932,23 +2932,12 @@ add('p',['صفحة واحدة دلوقتي أحسن من عشرة «بعدين»
 <script>
 (()=>{const el=(t,c,css)=>{const e=document.createElement(t);if(c)e.className=c;if(css)e.style.cssText=css;return e};
 const sky=async()=>{const c=document.getElementById('dawn');if(!c)return setTimeout(sky,500);
- c.prepend(el('i','hill'),...[0,1,2].map(k=>el('i','cl','left:0;top:'+(18+k*34)+'px;animation-delay:-'+k*11+'s;scale:'+(1-k*.2))));
+ c.prepend(...[0,1,2].map(k=>el('i','cl','left:0;top:'+(18+k*34)+'px;animation-delay:-'+k*11+'s;scale:'+(1-k*.2))));
  try{const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&countryCode=EG&name='+encodeURIComponent(S.city||'Cairo'))).json(),p=g.results[0];
   const w=(await(await fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m,weather_code&latitude='+p.latitude+'&longitude='+p.longitude)).json()).current,k=w.weather_code;
   const t=el('p');t.textContent=(k>=51?'🌧️ مطر':k>=45?'🌫️ شبورة':k>=2?'☁️ غيوم':'الجو صافي')+' '+Math.round(w.temperature_2m)+'°';c.append(t);
   if(k>=51)for(let i=0;i<30;i++)c.append(el('i','dr','left:'+i*37%100+'%;animation-delay:-'+i%11/10+'s'))}catch(e){}};
 addEventListener('load',()=>setTimeout(sky,900));
-// خلفية الكل + اختيار المدير
-let watching=false;
-const tick=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!window.applyStore)return;const db=firebase.firestore();
- if(!watching&&firebase.auth().currentUser){watching=true;db.doc('ann/bg').onSnapshot(d=>{window.allBg=(d.data()||{}).id||'';applyStore()},()=>{})}
- const a=document.querySelector('[data-skin]')?.closest('section');let ad=false;try{ad=localStorage.getItem('adm_'+JSON.parse(localStorage.getItem('sess')).uid)==='1'}catch(e){}
- if(!ad||!a||a.querySelector('#abg'))return;
- const box=el('div');box.id='abg';const h=el('h3'),sel=el('select','','width:100%'),msg=el('p');h.textContent='🖼️ الخلفيات المتحركة';
- window.bgList.forEach(([id,name])=>sel.add(new Option(name,id)));
- const b=(txt,f)=>{const x=el('button','','margin:4px');x.type='button';x.textContent=txt;x.onclick=f;return x};
- const all=async id=>{msg.textContent='ثواني…';try{await db.doc('ann/bg').set({id});if(id)pickBg(id);msg.textContent='تمام ✅'}catch(e){msg.textContent='ماتحفظتش، راجع قواعد Firebase أو النت.'}};
- box.append(h,sel,b('شغّلها على حسابي',()=>{pickBg(sel.value);msg.textContent='تمام ✅'}),b('شغّلها للكل',()=>all(sel.value)),b('رجّع لكل واحد خلفيته',()=>all('')),msg);a.append(box)},1000);
 })();
 </script>
 <style id="phonefix">
@@ -2968,9 +2957,41 @@ html.authbg #sbg{z-index:100}
 </style>
 <script>
 document.addEventListener('click',e=>{const h=e.target.closest('#hub>.hc>h2,#hub>.hc>h3');if(h&&!e.target.closest('button'))h.parentElement.classList.toggle('op')});
-setInterval(()=>{const a=document.getElementById('auth'),r=document.documentElement,on=!!a&&!a.hidden;
- if(on){r.classList.add('authbg');let id='w3';try{id=localStorage.getItem('lastbg')||'w3'}catch(e){}if(r.dataset.bg!==id)r.dataset.bg=id}
- else{if(r.classList.contains('authbg')){r.classList.remove('authbg');window.applyStore&&applyStore()}if(r.dataset.bg)try{localStorage.setItem('lastbg',r.dataset.bg)}catch(e){}}},400);
+</script>
+<style>
+#wel,#auth{--bg:#07253d;--card:#0c3a5e;--line:#1d5a85;--a:#38bdf8;--b:#7dd3fc;--ink:#f0f9ff;--mute:#b6d6ee;background:linear-gradient(170deg,#07253d,#0369a1 55%,#07253d)!important;color:var(--ink)}
+#wel .f,#wel .main,#auth .main,#auth button.on{background:#38bdf8!important;border-color:#38bdf8!important;color:#04233a!important}
+html.snowbg #sbg{display:none!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10000;display:none}html.snowbg #snow{display:block}
+#hub>.pbig{column-span:all;grid-column:1/-1;font-size:1.3rem!important;padding:22px!important}#hub>.pbig h3{font-size:1.6rem!important}#hub>.pbig button,#hub>.pbig select{min-height:58px;font-size:1.15rem}#hub>.pbig b{display:block;font-size:1.8rem;margin:10px 0}
+#pset{display:none;gap:10px}#pset.open{display:grid}#hub>.pbig:not(.op)>#pset{display:none}
+@media(min-width:701px){#hub>.pbig>#pset.open{display:grid}}
+</style>
+<script>
+(()=>{const root=document.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},sess=()=>{try{return JSON.parse(get('sess'))}catch(e){return null}};
+const admin=()=>{const u=sess();return !!u&&get('adm_'+u.uid)==='1'};
+// تلج بس
+const cv=document.createElement('canvas');cv.id='snow';document.body.append(cv);const x=cv.getContext('2d');
+const F=Array.from({length:70},()=>[Math.random(),Math.random(),1+Math.random()*2.5,.03+Math.random()*.06]);let last=0;
+const fall=t=>{requestAnimationFrame(fall);const dt=Math.min(.1,(t-last)/1000);if(dt<.03)return;last=t;if(!root.classList.contains('snowbg'))return;
+ cv.width=innerWidth;cv.height=innerHeight;x.fillStyle='#ffffffb0';for(const f of F){f[1]=(f[1]+f[3]*dt)%1;x.beginPath();x.arc(f[0]*cv.width+Math.sin(t/900+f[2]*5)*12,f[1]*cv.height,f[2],0,7);x.fill()}};requestAnimationFrame(fall);
+let watching=false,all='';
+const mode=()=>{const u=sess();if(!u)return'snow';const own=get('mybg');if(own)return own;if(all)return all;return !admin()&&window.S&&S.store&&S.store.bg||'snow'};
+const sync=()=>{let m='snow';try{m=mode()}catch(e){}root.classList.toggle('snowbg',m==='snow');if(m!=='snow'&&root.dataset.bg!==m)root.dataset.bg=m};
+const picker=()=>{const c=document.querySelector('[data-skin]')?.closest('section');if(!c||!admin()||c.querySelector('#abg'))return;
+ const box=document.createElement('div'),h=document.createElement('h3'),sel=document.createElement('select'),msg=document.createElement('p');box.id='abg';h.textContent='🖼️ الخلفية المتحركة';sel.style.width='100%';
+ sel.add(new Option('❄️ تلج بس','snow'));(window.bgList||[]).filter(e=>e[0]).forEach(([id,n])=>sel.add(new Option(n,id)));
+ const b=(t,f)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.style.margin='4px';e.onclick=f;return e};
+ box.append(h,sel,b('غيّرها عندي بس',()=>{localStorage.setItem('mybg',sel.value);msg.textContent='تمام ✅';sync()}),
+  b('غيّرها عند الكل',async()=>{msg.textContent='ثواني…';try{await firebase.firestore().doc('ann/bg').set({id:sel.value});localStorage.removeItem('mybg');msg.textContent='تمام ✅'}catch(e){msg.textContent='ماتحفظتش عند الكل، راجع قواعد Firebase أو النت.'}}),msg);
+ (c.querySelector('h2')||c.firstChild).after(box)};
+setInterval(()=>{sync();picker();
+ if(!watching&&window.firebase&&firebase.apps.length&&firebase.auth().currentUser){watching=true;firebase.firestore().doc('ann/bg').onSnapshot(d=>{all=(d.data()||{}).id||'';sync()},()=>{})}},500);
+// مواقيت الصلاة: كبيرة، والظبط ورا زرار
+addEventListener('load',()=>setTimeout(()=>{const card=[...document.querySelectorAll('#hub>.hc')].find(c=>c.querySelector('h3')?.textContent.includes('مواقيت'));if(!card)return;card.classList.add('pbig');
+ const set=[...card.querySelectorAll('select,input,button,h3,p,label')].filter(e=>!e.closest('#pray')&&e!==card.querySelector('h3')&&(e.matches('select,input,label')||/ظبط|الأذان|تنبيه الصلاة|الخلفية/.test(e.textContent)));
+ const box=document.createElement('div');box.id='pset';const t=document.createElement('button');t.type='button';t.className='main';t.textContent='⚙️ ضبط المواعيد';t.onclick=()=>box.classList.toggle('open');box.append(...set.filter(e=>!set.some(o=>o!==e&&o.contains(e))));card.append(t,box)},1500));
+})();
 </script>
 </body>
 </html>
