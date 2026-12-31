@@ -2,7 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <style>html.boot body{visibility:hidden}</style>
-<script>(()=>{const r=document.documentElement;r.classList.add('boot');const show=()=>r.classList.remove('boot');document.addEventListener('DOMContentLoaded',()=>setTimeout(show,250));setTimeout(show,3000)})()</script>
+<script>(()=>{const r=document.documentElement;r.classList.add('boot');const V=['--bg','--card','--ink','--mute','--a','--b','--line'],st=document.createElement('style');
+try{const c=localStorage.getItem('lastcol');if(c){st.textContent='html.boot:root:root:root:root{'+c+'}html.boot:root:root:root:root body{background:var(--bg)!important}';document.head.append(st)}}catch(e){}
+let done=false;const show=()=>{if(done)return;done=true;r.classList.remove('boot');st.remove();setInterval(()=>{const g=getComputedStyle(r);try{localStorage.setItem('lastcol',V.map(k=>k+':'+g.getPropertyValue(k)).join(';'))}catch(e){}},1500)};
+addEventListener('load',()=>setTimeout(show,400));setTimeout(show,4000)})()</script>
 <script>addEventListener('error',function(e){var t=e.target;window.ERR=window.ERR||(t&&t.src)||e.message},true)</script>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="1NnQQUlUP0J9zlZBN-qDX3h4OxF-QrJzYjxrnCnPtAs" />
@@ -2958,5 +2961,16 @@ const tick=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!window.
 #bar button{flex:1 0 auto!important;white-space:nowrap;padding:0 10px!important;font-size:.78rem!important}
 }
 </style>
+<style>
+html.authbg #sbg{z-index:100}
+@media(min-width:701px){body:not(.one) #hub:not([hidden]){display:block!important;column-count:2;column-gap:16px}#hub>.hc{display:inline-block;width:100%;margin:0 0 16px!important;break-inside:avoid}}
+@media(max-width:700px){#hub{gap:10px!important}#hub>.hc>h3,#hub>.hc>h2{cursor:pointer;margin:0!important;display:flex;justify-content:space-between}#hub>.hc>h3::after,#hub>.hc>h2::after{content:'▾'}#hub>.hc.op>h3::after,#hub>.hc.op>h2::after{content:'▴'}#hub>.hc:not(.op)>:not(h2,h3){display:none!important}#hub>.hc.op>h3,#hub>.hc.op>h2{margin-bottom:10px!important}}
+</style>
+<script>
+document.addEventListener('click',e=>{const h=e.target.closest('#hub>.hc>h2,#hub>.hc>h3');if(h&&!e.target.closest('button'))h.parentElement.classList.toggle('op')});
+setInterval(()=>{const a=document.getElementById('auth'),r=document.documentElement,on=!!a&&!a.hidden;
+ if(on){r.classList.add('authbg');let id='w3';try{id=localStorage.getItem('lastbg')||'w3'}catch(e){}if(r.dataset.bg!==id)r.dataset.bg=id}
+ else{if(r.classList.contains('authbg')){r.classList.remove('authbg');window.applyStore&&applyStore()}if(r.dataset.bg)try{localStorage.setItem('lastbg',r.dataset.bg)}catch(e){}}},400);
+</script>
 </body>
 </html>
