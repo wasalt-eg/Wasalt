@@ -82,7 +82,7 @@ h1{letter-spacing:.2em;direction:ltr}
 #qw{text-align:center;margin:12px 0}
 #qb[hidden]{display:none}
 #qa{text-align:center;font-size:1.8rem;color:var(--b);min-height:1.5em}
-html[data-skin=light]:root:root:root{color-scheme:light;--bg:#f1f3f2;--card:#ffffff;--ink:#1c2420;--mute:#59665f;--a:#17734a;--b:#4f6b5d;--line:#d8dfdb}
+html[data-skin=light]:root:root:root{color-scheme:light;--bg:#f1f6fc;--card:#ffffff;--ink:#0f1f33;--mute:#526580;--a:#0369a1;--b:#b45309;--line:#d5e1ef}
 html[data-skin=matrix]:root:root:root{color-scheme:dark;--bg:#050805;--card:#0f160f;--ink:#e9ffee;--mute:#8fb59a;--a:#3dff8b;--b:#c6ff4d;--line:#1f3a26}
 html[data-skin=gold]:root:root:root{color-scheme:dark;--bg:#0c0b09;--card:#191711;--ink:#f7f1e3;--mute:#b5aa90;--a:#e3bd62;--b:#f4dc9c;--line:#3a3322}
 html[data-skin=orange]:root:root:root{color-scheme:dark;--bg:#1c1d20;--card:#292b2f;--ink:#f4f4f5;--mute:#b0b3b8;--a:#ff9442;--b:#ffc58a;--line:#43464c}
@@ -682,7 +682,7 @@ function book(){
 function keepSol(bad){if(!lastSol)return;let x=S.sols.find(s=>s.text===lastSol.text);if(!x){x={...lastSol};S.sols.unshift(x)}if(bad)x.bad=true;save();book();$(bad?'bad':'keep').textContent='اتحفظ ✓'}
 $('keep').onclick=()=>keepSol(false);$('bad').onclick=()=>keepSol(true);
 $('drill').onclick=()=>{if(!S.miss.length)return;S.words['أغلاطي']=S.miss.map(x=>({en:x.en,ar:x.ar}));save();groups('أغلاطي');clearQuiz();location.hash='tasmee'};
-const SKINS={sea:['بحري','#06202b','#0d3142','#3fe0d0','#9bf3ff'],violet:['بنفسجي','#140f26','#211a3d','#b794ff','#f0a6ff'],wine:['نبيتي','#1d0b12','#31131f','#ff7a9c','#ffc2d1'],red:['أسود وأحمر','#0b0b0d','#18181c','#ff5258','#ffb0a8'],olive:['زيتي','#141a10','#232c1a','#c3d65c','#e8c66a'],coffee:['قهوة','#1b130e','#2c2019','#e0a872','#f3d3a8'],silver:['أسود وفضي','#08090a','#16181b','#d7dde5','#9fb4c8'],forest:['غابة','#07180f','#10281b','#5fe39a','#ffd479'],rose:['وردي فاتح','#fdf1f5','#ffffff','#b0245c','#8a4a62'],sand:['رملي فاتح','#f5efe2','#fffdf8','#8a5a10','#5f6b3a'],lilac:['لافندر فاتح','#f3f0fc','#ffffff','#5b3cc4','#8a3d8f'],mint:['نعناعي فاتح','#eaf8f3','#ffffff','#0b7560','#a04a20']};
+const SKINS={sea:['بحري','#06202b','#0d3142','#3fe0d0','#9bf3ff'],violet:['بنفسجي','#140f26','#211a3d','#b794ff','#f0a6ff'],wine:['نبيتي','#1d0b12','#31131f','#ff7a9c','#ffc2d1'],red:['أسود وأحمر','#0b0b0d','#18181c','#ff5258','#ffb0a8'],coffee:['قهوة','#1b130e','#2c2019','#e0a872','#f3d3a8'],silver:['أسود وفضي','#08090a','#16181b','#d7dde5','#9fb4c8'],forest:['غابة','#07180f','#10281b','#5fe39a','#ffd479'],rose:['وردي فاتح','#fdf1f5','#ffffff','#b0245c','#8a4a62'],sand:['رملي فاتح','#f5efe2','#fffdf8','#8a5a10','#5f6b3a'],lilac:['لافندر فاتح','#f3f0fc','#ffffff','#5b3cc4','#8a3d8f'],mint:['نعناعي فاتح','#eaf8f3','#ffffff','#0b7560','#a04a20']};
 const VARS=['--bg','--card','--a','--b','--ink','--mute','--line'];
 const lum=c=>{const n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)};
 const box=document.querySelector('button[data-skin]').parentElement;
@@ -767,7 +767,7 @@ const baseSkin=skin;skin=n=>{baseSkin(n);const r=document.documentElement;let g=
  if(n==='rand'){const h=S.hue||0;paint('#101018','#181822','#ffd86b','#9fe8ff');g='linear-gradient(160deg,hsl('+h+' 60% 14%),hsl('+(h+70)%360+' 60% 26%) 55%,hsl('+(h+150)%360+' 60% 18%))'}
  if(g){r.style.setProperty('--mix',g);r.dataset.mix=1}else delete r.dataset.mix};
 skin(S.skin||'light');
-SKINS.olive=['أخضر زيتوني','#0c0f0c','#1a1f1b','#8fbf60','#e4f25a'];addSkin('olive','أخضر زيتوني').style.borderColor='#8fbf60';
+SKINS.olive=['أزرق وصلت','#07253d','#0c3a5e','#38bdf8','#7dd3fc'];addSkin('olive','أزرق وصلت').style.borderColor='#38bdf8';
 if(!S.olive){S.olive=1;skin('olive')}else if(S.skin==='olive')skin('olive');
 if(localStorage.getItem('wmode')==='sun')skin('light');
 const colors=document.querySelector('button[data-skin]').closest('section');colors.classList.add('colors');
@@ -2952,8 +2952,8 @@ addEventListener('load',()=>setTimeout(sky,900));
 </style>
 <style>
 html.authbg #sbg{z-index:100}
-@media(min-width:701px){body:not(.one) #hub:not([hidden]){display:block!important;column-count:2;column-gap:16px}#hub>.hc{display:inline-block;width:100%;margin:0 0 16px!important;break-inside:avoid}}
-@media(max-width:700px){#hub{gap:10px!important}#hub>.hc>h3,#hub>.hc>h2{cursor:pointer;margin:0!important;display:flex;justify-content:space-between}#hub>.hc>h3::after,#hub>.hc>h2::after{content:'▾'}#hub>.hc.op>h3::after,#hub>.hc.op>h2::after{content:'▴'}#hub>.hc:not(.op)>:not(h2,h3){display:none!important}#hub>.hc.op>h3,#hub>.hc.op>h2{margin-bottom:10px!important}}
+body:not(.one) #hub:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch!important}#hub>.hc{width:100%;box-sizing:border-box;margin:0!important}
+#hub{gap:10px!important}#hub>.hc>h3,#hub>.hc>h2{cursor:pointer;margin:0!important;display:flex;justify-content:space-between}#hub>.hc>h3::after,#hub>.hc>h2::after{content:'▾'}#hub>.hc.op>h3::after,#hub>.hc.op>h2::after{content:'▴'}#hub>.hc:not(.op)>:not(h2,h3){display:none!important}#hub>.hc.op>h3,#hub>.hc.op>h2{margin-bottom:10px!important}
 </style>
 <script>
 document.addEventListener('click',e=>{const h=e.target.closest('#hub>.hc>h2,#hub>.hc>h3');if(h&&!e.target.closest('button'))h.parentElement.classList.toggle('op')});
@@ -2965,7 +2965,6 @@ html.snowbg #sbg{display:none!important}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10000;display:none}html.snowbg #snow{display:block}
 #hub>.pbig{column-span:all;grid-column:1/-1;font-size:1.3rem!important;padding:22px!important}#hub>.pbig h3{font-size:1.6rem!important}#hub>.pbig button,#hub>.pbig select{min-height:58px;font-size:1.15rem}#hub>.pbig b{display:block;font-size:1.8rem;margin:10px 0}
 #pset{display:none;gap:10px}#pset.open{display:grid}#hub>.pbig:not(.op)>#pset{display:none}
-@media(min-width:701px){#hub>.pbig>#pset.open{display:grid}}
 </style>
 <script>
 (()=>{const root=document.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},sess=()=>{try{return JSON.parse(get('sess'))}catch(e){return null}};
@@ -2991,6 +2990,32 @@ setInterval(()=>{sync();picker();
 addEventListener('load',()=>setTimeout(()=>{const card=[...document.querySelectorAll('#hub>.hc')].find(c=>c.querySelector('h3')?.textContent.includes('مواقيت'));if(!card)return;card.classList.add('pbig');
  const set=[...card.querySelectorAll('select,input,button,h3,p,label')].filter(e=>!e.closest('#pray')&&e!==card.querySelector('h3')&&(e.matches('select,input,label')||/ظبط|الأذان|تنبيه الصلاة|الخلفية/.test(e.textContent)));
  const box=document.createElement('div');box.id='pset';const t=document.createElement('button');t.type='button';t.className='main';t.textContent='⚙️ ضبط المواعيد';t.onclick=()=>box.classList.toggle('open');box.append(...set.filter(e=>!set.some(o=>o!==e&&o.contains(e))));card.append(t,box)},1500));
+})();
+</script>
+<style>
+#wdlg{width:min(88vw,420px);box-sizing:border-box;padding:20px;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);text-align:center;direction:rtl}
+#wdlg::backdrop{background:#000a}#wdlg p{white-space:pre-line;font-weight:700;line-height:1.7;margin:0 0 16px}
+#wdlg div{display:flex;gap:10px}#wdlg button{flex:1;margin:0;min-height:48px;border-radius:14px;border:2px solid var(--a);background:transparent;color:var(--ink)}
+#wdlg button[data-y]{background:var(--a);color:var(--bg)}
+html body #mypic#mypic,html body #crown#crown{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-height:60px!important;aspect-ratio:1;padding:0!important;margin:0!important;border-radius:50%!important;box-sizing:border-box;flex:none}
+html body #mypic#mypic,html body #crown#crown{top:calc(8px + env(safe-area-inset-top,0px))!important}
+html body #crown#crown{left:72px!important;font-size:28px!important}
+html body #mypic#mypic{font-size:28px}
+body.one #mypic#mypic,body.one #crown#crown{display:none!important}
+html:not([data-skin]):root:root:root:root,html[data-skin=olive]:root:root:root:root{color-scheme:dark;--bg:#07253d;--card:#0c3a5e;--line:#1d5a85;--a:#38bdf8;--b:#7dd3fc;--ink:#f0f9ff;--mute:#b6d6ee}
+html:not([data-skin]):root:root:root:root body:not(.ramadan),html[data-skin=olive]:root:root:root:root body:not(.ramadan){background:linear-gradient(170deg,#07253d,#0369a1 55%,#07253d) fixed #07253d!important}
+html body aside#dayS{padding-top:84px!important}
+</style>
+<script>
+(()=>{const q=[];let open=false,ok=null;
+const next=()=>{if(open||!q.length)return;if(!document.body)return addEventListener('DOMContentLoaded',next,{once:true});open=true;
+const [msg,yes]=q.shift(),d=document.createElement('dialog'),p=document.createElement('p'),r=document.createElement('div');d.id='wdlg';p.textContent=msg;
+const btn=(t,f,y)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(y)b.dataset.y=1;b.onclick=()=>{d.close();d.remove();open=false;if(f)f();next()};r.append(b)};
+btn(yes?'أيوه':'تمام',yes,true);if(yes)btn('لأ');d.oncancel=()=>{d.remove();open=false;setTimeout(next)};d.append(p,r);document.body.append(d);d.showModal()};
+window.alert=m=>{q.push([String(m),null]);next()};
+/* بيرجع false ويفتح السؤال، ولو وافق يعيد نفس الضغطة */
+window.confirm=m=>{m=String(m);if(ok===m){ok=null;return true}const t=window.event&&window.event.target,el=t&&(t.closest('button')||t);
+q.push([m,()=>{if(el){ok=m;el.click();ok=null}}]);next();return false};
 })();
 </script>
 </body>
