@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<style>html.boot body{visibility:hidden}</style>
+<script>(()=>{const r=document.documentElement;r.classList.add('boot');const show=()=>r.classList.remove('boot');document.addEventListener('DOMContentLoaded',()=>setTimeout(show,250));setTimeout(show,3000)})()</script>
 <script>addEventListener('error',function(e){var t=e.target;window.ERR=window.ERR||(t&&t.src)||e.message},true)</script>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="1NnQQUlUP0J9zlZBN-qDX3h4OxF-QrJzYjxrnCnPtAs" />
@@ -2947,6 +2949,7 @@ const tick=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!window.
 })();
 </script>
 <style id="phonefix">
+#hub{align-items:start!important;grid-auto-rows:auto!important}#hub>.hc{align-self:start;min-height:0!important}
 #dawn[hidden],body.one #dawn{display:none!important}
 #dawn b{display:block;line-height:1.6;position:relative;z-index:1}#dawn .nm{overflow-wrap:anywhere}
 #hub>.hc{max-height:none!important;height:auto!important;overflow:visible!important}
