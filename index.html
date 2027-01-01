@@ -442,7 +442,7 @@ function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return l
  const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':(x.h?12:6)+' نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
 function tasks(){const y=key(1),old=rows(y).filter((_,i)=>Date.now()-((S.days[y]||[])[i]?.at||0)<864e5);$('list').replaceChildren(...rows(key()),...old)}
 // المهام اللي من غير 24 ساعة بتتمسح الساعة 12 (اللي خلصت بتفضل في السجل عشان نقطها)
-const purge=()=>{let ch=0;for(const k in S.days){if(k>=key())continue;const l=S.days[k].filter(x=>!x.tmp||x.d);if(l.length!==S.days[k].length){ch=1;if(l.length)S.days[k]=l;else delete S.days[k]}}if(ch)save()};
+const purge=()=>{}; // مفيش مسح تلقائي للمهام
 setTimeout(()=>{purge();refresh()});setInterval(()=>{purge();tasks()},60000);
 function refresh(){tasks();cal()}
 for(const [fm,id] of [['f','h24'],['df','h24d']])$(fm).insertAdjacentHTML('afterbegin','<label style="display:flex;gap:8px;align-items:center;width:100%;flex-basis:100%;grid-column:1/-1;font-weight:bold"><input type="checkbox" id="'+id+'" checked style="width:auto"> ⏳ تفضل المهمة 24 ساعة</label>');
@@ -601,7 +601,8 @@ $('ls').onchange=syll;
 $('lf').onsubmit=e=>{e.preventDefault();const t=$('lt').value.trim();if(t){(S.les[$('ls').value]=S.les[$('ls').value]||[]).push({t,d:false});$('lt').value='';save();syll()}};
 $('dist').onclick=()=>{const s=$('ls').value,l=(S.les[s]||[]).filter(x=>!x.d),n=gap(key(),S.ex[s]||S.final)-1;
  if(!l.length||n<1){$('dm').textContent=l.length?'حط ميعاد امتحان المادة في صفحة الجدول الأول.':'مفيش دروس باقية.';return}
- for(const k of Object.keys(S.days)){if(k>key())S.days[k]=S.days[k].filter(x=>!(x.pl===s&&!x.d))}
+ if(Object.entries(S.days).some(([k,v])=>k>key()&&v.some(t=>t.pl===s&&!t.d))&&!confirm('فيه مهام متوزعة قبل كده للمادة دي ولسه مخلصتش. أمسحها وأوزع من جديد؟'))return;
+  for(const k of Object.keys(S.days)){if(k>key())S.days[k]=S.days[k].filter(x=>!(x.pl===s&&!x.d))}
  l.forEach((x,i)=>addTask(after(key(),1+Math.floor(i*n/l.length)),{t:s+' | درس جديد: '+x.t,s,pl:s}));
  save();refresh();$('dm').textContent='اتوزعوا على الجدول.'};
 function grades(){$('gl').replaceChildren(...S.gr.map((g,i)=>{const prev=S.gr.slice(0,i).filter(x=>x.s===g.s).pop();
