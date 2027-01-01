@@ -438,9 +438,15 @@ function make(p,k){const s=$(p+'s').value,type=$(p+'k').value,i=$(p==='f'?'t':'d
 function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return list.map((x,i)=>{
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
- s.textContent=(x.h?'🔥 ':'')+x.t;const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
+ s.textContent=(x.h?'🔥 ':'')+x.t;const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{if(!confirm('تمسح المهمة «'+x.t+'»؟'))return;list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
  const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':(x.h?12:6)+' نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
-function tasks(){const y=key(1),old=rows(y).filter((_,i)=>Date.now()-((S.days[y]||[])[i]?.at||0)<864e5);$('list').replaceChildren(...rows(key()),...old)}
+function tasks(){const t=key(),out=[];
+ for(const k of [t,...Object.keys(S.days||{}).filter(k=>k>='2027-01-01'&&k<t).sort().reverse()]){
+  const l=S.days[k]||[];if(!l.length)continue;const done=l.every(x=>x.d);if(done&&(S.closed||{})[k])continue;
+  if(k!==t){const h=document.createElement('li'),n=document.createElement('b');n.textContent='📅 '+new Date(k+'T00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});h.append(n);out.push(h)}
+  out.push(...rows(k));
+  if(done){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='main';b.textContent='✅ خلاص اليوم خلص، شيله من هنا';b.onclick=()=>{S.closed={...S.closed,[k]:1};save();refresh()};li.append(b);out.push(li)}}
+ $('list').replaceChildren(...out)}
 // المهام اللي من غير 24 ساعة بتتمسح الساعة 12 (اللي خلصت بتفضل في السجل عشان نقطها)
 const purge=()=>{}; // مفيش مسح تلقائي للمهام
 setTimeout(()=>{purge();refresh()});setInterval(()=>{purge();tasks()},60000);
@@ -3090,12 +3096,12 @@ const text=(i,v)=>f(v[0])+' – '+f(v[1])+' | '+v[2]+' · '+(i+1)+' يناير';
 const at=(i,v)=>{const [h,m]=v[0].split(':');return i*1440+h*60+ +m};
 const order=l=>l.sort((a,b)=>(a.m??1e9)-(b.m??1e9));
 let fixed=0;Object.values(S.days).forEach(l=>{l.forEach(y=>{const r=y.t.match(/^\d+:\d\d–\d+:\d\d \| (.*) · (\d+) يناير$/);if(!r)return;const i=r[2]-1,v=P[i]&&P[i].find(v=>v[2]===r[1]);if(v){y.t=text(i,v);y.m=at(i,v);fixed=1}});order(l)});if(fixed){save();refresh()}
-const to=i=>day(i)<key()?key():day(i);
+const to=i=>day(i);
 const has=(i,v)=>Object.values(S.days).some(l=>l.some(y=>y.t===text(i,v)));
 const put=(i,v)=>{if(has(i,v))return;const m=v[2].match(/^(عربي|كيمياء|فيزياء|إنجليزي|أحياء|مراجعة كيمياء)/);const l=S.days[to(i)]=S.days[to(i)]||[];l.push({t:text(i,v),s:m?m[1]:'الجدول',d:false,m:at(i,v)});order(l)};
 const btn=(label,done,act)=>{const b=E('button',done?'✓ في الخطة':label);b.type='button';b.disabled=done;b.onclick=()=>{act();save();refresh();draw()};return b};
 function draw(){const top=g.scrollTop,x=E('button','✖ قفل');x.type='button';x.onclick=()=>g.close();x.style.cssText='position:sticky;top:0;z-index:3;float:left;background:#c0392b;border-color:#fff';
- const up=(l,i)=>day(i)>=key(),all=P.every((l,i)=>!up(l,i)||l.every(v=>has(i,v)));
+ const up=()=>true,all=P.every((l,i)=>!up(l,i)||l.every(v=>has(i,v)));
  g.replaceChildren(x,E('h2','📅 الجدول بتاعك'),btn('ضيف كل الأيام للخطة',all,()=>P.forEach((l,i)=>up(l,i)&&l.forEach(v=>put(i,v)))));
  P.forEach((l,i)=>{if(!up(l,i))return;const s=E('section'),h=E('h3',new Date(day(i)+'T00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}));s.append(h);
   l.forEach(v=>{const r=E('div');r.className='r';r.append(E('span',f(v[0])+' – '+f(v[1])+' · '+v[2]+' ('+v[3]+')'),btn('ضيف',has(i,v),()=>put(i,v)));s.append(r)});
