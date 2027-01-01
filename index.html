@@ -1952,6 +1952,8 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener('load',()=>sho
 #swBox{text-align:center;margin-top:18px}
 #swT{direction:ltr;font-size:3rem;font-weight:900;font-variant-numeric:tabular-nums}
 [data-tc] #swT{color:var(--tc)}
+#swAll{margin-top:10px;font-size:.85rem;opacity:.7}
+#swAll b{display:inline-block;direction:ltr;font-variant-numeric:tabular-nums}
 #fsB{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;transition:opacity .3s}
 #fsO.idle #fsB{opacity:0;pointer-events:none}
 #fsB :is(button,select){width:auto;margin:0;padding:8px 14px;border-radius:10px;border:1px solid #555;background:#1c1c1c;color:#fff;font:inherit}
@@ -1965,14 +1967,16 @@ o.innerHTML='<div id="fsM"></div><div id="fsT"></div><div id="fsB"><input id="fs
 document.body.append(o);
 const look=()=>{R.dataset.ts=c.s||'';const on=c.h!=null;R.toggleAttribute('data-tc',on);on?R.style.setProperty('--tc',`hsl(${c.h} 90% 58%)`):R.style.removeProperty('--tc');id('fsS').value=c.s||'';id('fsH').value=c.h??210;try{localStorage.setItem('timerLook',JSON.stringify(c))}catch(e){}};
 let last,t,sw=false,w={a:0,t:0};try{w=JSON.parse(localStorage.getItem('stopwatch'))||w}catch(e){}
-const box=document.createElement('div');box.id='swBox';box.innerHTML='<div>ساعة الإيقاف</div><div id="swT"></div><div class="row"><button type="button" class="main" id="swG"></button><button type="button" id="swR">صفّر</button><button type="button" id="swF">⛶ ملء الشاشة</button></div>';
+if(w.b==null)w.b=w.a||0;
+const box=document.createElement('div');box.id='swBox';box.innerHTML='<div>مذاكرة النهارده</div><div id="swT"></div><div class="row"><button type="button" class="main" id="swG"></button><button type="button" id="swR">صفّر</button><button type="button" id="swF">⛶ ملء الشاشة</button></div><div id="swAll">الإجمالي من كل الأيام: <b id="swAllT"></b></div>';
 id('go').parentElement.after(box);
-const two=n=>String(n).padStart(2,'0'),swText=()=>{const x=Math.floor((w.a+(w.t?Date.now()-w.t:0))/1000);return two(Math.floor(x/3600))+':'+two(Math.floor(x/60)%60)+':'+two(x%60)},swGo=()=>w.t?'وقّف':w.a?'كمّل':'ابدأ';
-const swDraw=()=>{id('swT').textContent=swText();id('swG').textContent=swGo()};
+const two=n=>String(n).padStart(2,'0'),swTotal=()=>w.a+(w.t?Date.now()-w.t:0),swDay=()=>Math.max(0,swTotal()-w.b),swFmt=ms=>{const x=Math.floor(ms/1000);return two(Math.floor(x/3600))+':'+two(Math.floor(x/60)%60)+':'+two(x%60)},swText=()=>swFmt(swDay()),swGo=()=>w.t?'وقّف':swDay()?'كمّل':'ابدأ';
+if(!w.s){w.b=swTotal()-((S.log&&+S.log[key()])||0)*60000-(w.t?Date.now()-w.t:0);w.s=1;try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}}
+const swDraw=()=>{id('swT').textContent=swText();id('swAllT').textContent=swFmt(swTotal());id('swG').textContent=swGo()};
 const credit=()=>{const m=Math.min(240,(Date.now()-w.t)/60000);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+m;save();points()},swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
 id('swG').onclick=()=>{if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}else{if(end){alert('وقّف التايمر الأول عشان الوقت مايتحسبش مرتين.');return}w.t=Date.now()}swSave()};
-window.swSync={get:()=>({a:w.a,t:w.t}),set:v=>{w={a:v.a||0,t:v.t||0};swSave()}};
-id('swR').onclick=()=>{if(confirm('تصفّر ساعة الإيقاف؟')){if(w.t)credit();w={a:0,t:0};swSave()}};
+window.swSync={get:()=>({a:w.a,t:w.t,b:w.b,s:w.s}),set:v=>{const a=v.a||0;w={a,t:v.t||0,s:1,b:v.b??Math.max(0,a-(w.a-w.b))};swSave()}};
+id('swR').onclick=()=>{if(confirm('تصفّر ساعة النهارده؟ الإجمالي مش هيتمسح.')){if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}w.b=w.a;swSave()}};
 swDraw();
 id('go').addEventListener('click',()=>{if(w.t)id('swG').click()},true);
 const note=(el,t)=>{if(el){const n=document.createElement('p');n.textContent=t;el.append(n)}};
