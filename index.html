@@ -1974,7 +1974,7 @@ id('go').parentElement.after(box);
 const two=n=>String(n).padStart(2,'0'),swTotal=()=>w.a+(w.t?Date.now()-w.t:0),swDay=()=>Math.max(0,swTotal()-w.b),swFmt=ms=>{const x=Math.floor(ms/1000);return two(Math.floor(x/3600))+':'+two(Math.floor(x/60)%60)+':'+two(x%60)},swText=()=>swFmt(swDay()),swGo=()=>w.t?'وقّف':swDay()?'كمّل':'ابدأ';
 if(!w.s){w.b=swTotal()-((S.log&&+S.log[key()])||0)*60000-(w.t?Date.now()-w.t:0);w.s=1;try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}}
 const swDraw=()=>{id('swT').textContent=swText();id('swAllT').textContent=swFmt(swTotal());id('swG').textContent=swGo()};
-const credit=()=>{const m=Math.min(240,(Date.now()-w.t)/60000);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+m;save();points()},swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
+const credit=()=>{const m=Math.min(240,(Date.now()-w.t)/60000);S.log=S.log||{};S.log[key()]=(S.log[key()]||0)+m;const sb=id('cur').value;if(sb){S.sub=S.sub||{};S.sub[sb]=(S.sub[sb]||0)+m}save();stats();points()},swSave=()=>{try{localStorage.setItem('stopwatch',JSON.stringify(w))}catch(e){}swDraw()};
 id('swG').onclick=()=>{if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}else{if(end){alert('وقّف التايمر الأول عشان الوقت مايتحسبش مرتين.');return}w.t=Date.now()}swSave()};
 window.swSync={get:()=>({a:w.a,t:w.t,b:w.b,s:w.s}),set:v=>{const a=v.a||0;w={a,t:v.t||0,s:1,b:v.b??Math.max(0,a-(w.a-w.b))};swSave()}};
 id('swR').onclick=()=>{if(confirm('تصفّر ساعة النهارده؟ الإجمالي مش هيتمسح.')){if(w.t){credit();w.a+=Date.now()-w.t;w.t=0}w.b=w.a;swSave()}};
@@ -2899,7 +2899,7 @@ html.fsv section:has(#tmYt){transform:none!important;animation:none!important;fi
 html.fsv #tmYt iframe{position:fixed!important;left:12px;top:12px;width:44vw!important;height:auto!important;aspect-ratio:16/9;margin:0!important;z-index:100000}
 @media (orientation:landscape){html.fsv #tmYt iframe{width:28vw!important;top:50%;transform:translateY(-50%)}html.fsv #fsO{padding-left:30vw;box-sizing:border-box}html.fsv #fsO #fsT{font-size:min(16vw,50vh)}html.fsv #fsO.long #fsT{font-size:min(12vw,40vh)}}
 </style>
-<style>section.tm[data-tab=sw]>:not(#swBox,#tmSound,#tmTabs,#tmSndRow,h2),section.tm[data-tab=tm]>#swBox,section.tm #tmSound.shut>:not(#tmYt),section.tm:has(#tmSound.shut) #noise{display:none!important}#tmTabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}</style>
+<style>section.tm[data-tab=sw]>:not(#cur,#swBox,#tmSound,#tmTabs,#tmSndRow,h2),section.tm[data-tab=tm]>#swBox,section.tm #tmSound.shut>:not(#tmYt),section.tm:has(#tmSound.shut) #noise{display:none!important}#tmTabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}</style>
 <script>(function init(n){const go=document.getElementById('go'),sw=document.getElementById('swBox'),snd=document.getElementById('tmSound');if(!go||!sw||!snd){if(n<50)setTimeout(init,200,n+1);return}
 const sec=go.closest('section'),bar=document.createElement('div');bar.id='tmTabs';
 const mk=(t,p)=>{const b=document.createElement('button');b.type='button';b.textContent=t;p.append(b);return b};
