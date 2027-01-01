@@ -3026,5 +3026,34 @@ addEventListener('load',()=>{try{
 if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)||localStorage.getItem('icon5'))return;
 setTimeout(()=>{alert('✨ أيقونة وصلت الجديدة في الطريق\n\nمش محتاج تمسح حاجة. لو ظهرلك طلب تحديث للتطبيق، وافق عليه.');localStorage.setItem('icon5','1')},2500)}catch(e){}});
 </script>
+<script>
+/* الجدول بتاعك: جوه لوحة المدير بس */
+addEventListener('load',()=>{const adm=document.getElementById('adm');if(!adm)return;
+const H='أحياء|حل واجب السنتر',n='|محاضرة جديدة',P=[
+['عربي|محاضرة 15*',H],['كيمياء|الأسبوع التاني*','إنجليزي'+n],['كيمياء|الخلايا الأولية، أسبوع 1*'],
+['فيزياء|الفصل 3، الدرس الأول ج1*','فيزياء'+n,H],['عربي'+n,'إنجليزي'+n],['كيمياء|الفصل 1، المحاضرة الأولى*'],
+['فيزياء'+n,'كيمياء|مراجعة',H],['فيزياء|الفصل 3، الدرس الأول ج2*',H],['كيمياء'+n,'إنجليزي'+n],['إنجليزي|جرامر يونت 6*'],
+['فيزياء|الفصل 3، الدرس التاني*','فيزياء'+n,H],['عربي'+n,'إنجليزي'+n],['كيمياء|الفصل 1، المحاضرة التانية*'],
+['فيزياء'+n,'كيمياء|مراجعة',H],['إنجليزي|كلمات يونت 6 ج2*',H],['كيمياء'+n,'إنجليزي'+n],['عربي|محاضرة 16*'],
+['إنجليزي|سكيلز يونت 6*','فيزياء'+n,H],['عربي'+n,'إنجليزي'+n],['احتياطي|تعويض أي محاضرة فاتت أو مراجعة']];
+const E=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+const css=E('style','#gd{width:min(560px,94vw);max-height:88vh;overflow:auto;background:#17233f;color:#fff;border:2px solid #bfe0ff;border-radius:18px;padding:14px;direction:rtl}#gd::backdrop{background:#000a}#gd button{font:inherit;color:#fff;background:transparent;border:1px solid #bfe0ff;border-radius:12px;padding:8px 12px}#gd button:disabled{opacity:.55}#gd section{border-top:1px solid #ffffff33;padding:10px 0;margin:0;background:none}#gd .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}');
+const g=E('dialog');g.id='gd';document.head.append(css);document.body.append(g);
+const day=i=>'2027-01-'+String(i+1).padStart(2,'0');
+const task=x=>{const [s,t]=x.split('|'),late=t.endsWith('*');return{s,t:s+' | '+t.replace('*','')+(late?' (متأخرة)':'')}};
+const to=i=>day(i)<key()?key():day(i);
+const has=(i,x)=>{const t=task(x).t+' · '+(i+1)+' يناير';return Object.values(S.days).some(l=>l.some(y=>y.t===t))};
+const put=(i,x)=>{if(has(i,x))return;const a=task(x);(S.days[to(i)]=S.days[to(i)]||[]).push({t:a.t+' · '+(i+1)+' يناير',s:a.s,d:false})};
+const btn=(label,done,act)=>{const b=E('button',done?'✓ في الخطة':label);b.type='button';b.disabled=done;b.onclick=()=>{act();save();refresh();draw()};return b};
+function draw(){const top=g.scrollTop,x=E('button','✖ قفل');x.type='button';x.onclick=()=>g.close();
+ const all=P.every((l,i)=>l.every(v=>has(i,v)));
+ g.replaceChildren(x,E('h2','📅 الجدول بتاعك'),btn('ضيف كل الأيام للخطة',all,()=>P.forEach((l,i)=>l.forEach(v=>put(i,v)))));
+ P.forEach((l,i)=>{const s=E('section'),h=E('h3',new Date(day(i)+'T00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}));s.append(h);
+  l.forEach(v=>{const r=E('div');r.className='r';r.append(E('span',task(v).t),btn('ضيف',has(i,v),()=>put(i,v)));s.append(r)});
+  s.append(btn('ضيف اليوم كله',l.every(v=>has(i,v)),()=>l.forEach(v=>put(i,v))));g.append(s)});
+ g.scrollTop=top}
+const o=E('button','📅 الجدول بتاعك');o.type='button';o.style.cssText='display:block;width:100%;padding:12px;margin:8px 0;border:2px solid var(--a);border-radius:14px;background:none;color:inherit;font:inherit;font-weight:bold';
+o.onclick=()=>{draw();g.showModal()};adm.querySelector('h2').after(o)});
+</script>
 </body>
 </html>
