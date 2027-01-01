@@ -449,7 +449,8 @@ function rows(k){const list=S.days[k]||[],T=arrange(list);list.sort((a,b)=>(T.ge
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
  s.textContent=(x.h?'🔥 ':'')+(T.get(x)?.text??x.t);const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{if(!confirm('تمسح المهمة «'+x.t+'»؟'))return;list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
- const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':(x.h?12:6)+' نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
+ const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':(x.h?12:6)+' نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);if(!x.d&&k<=key()){const to=k<key()?key():key(-1),m=document.createElement('button');m.type='button';m.textContent=k<key()?'انقلها للنهارده':'أجّلها لبكرة';
+ m.onclick=()=>{if(!confirm(m.textContent+' «'+x.t+'»؟'))return;list.splice(list.indexOf(x),1);if(!list.length)delete S.days[k];(S.days[to]=S.days[to]||[]).push(x);save();refresh()};li.append(m)}return li})}
 function tasks(){const t=key(),out=[];
  for(const k of [t,...Object.keys(S.days||{}).filter(k=>k>='2027-01-01'&&k<t).sort().reverse()]){
   const l=S.days[k]||[];if(!l.length)continue;const done=l.every(x=>x.d);if(done&&(S.closed||{})[k])continue;
