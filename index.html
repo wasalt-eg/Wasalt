@@ -1654,15 +1654,17 @@ if(tiles)['⚡ سباق الكلمات','❓ سؤال لنفسك','📄 ورقة
 addEventListener('load',()=>setTimeout(()=>{
 if(!localStorage.getItem('sess'))return;
 const CUT='2026-12-29',HALF='2026-12-30';
-const parts=()=>{const done=Object.values(S.les||{}).flat().filter(x=>x.d).length,bm=S.boostMin||0;
- if(!S.p2){S.p2={les:done,boost:bm};save()}
+const parts=()=>{const les=Object.values(S.les||{}).flat().filter(x=>x.d).length;
+ if(!S.p3&&window.admUid&&admUid()){S.p3={les,boost:S.boostMin||0};if(S.fo)S.fo.spent=0;save()}
+ const C=S.p3?'2027-01-01':'',old=S.p3||{les:0,boost:0},done=Math.max(0,les-old.les),bm=Math.max(0,(S.boostMin||0)-old.boost),from=o=>Object.entries(o||{}).filter(([k])=>k>=C);
+ if(!S.p2){S.p2={les,boost:S.boostMin||0};save()}
  let ot=0,hard=0,easy=0,op=0,np=0,om=0,nm=0,oq=0,nq=0;
- for(const [k,l] of Object.entries(S.days||{})){let c=l.filter(x=>x.d);if(k>=HALF)c=c.filter(x=>x.t!=='ورد القرآن').sort((a,b)=>!!b.h-!!a.h).slice(0,Math.floor((+(S.log||{})[k]||0)/30));for(const x of c){if(k<CUT)ot++;else if(x.h)hard++;else easy++}}
- for(const [k,l] of Object.entries(S.pray||{}))k<CUT?op+=l.length:np+=new Set(l).size>=5?1:0;
- for(const [k,v] of Object.entries(S.log||{}))k<CUT?om+=+v||0:nm+=+v||0;
- for(const k of S.qdays||[])k<CUT?oq++:nq++;
- const oh=Math.floor(om/60),nh=Math.floor((om+nm)/60)-oh,ol=Math.min(S.p2.les,done),ob=Math.min(S.p2.boost,bm);
- const am=Object.keys(S.zkd||{}).filter(k=>k.endsWith('true')).length,pm=Object.keys(S.zkd||{}).length-am;
+ for(const [k,l] of from(S.days)){let c=l.filter(x=>x.d);if(k>=HALF)c=c.filter(x=>x.t!=='ورد القرآن').sort((a,b)=>!!b.h-!!a.h).slice(0,Math.floor((+(S.log||{})[k]||0)/30));for(const x of c){if(k<CUT)ot++;else if(x.h)hard++;else easy++}}
+ for(const [k,l] of from(S.pray))k<CUT?op+=l.length:np+=new Set(l).size>=5?1:0;
+ for(const [k,v] of from(S.log))k<CUT?om+=+v||0:nm+=+v||0;
+ for(const k of (S.qdays||[]).filter(k=>k>=C))k<CUT?oq++:nq++;
+ const oh=Math.floor(om/60),nh=Math.floor((om+nm)/60)-oh,ol=Math.min(Math.max(0,S.p2.les-old.les),done),ob=Math.min(Math.max(0,S.p2.boost-old.boost),bm);
+ const zk=from(S.zkd).map(x=>x[0]),am=zk.filter(k=>k.endsWith('true')).length,pm=zk.length-am;
  return [['📌 نقط قبل النظام الجديد',0,(ot+op+ol)*15+(oq+oh)*20+Math.floor(ob/3)],
   ['🔥 مهام صعبة (12)',hard,hard*12],['✅ مهام سهلة (6)',easy,easy*6],['🕌 أيام صليت فيها الخمسة (10)',np,np*10],
   ['🌤️ أذكار الصباح (15)',am,am*15],['🌙 أذكار المساء (15)',pm,pm*15],
