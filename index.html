@@ -435,10 +435,20 @@ $('skip').onclick=()=>set(!rest);
 }});
 function make(p,k){const s=$(p+'s').value,type=$(p+'k').value,i=$(p==='f'?'t':'dt'),t=i.value.trim();
  (S.days[k]=S.days[k]||[]).push({t:s+' | '+type+(t?': '+t:'')+($(p+'h').value?' ('+$(p+'h').value+' ساعة)':''),s,d:false,h:p==='f'&&$('fd').value==='1',...($(p==='f'?'h24':'h24d').checked?{at:p==='f'?Date.now():new Date(k+'T'+new Date().toTimeString().slice(0,8)).getTime()}:k>=key()?{tmp:1}:{})});i.value=$(p+'h').value='';save();refresh()}
-function rows(k){const list=S.days[k]||[];list.sort((a,b)=>!!b.h-!!a.h);return list.map((x,i)=>{
+/* ترتيب بالساعة: الصلاة والسنتر ثابتين، والباقي يتزق لأول وقت فاضي. العرض بس، النص المحفوظ مابيتغيرش */
+function arrange(list){const re=/^(\d{1,2}):(\d\d)(?: ([صم]))?(?: – (\d{1,2}):(\d\d) ([صم]))? \| /,mins=(h,m,a)=>(a?h%12+(a==='م'?12:0):+h)*60+ +m,shown=new Map(),items=[];
+ for(const x of list){const r=x.t.match(re);if(!r)continue;let a=mins(r[1],r[2],r[3]);if(a<60)a+=1440;let len=r[4]?mins(r[4],r[5],r[6])-a:0;if(len<0)len+=1440;items.push({x,a,len,at:a,head:r[0].length,fix:/^(الفجر|الظهر|العصر|المغرب|العشاء|سنتر)/.test(x.t.slice(r[0].length))})}
+ items.sort((p,q)=>p.a-q.a);const busy=items.filter(i=>i.fix&&i.len);
+ /* آخر ميعاد 1 بالليل. اللي مايلحقش يتعلّم عليه، ووقت الفراغ بيتحط آخر حاجة */
+ const free=i=>/^وقت حر/.test(i.x.t.slice(i.head)),slot=(i,from)=>{let t=from,c;while(c=busy.find(b=>t<b.at+b.len&&b.at<t+i.len))t=c.at+c.len;return t+i.len<=1500?t:null};
+ for(const i of [...items].sort((p,q)=>free(p)-free(q))){if(i.fix||!i.len)continue;const t=slot(i,i.a);if(t===null){i.no=1;i.at=1500}else{i.at=t;busy.push(i)}}
+ const f=n=>{n%=1440;const h=Math.floor(n/60);return((h+11)%12+1)+':'+String(n%60).padStart(2,'0')+(h<12?' ص':' م')};
+ for(const i of items)shown.set(i.x,{at:i.at,text:i.no?'⚠️ مفيش وقت ليها قبل 1 بالليل | '+i.x.t.slice(i.head):i.at===i.a?i.x.t:f(i.at)+' – '+f(i.at+i.len)+' | '+i.x.t.slice(i.head)+' ⏩'});
+ return shown}
+function rows(k){const list=S.days[k]||[],T=arrange(list);list.sort((a,b)=>(T.get(a)?.at??1e9)-(T.get(b)?.at??1e9)||!!b.h-!!a.h);return list.map((x,i)=>{
  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
  li.className=x.d?'done':'';c.type='checkbox';c.checked=x.d;c.setAttribute('aria-label',x.t);c.onchange=()=>{x.d=c.checked;save();refresh()};
- s.textContent=(x.h?'🔥 ':'')+x.t;const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{if(!confirm('تمسح المهمة «'+x.t+'»؟'))return;list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
+ s.textContent=(x.h?'🔥 ':'')+(T.get(x)?.text??x.t);const q=document.createElement('button');q.type='button';q.textContent=x.h?'صعبة':'سهلة';q.onclick=()=>{x.h=!x.h;save();refresh()};b.textContent='امسح';b.onclick=()=>{if(!confirm('تمسح المهمة «'+x.t+'»؟'))return;list.splice(i,1);if(!list.length)delete S.days[k];save();refresh()};
  const pt=document.createElement('small'),mark=()=>{pt.textContent=x.t==='ورد القرآن'?'من قسم الورد':(x.h?12:6)+' نقطة';pt.style.cssText='white-space:nowrap;color:var(--a)'};mark();c.addEventListener('change',mark);li.append(c,s,pt,q,b);return li})}
 function tasks(){const t=key(),out=[];
  for(const k of [t,...Object.keys(S.days||{}).filter(k=>k>='2027-01-01'&&k<t).sort().reverse()]){
