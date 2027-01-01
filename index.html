@@ -3028,7 +3028,7 @@ setTimeout(()=>{alert('✨ أيقونة وصلت الجديدة في الطري�
 </script>
 <script>
 /* الجدول بتاعك: جوه لوحة المدير بس */
-addEventListener('load',()=>{const adm=document.getElementById('adm');if(!adm)return;
+(()=>{const start=adm=>{
 const H='أحياء|حل واجب السنتر',n='|محاضرة جديدة',P=[
 ['عربي|محاضرة 15*',H],['كيمياء|الأسبوع التاني*','إنجليزي'+n],['كيمياء|الخلايا الأولية، أسبوع 1*'],
 ['فيزياء|الفصل 3، الدرس الأول ج1*','فيزياء'+n,H],['عربي'+n,'إنجليزي'+n],['كيمياء|الفصل 1، المحاضرة الأولى*'],
@@ -3053,7 +3053,8 @@ function draw(){const top=g.scrollTop,x=E('button','✖ قفل');x.type='button'
   s.append(btn('ضيف اليوم كله',l.every(v=>has(i,v)),()=>l.forEach(v=>put(i,v))));g.append(s)});
  g.scrollTop=top}
 const o=E('button','📅 الجدول بتاعك');o.type='button';o.style.cssText='display:block;width:100%;padding:12px;margin:8px 0;border:2px solid var(--a);border-radius:14px;background:none;color:inherit;font:inherit;font-weight:bold';
-o.onclick=()=>{draw();g.showModal()};adm.querySelector('h2').after(o)});
+o.onclick=()=>{draw();g.showModal()};adm.append(o)};
+const wait=setInterval(()=>{const a=document.getElementById('adm');if(a&&a.querySelector('.tabs')){clearInterval(wait);start(a)}},500)})();
 </script>
 </body>
 </html>
