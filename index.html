@@ -3099,5 +3099,31 @@ const o=E('button','📅 الجدول بتاعك');o.type='button';o.style.cssTe
 o.onclick=()=>{draw();g.showModal()};adm.append(o)};
 const wait=setInterval(()=>{const a=document.getElementById('adm');if(a&&a.querySelector('.tabs')){clearInterval(wait);start(a)}},500)})();
 </script>
+<style>html[data-skin=wasalt]:root:root:root:root{color-scheme:dark;--bg:#07253d!important;--card:#0c3a5e!important;--line:#1d5a85!important;--a:#38bdf8!important;--b:#7dd3fc!important;--ink:#f0f9ff!important;--mute:#b6d6ee!important}
+html[data-skin=wasalt]:root:root:root:root :is(body,#menu){background:linear-gradient(170deg,#07253d,#0369a1 55%,#07253d) fixed!important;color:var(--ink)}</style>
+<script>
+/* لون وصلت للكل، واختيار الخلفية من لوحة المدير */
+addEventListener('load',()=>setTimeout(()=>{const any=document.querySelector('button[data-skin]');if(!any||typeof skin!=='function')return;
+const mk=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;return b};
+const w=mk('🌟 وصلت (الأساسي)',()=>skin('wasalt'));w.dataset.skin='wasalt';w.style.cssText='border:3px solid #fbbf24';any.parentElement.prepend(w);
+if(!S.wskin2){S.wskin2=1;skin('wasalt')}else if(S.skin==='wasalt')skin('wasalt');
+const use=(id,mine)=>{if(mine){S.mine=mine}skin(id)};
+const wait=setInterval(()=>{if(!window.firebase||!firebase.apps.length||!firebase.auth().currentUser)return;clearInterval(wait);
+ firebase.firestore().doc('ann/theme').onSnapshot(d=>{const x=d.data();if(x&&x.at>(S.themeAt||0)){S.themeAt=x.at;use(x.skin,x.mine);save()}},()=>{})},1000);
+const add=adm=>{const d=document.createElement('dialog');d.style.cssText='width:min(92%,440px);max-height:85vh;border-radius:20px;border:2px solid var(--a);background:var(--card);color:var(--ink);direction:rtl';document.body.append(d);
+ let pick='wasalt';const note=document.createElement('p'),bg=document.createElement('input'),ac=document.createElement('input');bg.type=ac.type='color';bg.value=(S.mine||['#07253d'])[0];ac.value=(S.mine||[0,'#38bdf8'])[1];
+ const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+ const choose=(id,b)=>{pick=id;[...list.children].forEach(c=>c.style.outline=c===b?'3px solid var(--b)':'')};
+ [...any.parentElement.querySelectorAll('button[data-skin]')].filter(o=>o.dataset.skin!=='mine').forEach(o=>{const b=mk(o.textContent,()=>choose(o.dataset.skin,b));b.style.border=o.dataset.skin==='wasalt'?'3px solid #fbbf24':'1px solid var(--line)';list.append(b)});
+ const c=mk('🎨 لوني أنا',()=>choose('mine',c));list.append(c);bg.oninput=ac.oninput=()=>choose('mine',c);
+ const l=document.createElement('p');l.append('الخلفية ',bg,' الزراير ',ac);
+ const mine=()=>pick==='mine'?[bg.value,ac.value]:null;
+ d.append(Object.assign(document.createElement('h2'),{textContent:'🖼️ خلفية المنصة'}),list,l,
+  mk('طبّقها عليا أنا بس',()=>{use(pick,mine());save();note.textContent='اتطبقت عندك ✅'}),
+  mk('طبّقها على الكل',async()=>{if(!confirm('تغيّر خلفية كل الطلبة؟'))return;note.textContent='ثواني…';try{await firebase.firestore().doc('ann/theme').set({skin:pick,mine:mine(),at:Date.now()});note.textContent='اتبعتت للكل ✅'}catch(e){note.textContent='ماتبعتتش للكل: '+(e.code||e.message)}}),
+  mk('قفل',()=>d.close()),note);
+ adm.append(mk('🖼️ خلفية المنصة',()=>{note.textContent='';d.showModal()}))};
+const t=setInterval(()=>{const a=document.getElementById('adm');if(a&&a.querySelector('.tabs')){clearInterval(t);add(a)}},500)},800));
+</script>
 </body>
 </html>
